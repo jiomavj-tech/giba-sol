@@ -38,7 +38,8 @@
       id: id(), criadaEm: Date.now(), atualizadaEm: Date.now(), cliente: '', telefone: '', endereco: '',
       lat: null, lon: null, dataVisita: '', tecnico: 'Giba Soluções',
       telhado: { tipo: '', incl: null, az: null, area: null, altura: null },
-      obstaculos: [], terreno: null, usarTerreno: true, kwp: null, consumo: null, observacoes: '', fotoIds: []
+      obstaculos: [], terreno: null, usarTerreno: true, kwp: null, consumo: null, observacoes: '', fotoIds: [],
+      ligacao: 'bi', placa: { w: 610, comp: 2.38, larg: 1.13 }, hsp: 4.3
     }, base || {})
   };
   const Fotos = {

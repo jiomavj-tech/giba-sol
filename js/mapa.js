@@ -1,16 +1,18 @@
 /* Giba Sol – mapa com a direção do sol, da sombra e ferramentas de obstáculo e telhado. */
 (function () {
   const G = window.G, A = G.A, $ = G.$;
-  let mapa = null, marcador = null, camada = null, ferramenta = null, pontoTelhado = null;
+  let mapa = null, marcador = null, camada = null, camadaCli = null, ferramenta = null, pontoTelhado = null, cantos = [];
 
   function iniciar() {
     if (mapa || !window.L) return;
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagem © Esri, Maxar, Earthstar' });
     const ruas = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
     mapa = L.map('mapa', { zoomControl: true, attributionControl: true, layers: [G.D.ler('camadaMapa', 'sat') === 'ruas' ? ruas : sat] }).setView([G.est.lat, G.est.lon], 19);
-    L.control.layers({ 'Satélite': sat, 'Ruas': ruas }, null, { position: 'topright' }).addTo(mapa);
+
     mapa.on('baselayerchange', e => G.D.gravar('camadaMapa', e.name === 'Ruas' ? 'ruas' : 'sat'));
     camada = L.layerGroup().addTo(mapa);
+    camadaCli = L.layerGroup().addTo(mapa);
+    L.control.layers({ 'Satélite': sat, 'Ruas': ruas }, { 'Clientes salvos': camadaCli }, { position: 'topright' }).addTo(mapa);
     marcador = L.marker([G.est.lat, G.est.lon], { draggable: true, title: 'Local do estudo' }).addTo(mapa);
     marcador.on('dragend', () => { const p = marcador.getLatLng(); G.setLocal(p.lat, p.lng, 'Ponto no mapa'); });
     mapa.on('zoomend', desenhar);
@@ -60,19 +62,52 @@
       L.marker([la, lo], { icon: L.divIcon({ className: 'rot-mapa', html: '<span style="background:#0e2a47">telhado ' + A.pontosCardeais(tel.az) + '</span>', iconSize: null }) }).addTo(camada);
     }
     if (pontoTelhado) L.circleMarker(pontoTelhado, { radius: 7, color: '#0e2a47', fillColor: '#ffc21a', fillOpacity: 1 }).addTo(camada);
+    // contorno do telhado e placas
+    if (tel.contorno && tel.contorno.length > 2 && ferramenta !== 'contorno') {
+      L.polygon(tel.contorno, { color: '#ffc21a', weight: 3, fillOpacity: 0.08 }).addTo(camada);
+      const r = window.Orcamento.arrumar(tel.contorno, tel, G.visita.placa);
+      if (r) {
+        r.placas.forEach(c => L.polygon(c, { color: '#9fc3ea', weight: 1, fillColor: '#1c3f66', fillOpacity: 0.85, interactive: false }).addTo(camada));
+        $('mapaSombraTxt').textContent += ' Telhado desenhado: ' + G.num(r.areaReal, 0) + ' m², cabem cerca de ' + r.n + ' placas.';
+      }
+    }
+    if (ferramenta === 'contorno' && cantos.length) {
+      L.polyline(cantos.concat(cantos.length > 2 ? [cantos[0]] : []), { color: '#ffc21a', weight: 3, dashArray: '6 4' }).addTo(camada);
+      cantos.forEach(c => L.circleMarker(c, { radius: 6, color: '#0e2a47', fillColor: '#ffc21a', fillOpacity: 1 }).addTo(camada));
+    }
+  }
+
+  async function desenharClientes() {
+    if (!camadaCli) return;
+    camadaCli.clearLayers();
+    const l = await G.D.Visitas.todas();
+    l.filter(v => v.lat != null).forEach(v => {
+      const m = L.circleMarker([v.lat, v.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#0e2a47', fillOpacity: 1 }).addTo(camadaCli);
+      const div = document.createElement('div'); div.className = 'pop-cli';
+      div.innerHTML = '<b>' + G.esc(v.cliente || 'Sem nome') + '</b><small>' + G.esc(v.endereco || '') + '</small><br>';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Abrir ficha'; b.onclick = () => window.Visitas.editar(v.id); div.appendChild(b);
+      m.bindPopup(div); m.bindTooltip(v.cliente || '', { direction: 'top', offset: [0, -6] });
+    });
   }
 
   function dica(txt) { const e = $('mapaDica'); e.hidden = !txt; e.textContent = txt || ''; }
   function usarFerramenta(f) {
-    ferramenta = ferramenta === f ? null : f; pontoTelhado = null;
+    ferramenta = ferramenta === f ? null : f; pontoTelhado = null; cantos = [];
+    $('mapaContorno').hidden = ferramenta !== 'contorno'; $('contornoInfo').textContent = 'Toque em cada canto da água do telhado onde vão as placas.';
     document.querySelectorAll('#mapaFerr button[data-f]').forEach(b => b.classList.toggle('sel', b.dataset.f === ferramenta));
-    dica({ mover: 'Toque no mapa onde fica o telhado.', obstaculo: 'Toque na árvore, prédio ou caixa d\'água que pode fazer sombra.', telhado: 'Toque primeiro na cumeeira (parte alta) e depois no beiral (parte baixa) da água do telhado onde vão as placas.' }[ferramenta]);
+    dica({ contorno: null, mover: 'Toque no mapa onde fica o telhado.', obstaculo: 'Toque na árvore, prédio ou caixa d\'água que pode fazer sombra.', telhado: 'Toque primeiro na cumeeira (parte alta) e depois no beiral (parte baixa) da água do telhado onde vão as placas.' }[ferramenta]);
     desenhar();
   }
   $('mapaFerr').onclick = (ev) => { const b = ev.target.closest('button[data-f]'); if (b) usarFerramenta(b.dataset.f); };
 
   async function clique(ev) {
     const { lat, lng } = ev.latlng;
+    if (ferramenta === 'contorno') {
+      cantos.push([lat, lng]);
+      const a = cantos.length > 2 ? window.Orcamento.area(window.Orcamento.paraMetros(cantos, cantos[0])) : 0;
+      $('contornoInfo').textContent = cantos.length + ' cantos' + (a ? ' · ' + G.num(a, 0) + ' m² vistos de cima' : '') + '. Toque no próximo canto ou em Concluir.';
+      desenhar(); return;
+    }
     if (ferramenta === 'mover') { G.setLocal(lat, lng, 'Ponto no mapa'); usarFerramenta(null); G.aviso('Local mudado.'); return; }
     if (ferramenta === 'telhado') {
       if (!pontoTelhado) { pontoTelhado = [lat, lng]; dica('Agora toque no beiral (parte baixa).'); desenhar(); return; }
@@ -118,6 +153,19 @@
       };
     } catch (e) { caixa.textContent = 'Sem internet para buscar agora.'; }
   }
+  $('contDesfazer').onclick = () => { cantos.pop(); $('contornoInfo').textContent = cantos.length + ' cantos'; desenhar(); };
+  $('contCancelar').onclick = () => usarFerramenta(null);
+  $('contConcluir').onclick = () => {
+    if (cantos.length < 3) { G.aviso('Marque pelo menos 3 cantos.'); return; }
+    const t = G.visita.telhado = G.visita.telhado || {};
+    t.contorno = cantos.map(c => [+c[0].toFixed(7), +c[1].toFixed(7)]);
+    const r = window.Orcamento.arrumar(t.contorno, t, G.visita.placa);
+    t.area = Math.round(r.areaReal * 10) / 10;
+    G.salvarVisita(); usarFerramenta(null); G.mudou('telhado');
+    mapa.fitBounds(L.latLngBounds(t.contorno), { padding: [60, 60], maxZoom: 21 });
+    G.aviso('Telhado com ' + G.num(r.areaReal, 0) + ' m²' + (t.incl == null ? ' (sem inclinação medida)' : '') + ': cabem cerca de ' + r.n + ' placas.' + (G.visitaReal ? '' : ' Salve um local de cliente para guardar.'), 6000);
+  };
+  $('btnSalvarMapa').onclick = async () => { const v = await G.salvarLocalRapido(); if (v) desenharClientes(); };
   $('btnBuscar').onclick = buscar;
   $('buscaEnd').onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); buscar(); } };
   $('btnGPSMapa').onclick = () => G.pegarGPS().then(c => G.setLocal(c.latitude, c.longitude, 'GPS')).catch(e => G.aviso(e.message, 5000));
@@ -134,8 +182,14 @@
   G.aoMudar(m => {
     if (G.tela !== 'mapa') return;
     if (!mapa) iniciar();
-    if (m === 'tela') setTimeout(() => { mapa.invalidateSize(); mapa.setView([G.est.lat, G.est.lon], Math.max(mapa.getZoom(), 17)); desenhar(); }, 50);
-    else { if (m === 'local' || m === 'visita') mapa.setView([G.est.lat, G.est.lon]); desenhar(); }
+    if (m === 'tela') setTimeout(() => {
+      mapa.invalidateSize();
+      const ct = G.visita.telhado && G.visita.telhado.contorno;
+      if (ct && ct.length > 2 && A.distancia(ct[0][0], ct[0][1], G.est.lat, G.est.lon) < 200) mapa.fitBounds(L.latLngBounds(ct), { padding: [60, 60], maxZoom: 21 });
+      else mapa.setView([G.est.lat, G.est.lon], Math.max(mapa.getZoom(), 17));
+      desenhar(); desenharClientes();
+    }, 50);
+    else { if (m === 'local' || m === 'visita') mapa.setView([G.est.lat, G.est.lon]); if (m === 'visita') desenharClientes(); desenhar(); }
   });
   window.MapaGiba = { ferramenta: (f) => setTimeout(() => usarFerramenta(f), 120), desenhar };
 })();

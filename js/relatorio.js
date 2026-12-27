@@ -169,6 +169,30 @@
     } else paragrafo('Nenhum obstáculo foi marcado na visita.');
     paragrafo('Como foi feito: posição do sol calculada pelo método do NOAA; obstáculos medidos pelo celular (câmera com bússola corrigida pela declinação magnética do modelo WMM 2025, ou pelo mapa); perda por sombra estimada com céu limpo e parte difusa fixa. É uma estimativa para orientar o projeto. A geração em kWh deve ser conferida no PVGIS (Comissão Europeia) com os mesmos dados.', 8.5);
 
+    /* ---------- Dimensionamento ---------- */
+    const dim = window.Orcamento.dimensionar(v, r);
+    const desenho = window.Orcamento.desenharTelhado(v, 1000);
+    if (dim.kwpNecessario != null || dim.cabem != null || desenho) {
+      titulo('Dimensionamento preliminar', 60);
+      const lig = { mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[dim.lig];
+      const ls = [];
+      if (v.consumo) ls.push(['Consumo médio', G.num(v.consumo, 0) + ' kWh/mês (ligação ' + lig + ', mínimo de ' + dim.minimo + ' kWh)']);
+      if (dim.compensar != null) ls.push(['Energia a compensar', G.num(dim.compensar, 0) + ' kWh/mês']);
+      if (dim.kwpNecessario != null) ls.push(['Sistema sugerido', dim.placasNecessarias + ' placas de ' + G.num(dim.placaW, 0) + ' W = ' + G.num(dim.kwpProposto, 2) + ' kWp']);
+      if (dim.areaNecessaria != null) ls.push(['Área necessária', 'cerca de ' + G.num(dim.areaNecessaria, 0) + ' m²']);
+      if (dim.cabem != null) ls.push(['Placas que cabem', 'cerca de ' + dim.cabem + ' (' + G.num(dim.kwpMaximo, 2) + ' kWp)' + (dim.areaReal ? ' em ' + G.num(dim.areaReal, 0) + ' m² de telhado' : '')]);
+      if (dim.geracaoMes) ls.push(['Geração estimada', G.num(dim.geracaoMes, 0) + ' kWh/mês com ' + G.num(dim.kwpUsado, 2) + ' kWp']);
+      ls.push(['Base do cálculo', G.num(dim.hsp, 1) + ' h de sol pleno por dia, rendimento de 78%, sombra e orientação estimadas acima']);
+      tabelaId(ls);
+      if (dim.cabeTudo === false) paragrafo('O telhado desenhado não comporta todas as placas sugeridas. Vale avaliar outra água do telhado ou placas de maior potência.');
+      if (desenho) {
+        cabe(100);
+        fonte(9.5, 'bold', AZUL); pdf.text('Telhado visto de cima, com as placas que cabem (' + desenho.n + ', ' + desenho.posicao + ')', M, y); y += 3;
+        const h = await imagemCaixa(desenho.url, M, y, LW, 92); y += Math.max(h, 60) + 4;
+        fonte(8.5, 'normal', SUAVE); pdf.text('Desenho a partir do contorno marcado no mapa de satélite, com 30 cm de recuo da borda. A seta amarela mostra para onde o telhado está voltado.', M, y, { maxWidth: LW }); y += 9;
+      }
+    }
+
     /* ---------- 5. Fotos ---------- */
     if (fotosURL.length) {
       titulo('Registro fotográfico', 90);
@@ -196,7 +220,7 @@
     if (!(v.observacoes && v.observacoes.trim()) && !rec.length) paragrafo('Sem observações.');
 
     /* ---------- 7. Ciência ---------- */
-    titulo('Ciência');
+    titulo('Ciência', 62);
     paragrafo('Declaro que acompanhei a visita técnica e recebi este relatório.');
     cabe(40); y += 18;
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);

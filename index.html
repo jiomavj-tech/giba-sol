@@ -29,6 +29,10 @@
 <main>
 <!-- ============ SOL ============ -->
 <section id="tela-sol" class="tela ativa">
+  <div class="rapido">
+    <button type="button" class="btn grande" id="btnSalvarLocal">Salvar local do cliente</button>
+    <button type="button" class="btn sec" id="btnVerLocais">Locais salvos <b id="nLocais"></b></button>
+  </div>
   <div class="bloco agora">
     <div class="agora-topo">
       <h2 id="tituloPos">Sol agora</h2>
@@ -136,10 +140,18 @@
   <div class="mapa-ferr" id="mapaFerr">
     <button type="button" data-f="mover">Mudar local</button>
     <button type="button" data-f="obstaculo">Obstáculo</button>
-    <button type="button" data-f="telhado">Telhado</button>
+    <button type="button" data-f="telhado">Direção do telhado</button>
+    <button type="button" data-f="contorno">Contorno do telhado</button>
+    <button type="button" id="btnSalvarMapa">Salvar local</button>
     <button type="button" id="btnGPSMapa">GPS</button>
   </div>
   <div class="mapa-dica" id="mapaDica" hidden></div>
+  <div class="mapa-contorno" id="mapaContorno" hidden>
+    <span id="contornoInfo">0 cantos</span>
+    <button type="button" id="contDesfazer">Desfazer</button>
+    <button type="button" id="contConcluir" class="sel">Concluir</button>
+    <button type="button" id="contCancelar">Cancelar</button>
+  </div>
   <div class="mapa-painel">
     <label>Sombra de um objeto de <input type="number" id="altObj" min="0.1" step="0.1" value="3" inputmode="decimal"> m</label>
     <span id="mapaSombraTxt"></span>
@@ -207,10 +219,13 @@
 <section id="tela-visitas" class="tela">
   <div id="visitasLista">
     <div class="bloco">
-      <div class="agora-topo"><h2>Visitas técnicas</h2><button type="button" class="btn" id="btnNovaVisita">+ Nova visita</button></div>
-      <input type="search" id="buscaVisita" placeholder="Procurar cliente ou endereço">
+      <div class="agora-topo"><h2>Clientes e locais salvos</h2></div>
+      <div class="botoes"><button type="button" class="btn grande" id="btnNovaVisita">Salvar local do cliente</button></div>
+      <input type="search" id="buscaVisita" placeholder="Procurar cliente, endereço ou telefone">
+      <div class="abas" id="ordemVisitas"><button type="button" data-o="recentes" class="sel">Recentes</button><button type="button" data-o="perto">Mais perto</button><button type="button" data-o="nome">Nome</button></div>
       <ul id="listaVisitas" class="lista-visitas"></ul>
-      <p class="nota" id="visitasVazio" hidden>Nenhuma visita ainda. Toque em Nova visita no começo do atendimento: o local, as fotos, o telhado e as sombras ficam guardados nela.</p>
+      <p class="nota" id="visitasVazio" hidden>Nenhum cliente salvo ainda. No cliente, toque em Salvar local do cliente: o app pega o GPS e o endereço, e depois guarda ali as fotos, o telhado e as sombras.</p>
+      <div class="botoes"><button type="button" class="btn sec" id="btnCSV">Exportar lista (planilha)</button></div>
     </div>
     <div class="bloco">
       <h3>Cópia de segurança</h3>
@@ -276,13 +291,33 @@
       </div>
     </div>
     <div class="bloco">
-      <h3>4. Observações</h3>
+      <h3>4. Orçamento rápido</h3>
+      <div class="grade2">
+        <label>Ligação<select id="edLigacao"><option value="mono">Monofásica (mínimo 30 kWh)</option><option value="bi">Bifásica (mínimo 50 kWh)</option><option value="tri">Trifásica (mínimo 100 kWh)</option></select></label>
+        <label>Placa (W)<input type="number" id="edPlacaW" inputmode="decimal" step="5"></label>
+        <label>Comprimento da placa (m)<input type="number" id="edPlacaComp" inputmode="decimal" step="0.01"></label>
+        <label>Largura da placa (m)<input type="number" id="edPlacaLarg" inputmode="decimal" step="0.01"></label>
+        <label class="larga">Horas de sol pleno por dia (média)<input type="number" id="edHsp" inputmode="decimal" step="0.1"></label>
+      </div>
+      <div id="edOrc" class="orc"></div>
+      <div class="botoes">
+        <button type="button" class="btn sec" id="edContorno">Desenhar o telhado no mapa</button>
+        <button type="button" class="btn sec" id="edCopiar">Copiar resumo</button>
+      </div>
+    </div>
+    <div class="bloco">
+      <h3>5. Observações</h3>
       <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
     </div>
     <div class="bloco destaque">
       <h3>Relatório</h3>
       <div class="botoes">
         <button type="button" class="btn grande" id="edPDF">Gerar relatório em PDF</button>
+      </div>
+      <div class="botoes">
+        <a class="btn sec" id="edRota" href="#" target="_blank" rel="noopener">Rota até o cliente</a>
+        <button type="button" class="btn sec" id="edMapa">Ver no mapa</button>
+        <button type="button" class="btn sec" id="edCompartilhar">Enviar localização</button>
       </div>
       <p class="nota" id="edPDFInfo"></p>
       <button type="button" class="perigo" id="edApagar">Apagar esta visita</button>
@@ -296,7 +331,7 @@
   <button type="button" data-t="camera"><i class="ic ic-cam"></i>Câmera</button>
   <button type="button" data-t="mapa"><i class="ic ic-mapa"></i>Mapa</button>
   <button type="button" data-t="carta"><i class="ic ic-carta"></i>Sombras</button>
-  <button type="button" data-t="visitas"><i class="ic ic-vis"></i>Visitas</button>
+  <button type="button" data-t="visitas"><i class="ic ic-vis"></i>Clientes</button>
 </nav>
 
 <!-- Folha: local e data -->
@@ -342,6 +377,7 @@
 <script src="js/astro.js"></script>
 <script src="js/sombra.js"></script>
 <script src="js/carta.js"></script>
+<script src="js/orcamento.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/app.js"></script>
 <script src="js/camera.js"></script>

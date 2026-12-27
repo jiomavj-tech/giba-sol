@@ -7,17 +7,96 @@
   function hojeISO() { const p = A.partes(Date.now(), G.est.tz); return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0'); }
   function fmtISO(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
 
+  let ordem = 'recentes';
+  const rotaURL = (v) => 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lon;
+  const mapaURL = (v) => 'https://maps.google.com/?q=' + v.lat + ',' + v.lon;
+  function distTxt(v) {
+    const ref = G.ultimoGPS || null; if (!ref || v.lat == null) return '';
+    const d = A.distancia(ref.lat, ref.lon, v.lat, v.lon);
+    return d < 1000 ? G.num(d, 0) + ' m' : G.num(d / 1000, d < 10000 ? 1 : 0) + ' km';
+  }
+  async function contar() { try { const n = (await D.Visitas.todas()).length; $('nLocais').textContent = n ? '(' + n + ')' : ''; } catch (e) { } }
+  G.contarLocais = contar;
   async function listar() {
     lista = await D.Visitas.todas();
-    const q = ($('buscaVisita').value || '').toLowerCase();
-    const f = lista.filter(v => !q || (v.cliente + ' ' + v.endereco).toLowerCase().includes(q));
+    contar();
+    const q = ($('buscaVisita').value || '').toLowerCase().trim();
+    let f = lista.filter(v => !q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q));
+    if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
+    if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;
-    $('listaVisitas').innerHTML = f.map(v => `<li><button type="button" data-id="${G.esc(v.id)}">
-      <b>${G.esc(v.cliente || 'Sem nome')}</b><small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${v.endereco ? ' · ' + G.esc(v.endereco) : ''}</small>
-      <small>${(v.obstaculos || []).length} obstáculo(s) · ${(v.fotoIds || []).length} foto(s)${G.visitaReal && G.visita.id === v.id ? ' · <em>aberta</em>' : ''}</small></button></li>`).join('');
+    $('listaVisitas').innerHTML = f.map(v => {
+      const dist = distTxt(v), tel = v.telhado || {};
+      const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : ''].filter(Boolean).join(' · ');
+      return `<li><button type="button" data-id="${G.esc(v.id)}">
+      <b>${G.esc(v.cliente || 'Sem nome')}${G.visitaReal && G.visita.id === v.id ? ' <em>· aberta</em>' : ''}</b>
+      <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
+      ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
+      ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
+      ${extra ? '<small>' + extra + '</small>' : ''}</button>
+      ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
+    }).join('');
   }
   $('buscaVisita').oninput = listar;
-  $('listaVisitas').onclick = (ev) => { const b = ev.target.closest('button[data-id]'); if (b) editar(b.dataset.id); };
+  $('ordemVisitas').onclick = (ev) => {
+    const b = ev.target.closest('button'); if (!b) return; ordem = b.dataset.o;
+    document.querySelectorAll('#ordemVisitas button').forEach(x => x.classList.toggle('sel', x === b));
+    if (ordem === 'perto' && !G.ultimoGPS) G.pegarGPS().then(c => { G.ultimoGPS = { lat: c.latitude, lon: c.longitude }; listar(); }).catch(e => G.aviso(e.message, 5000));
+    listar();
+  };
+  $('listaVisitas').onclick = (ev) => {
+    const m = ev.target.closest('button[data-mapa]'); if (m) { const v = lista.find(x => x.id === m.dataset.mapa); verNoMapa(v); return; }
+    const e = ev.target.closest('button[data-env]'); if (e) { enviarLocal(lista.find(x => x.id === e.dataset.env)); return; }
+    const b = ev.target.closest('button[data-id]'); if (b) editar(b.dataset.id);
+  };
+  function verNoMapa(v) { if (!v || v.lat == null) return; G.setLocal(v.lat, v.lon, v.cliente || 'Cliente'); G.irPara('mapa'); }
+  async function enviarLocal(v) {
+    if (!v || v.lat == null) return;
+    const txt = (v.cliente || 'Cliente') + (v.endereco ? '\n' + v.endereco : '') + '\n' + mapaURL(v);
+    if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(txt); G.aviso('Localização copiada. Cole no WhatsApp.'); }
+    catch (e) { G.dialogo({ titulo: 'Localização', html: '<textarea rows="4" readonly>' + G.esc(txt) + '</textarea>' }); }
+  }
+
+  /* ---------- Salvar local com um toque ---------- */
+  async function salvarLocalRapido() {
+    const r = await G.dialogo({
+      titulo: 'Salvar local do cliente',
+      html: `<label>Nome do cliente<input id="qNome" autocomplete="off" placeholder="Ex.: Hamilton"></label>
+      <label>Telefone<input id="qTel" inputmode="tel" autocomplete="off"></label>
+      <label>O que o cliente quer<textarea id="qObs" rows="3" placeholder="Ex.: 6 placas no telhado da garagem, conta de 450 kWh"></textarea></label>
+      <label>Consumo médio (kWh/mês, se souber)<input id="qCons" inputmode="decimal"></label>
+      <label class="check"><input type="checkbox" id="qGPS" checked> Pegar o GPS agora (estou no cliente)</label>
+      <p class="nota">Sem GPS, salva o local que está no app: ${G.esc(G.est.nome || '')} (${G.num(G.est.lat, 4)}, ${G.num(G.est.lon, 4)}).</p>`,
+      botoes: [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar', v: () => ({ nome: $('qNome').value.trim(), tel: $('qTel').value.trim(), obs: $('qObs').value.trim(), cons: G.lerNum($('qCons').value), gps: $('qGPS').checked }) }]
+    });
+    if (!r) return null;
+    let lat = G.est.lat, lon = G.est.lon, prec = null;
+    if (r.gps) {
+      try { const c = await G.pegarGPS(); lat = +c.latitude.toFixed(6); lon = +c.longitude.toFixed(6); prec = Math.round(c.accuracy); G.ultimoGPS = { lat, lon }; }
+      catch (e) { G.aviso(e.message + ' Salvei o local que estava no app.', 6000); }
+    }
+    const v = await criar({ cliente: r.nome, telefone: r.tel, observacoes: r.obs, consumo: r.cons, lat, lon, precisaoGPS: prec });
+    G.setLocal(lat, lon, r.nome || 'Cliente');
+    G.aviso('Local de ' + (r.nome || 'cliente') + ' salvo' + (prec ? ' (GPS ±' + prec + ' m)' : '') + '.');
+    // endereço pelo GPS, sem travar
+    G.enderecoDe && G.enderecoDe(lat, lon).then(e => { if (e && !v.endereco) { v.endereco = e; G.salvarVisita(true).then(() => { if (editando && editando.id === v.id) preencher(); listar(); }); } }).catch(() => { });
+    contar();
+    return v;
+  }
+  G.salvarLocalRapido = salvarLocalRapido;
+  $('btnSalvarLocal').onclick = async () => { const v = await salvarLocalRapido(); if (v) editar(v.id); };
+  $('btnVerLocais').onclick = () => { G.irPara('visitas'); fechar(); };
+
+  /* ---------- Planilha ---------- */
+  $('btnCSV').onclick = async () => {
+    const l = await D.Visitas.todas();
+    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Obstáculos', 'Observações', 'Mapa'];
+    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), v.telhado.tipo, v.telhado.incl, v.telhado.az, v.telhado.area, v.consumo, v.kwp, (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '']);
+    const csv = '\ufeff' + [cab, ...linhas].map(r => r.map(x => { const s = x == null ? '' : String(x).replace('.', /^-?\d+\.\d+$/.test(String(x)) ? ',' : '.'); return '"' + s.replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
+    const p = A.partes(Date.now(), G.est.tz);
+    await compartilharOuBaixar(new Blob([csv], { type: 'text/csv' }), `giba-sol-clientes-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.csv`, 'Clientes do Giba Sol');
+  };
 
   async function criar(base) {
     const r = G.visitaReal ? null : D.ler('rascunho', null);
@@ -33,7 +112,7 @@
     G.abrirVisita(v);
     return v;
   }
-  $('btnNovaVisita').onclick = async () => { const v = await criar(); editar(v.id); };
+  $('btnNovaVisita').onclick = async () => { const v = await salvarLocalRapido(); if (v) editar(v.id); };
 
   async function editar(id) {
     const v = (G.visitaReal && G.visita.id === id) ? G.visita : await D.Visitas.pegar(id);
@@ -50,12 +129,18 @@
 
   const campos = { edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp' };
+  const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
     for (const [i, k] of Object.entries(campos)) if (document.activeElement !== $(i)) $(i).value = v[k] || '';
     for (const [i, k] of Object.entries(camposTel)) if (document.activeElement !== $(i)) $(i).value = v.telhado[k] == null ? '' : v.telhado[k];
     for (const [i, k] of Object.entries(camposNum)) if (document.activeElement !== $(i)) $(i).value = v[k] == null ? '' : v[k];
+    for (const [i, k] of Object.entries(camposPlaca)) if (document.activeElement !== $(i)) $(i).value = (v.placa || {})[k] != null ? v.placa[k] : window.Orcamento.PADRAO[k === 'w' ? 'placaW' : k];
+    if (document.activeElement !== $('edHsp') && v.hsp == null) $('edHsp').value = window.Orcamento.PADRAO.hsp;
+    $('edLigacao').value = v.ligacao || 'bi';
+    if (v.lat != null) $('edRota').href = rotaURL(v);
+    orcamento();
     $('edCoord').textContent = v.lat != null ? 'Coordenadas da visita: ' + G.num(v.lat, 5) + ', ' + G.num(v.lon, 5) : 'Sem coordenadas ainda.';
     const t = v.telhado, info = [];
     if (t.az != null) info.push('Voltado para ' + A.pontosCardeais(t.az) + '.');
@@ -71,7 +156,50 @@
     if (k === 'az' && val != null) val = A.mod(val, 360);
     editando.telhado[k] = val; G.salvarVisita(); G.mudou('telhado'); preencher();
   });
-  for (const [i, k] of Object.entries(camposNum)) $(i).addEventListener('change', () => { if (!editando) return; editando[k] = G.lerNum($(i).value); G.salvarVisita(); });
+  for (const [i, k] of Object.entries(camposNum)) $(i).addEventListener('change', () => { if (!editando) return; editando[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); });
+  for (const [i, k] of Object.entries(camposPlaca)) $(i).addEventListener('change', () => { if (!editando) return; editando.placa = editando.placa || {}; editando.placa[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); G.mudou('telhado'); });
+  $('edLigacao').onchange = () => { editando.ligacao = $('edLigacao').value; G.salvarVisita(); orcamento(); };
+
+  /* ---------- Orçamento rápido ---------- */
+  let ultimoResumo = '';
+  function orcamento() {
+    const v = editando; if (!v) return;
+    const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
+    const H = G.S.montarHorizonte(v);
+    const est = G.S.estimativa(H, lat, lon, tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), tel.az != null ? tel.az : (lat < 0 ? 0 : 180));
+    const r = window.Orcamento.dimensionar(v, est);
+    const n = (x, c) => G.num(x, c);
+    const L = [];
+    if (r.kwpNecessario != null) {
+      L.push(`<p class="grande">${r.placasNecessarias} placas de ${n(r.placaW, 0)} W = ${n(r.kwpProposto, 2)} kWp</p>`);
+      L.push(`<p>Para compensar ${n(r.compensar, 0)} kWh/mês (consumo de ${n(v.consumo, 0)} menos o mínimo de ${r.minimo} kWh da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]}).</p>`);
+      L.push(`<p>Precisa de cerca de ${n(r.areaNecessaria, 0)} m² de telhado.</p>`);
+    } else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
+    if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
+    if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
+    if (r.geracaoMes) L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
+    L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
+    $('edOrc').innerHTML = L.join('');
+    ultimoResumo = [
+      (v.cliente || 'Cliente') + (v.endereco ? ' - ' + v.endereco : ''),
+      v.consumo ? 'Consumo médio: ' + n(v.consumo, 0) + ' kWh/mês' : '',
+      tel.tipo ? 'Telhado: ' + tel.tipo + (tel.incl != null ? ', ' + n(tel.incl, 0) + '°' : '') + (tel.az != null ? ', voltado para ' + A.pontosCardeais(tel.az) : '') : '',
+      r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + ' placas de ' + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
+      r.cabem != null ? 'Cabem no telhado: cerca de ' + r.cabem + ' placas' : '',
+      r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' : '',
+      est.perdaAnual > 0.05 ? 'Perda estimada por sombra: ' + n(est.perdaAnual, 1) + '% no ano' : '',
+      v.lat != null ? mapaURL(v) : ''
+    ].filter(Boolean).join('\n');
+    return r;
+  }
+  $('edCopiar').onclick = async () => {
+    orcamento();
+    try { await navigator.clipboard.writeText(ultimoResumo); G.aviso('Resumo copiado.'); }
+    catch (e) { G.dialogo({ titulo: 'Resumo', html: '<textarea rows="9" readonly>' + G.esc(ultimoResumo) + '</textarea>' }); }
+  };
+  $('edContorno').onclick = () => { G.irPara('mapa'); if (editando.lat != null) G.setLocal(editando.lat, editando.lon, editando.cliente || 'Cliente'); window.MapaGiba.ferramenta('contorno'); };
+  $('edMapa').onclick = () => verNoMapa(editando);
+  $('edCompartilhar').onclick = () => enviarLocal(editando);
 
   $('edLocalAtual').onclick = () => { editando.lat = G.est.lat; editando.lon = G.est.lon; G.salvarVisita(); preencher(); G.aviso('Local da visita atualizado.'); };
   $('edGPS').onclick = () => G.pegarGPS().then(c => { editando.lat = +c.latitude.toFixed(6); editando.lon = +c.longitude.toFixed(6); G.setLocal(editando.lat, editando.lon, editando.cliente || 'Visita'); G.salvarVisita(); preencher(); }).catch(e => G.aviso(e.message, 5000));
@@ -165,7 +293,9 @@
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 
+  contar();
   G.aoMudar(m => {
+    if (m === 'visita' || m === 'tela') contar();
     if (G.tela !== 'visitas') return;
     if (m === 'tela') { if (editando && G.visitaReal && G.visita.id === editando.id) { preencher(); fotos(); } else fechar(); infoBackup(); }
     else if (editando) preencher();

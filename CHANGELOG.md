@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## 1.1.0 — 27/12/2026
+- Salvar local do cliente com um toque: GPS, nome, telefone, o que o cliente quer e consumo; o endereço vem sozinho.
+- Aba Clientes: busca, ordem por recentes, mais perto ou nome, rota no Google Maps, ver no mapa e enviar a localização.
+- Clientes salvos aparecem no mapa.
+- Contorno do telhado no mapa: área real (com a inclinação) e placas que cabem, desenhadas no satélite (ideia do SuryaCheck, MIT).
+- Orçamento rápido na ficha: placas e kWp para o consumo, descontando o mínimo da ligação, área necessária e geração estimada; botão Copiar resumo.
+- Relatório em PDF ganhou a seção Dimensionamento preliminar com o desenho do telhado e das placas.
+- Lista de clientes em planilha (CSV).
+
 ## 1.0.1 — 27/12/2026
 - Câmera mostra se o norte é o verdadeiro ou o magnético, quanto a bússola foi corrigida e o que a bússola do celular marca.
 - Opção de usar o norte magnético nos Ajustes, para comparar com outra bússola.

@@ -187,3 +187,23 @@ body.cam-on #tela-camera{padding:0}
 [hidden]{display:none!important}
 @media(min-width:700px){.numeros b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 1.1 */
+.rapido{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+.rapido .btn{min-height:52px}
+.rapido .btn.grande{width:auto}
+.lista-visitas li{background:var(--fundo);border-radius:12px;margin-bottom:8px;padding:2px}
+.lista-visitas li>button{margin:0;background:none}
+.lista-visitas .acoes{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 10px}
+.lista-visitas .acoes a,.lista-visitas .acoes button{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px;color:var(--azul);text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
+.lista-visitas .dist{color:var(--ceu);font-weight:700}
+.orc{background:var(--fundo);border-radius:12px;padding:10px 12px;margin:6px 0}
+.orc .grande{font-size:22px;font-weight:700;color:var(--azul)}
+.orc p{margin:4px 0}
+.orc .aviso{color:var(--perigo);font-weight:600}
+.mapa-contorno{position:fixed;z-index:600;left:8px;right:8px;top:calc(var(--topo) + env(safe-area-inset-top) + 64px);background:var(--azul);color:#fff;padding:8px;border-radius:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.faixa-visita:not([hidden])~main .mapa-contorno{top:calc(var(--topo) + var(--faixa) + env(safe-area-inset-top) + 64px)}
+.mapa-contorno span{flex:1 1 100%;font-size:14px}
+.mapa-contorno button{background:#fff;color:var(--azul);border:0;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600}
+.mapa-contorno button.sel{background:var(--amarelo)}
+.pop-cli b{display:block}.pop-cli button{margin-top:6px;background:var(--azul);color:#fff;border:0;border-radius:8px;padding:6px 10px}

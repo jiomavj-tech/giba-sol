@@ -1,0 +1,140 @@
+/* Giba Sol – contorno do telhado, placas que cabem e dimensionamento rápido para orçamento.
+   A arrumação das placas segue a ideia do SuryaCheck (MIT, Swastik Kaushal):
+   fileiras alinhadas ao telhado, várias posições de partida testadas, fica a que cabe mais. */
+(function () {
+  const A = window.Astro, RAD = Math.PI / 180;
+  const PADRAO = { placaW: 610, comp: 2.38, larg: 1.13, hsp: 4.3, rendimento: 0.78, recuo: 0.3, folga: 0.02 };
+  const DISPONIBILIDADE = { mono: 30, bi: 50, tri: 100 }; // kWh mínimos cobrados (ANEEL, REN 1000/2021)
+
+  // lat/lon -> metros (leste, norte) em volta de uma origem
+  function paraMetros(pts, o) {
+    const kx = 111320 * Math.cos(o[0] * RAD), ky = 110540;
+    return pts.map(p => [(p[1] - o[1]) * kx, (p[0] - o[0]) * ky]);
+  }
+  function paraLatLon(xy, o) {
+    const kx = 111320 * Math.cos(o[0] * RAD), ky = 110540;
+    return [o[0] + xy[1] / ky, o[1] + xy[0] / kx];
+  }
+  function area(poly) { let s = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  function dentro(p, poly) {
+    let d = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) d = !d;
+    }
+    return d;
+  }
+  function distSeg(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    let t = l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }
+  function distBorda(p, poly) { let m = Infinity; for (let i = 0; i < poly.length; i++) m = Math.min(m, distSeg(p, poly[i], poly[(i + 1) % poly.length])); return m; }
+  const girar = (p, ang) => { const c = Math.cos(ang), s = Math.sin(ang); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+
+  /* Arruma as placas dentro do contorno.
+     contorno: [[lat,lon],...]; tel: {incl, az}; placa: {comp, larg}
+     Devolve { areaPlanta, areaReal, placas: [[[lat,lon]x4], ...], n, angulo } */
+  function arrumar(contorno, tel, placa) {
+    if (!contorno || contorno.length < 3) return null;
+    placa = Object.assign({ comp: PADRAO.comp, larg: PADRAO.larg }, placa || {});
+    const o = contorno[0];
+    const xy = paraMetros(contorno, o);
+    const areaPlanta = area(xy);
+    const incl = tel && tel.incl != null ? tel.incl : 0;
+    const areaReal = areaPlanta / Math.cos(Math.min(60, incl) * RAD);
+    // ângulo do quadro: eixo y apontando para onde a água do telhado desce (azimute), ou ao longo da maior aresta
+    let ang;
+    if (tel && tel.az != null) ang = tel.az * RAD; // gira o mundo para a direção da água ficar no +y
+    else {
+      let melhor = 0; ang = 0;
+      xy.forEach((p, i) => { const q = xy[(i + 1) % xy.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > melhor) { melhor = l; ang = -Math.atan2(q[1] - p[1], q[0] - p[0]); } });
+    }
+    const pr = xy.map(p => girar(p, ang));
+    const xs = pr.map(p => p[0]), ys = pr.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const cosI = Math.cos(incl * RAD);
+    const tentar = (pw, ph) => {
+      const passoX = pw + PADRAO.folga, passoY = ph + PADRAO.folga * cosI;
+      let melhor = [];
+      for (const fx of [0, 0.25, 0.5, 0.75]) for (const fy of [0, 0.25, 0.5, 0.75]) {
+        const cel = [];
+        for (let y = minY + PADRAO.recuo + fy * passoY; y + ph <= maxY; y += passoY)
+          for (let x = minX + PADRAO.recuo + fx * passoX; x + pw <= maxX; x += passoX) {
+            const c = [[x, y], [x + pw, y], [x + pw, y + ph], [x, y + ph]];
+            if (c.every(p => dentro(p, pr) && distBorda(p, pr) >= PADRAO.recuo)) cel.push(c);
+          }
+        if (cel.length > melhor.length) melhor = cel;
+      }
+      return melhor;
+    };
+    // retrato: lado comprido descendo a água (projetado na planta); paisagem: deitado
+    const retrato = tentar(placa.larg, placa.comp * cosI), paisagem = tentar(placa.comp, placa.larg * cosI);
+    const usar = retrato.length >= paisagem.length ? retrato : paisagem;
+    const placas = usar.map(c => c.map(p => paraLatLon(girar(p, -ang), o)));
+    return { areaPlanta, areaReal, placas, n: placas.length, posicao: usar === retrato ? 'em pé' : 'deitadas' };
+  }
+
+  /* Dimensionamento rápido.
+     v: visita; est: estimativa de sombra {perdaAnual, aproveitamento} */
+  function dimensionar(v, est) {
+    const pl = Object.assign({ w: PADRAO.placaW, comp: PADRAO.comp, larg: PADRAO.larg }, v.placa || {});
+    const hsp = v.hsp || PADRAO.hsp;
+    const lig = v.ligacao || 'bi';
+    const minimo = DISPONIBILIDADE[lig] || 50;
+    const fator = (1 - ((est && est.perdaAnual) || 0) / 100) * (((est && est.aproveitamento) || 100) / 100);
+    const porKwp = hsp * 30 * PADRAO.rendimento * fator; // kWh por mês para cada kWp
+    const r = { hsp, minimo, lig, placaW: pl.w, porKwp, fator };
+    if (v.consumo != null && v.consumo > 0) {
+      r.compensar = Math.max(0, v.consumo - minimo);
+      r.kwpNecessario = r.compensar / porKwp;
+      r.placasNecessarias = Math.ceil(r.kwpNecessario * 1000 / pl.w);
+      r.kwpProposto = r.placasNecessarias * pl.w / 1000;
+      r.areaNecessaria = r.placasNecessarias * pl.comp * pl.larg * 1.08;
+    }
+    const cabe = v.telhado && v.telhado.contorno ? arrumar(v.telhado.contorno, v.telhado, pl) : null;
+    if (cabe) { r.cabem = cabe.n; r.areaReal = cabe.areaReal; r.posicao = cabe.posicao; }
+    else if (v.telhado && v.telhado.area) r.cabem = Math.floor(v.telhado.area / (pl.comp * pl.larg * 1.15));
+    if (r.cabem != null) r.kwpMaximo = r.cabem * pl.w / 1000;
+    const kwp = r.kwpProposto || v.kwp || null;
+    if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; }
+    if (r.placasNecessarias != null && r.cabem != null) r.cabeTudo = r.cabem >= r.placasNecessarias;
+    return r;
+  }
+
+  // Desenho do telhado com as placas (para o PDF e para a ficha)
+  function desenharTelhado(v, tam) {
+    const t = v.telhado || {}, pl = Object.assign({ comp: PADRAO.comp, larg: PADRAO.larg }, v.placa || {});
+    if (!t.contorno || t.contorno.length < 3) return null;
+    const res = arrumar(t.contorno, t, pl);
+    const o = t.contorno[0];
+    const poly = paraMetros(t.contorno, o), placas = res.placas.map(c => paraMetros(c, o));
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const W = tam || 900, H = Math.round(W * 0.66), m = 60;
+    const esc = Math.min((W - 2 * m) / (maxX - minX || 1), (H - 2 * m) / (maxY - minY || 1));
+    const ox = (W - (maxX - minX) * esc) / 2, oy = (H - (maxY - minY) * esc) / 2;
+    const P = p => [ox + (p[0] - minX) * esc, H - (oy + (p[1] - minY) * esc)];
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#e9edf2'; g.strokeStyle = '#0e2a47'; g.lineWidth = 3;
+    g.beginPath(); poly.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#1c3f66'; g.strokeStyle = '#9fc3ea'; g.lineWidth = 1.2;
+    for (const pc of placas) { g.beginPath(); pc.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); g.stroke(); }
+    // norte
+    g.fillStyle = '#0e2a47'; g.beginPath(); g.moveTo(W - 40, 18); g.lineTo(W - 52, 50); g.lineTo(W - 28, 50); g.closePath(); g.fill();
+    g.font = 'bold 20px sans-serif'; g.fillText('N', W - 47, 72);
+    // escala
+    const metros = [1, 2, 5, 10, 20, 50].find(x => x * esc > 80) || 50;
+    g.fillRect(20, H - 30, metros * esc, 6); g.font = '16px sans-serif'; g.fillText(metros + ' m', 20, H - 38);
+    // direção do telhado
+    if (t.az != null) {
+      const cx = W / 2, cy = H / 2, d = 60, a = t.az * RAD;
+      g.strokeStyle = '#ffc21a'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + d * Math.sin(a), cy - d * Math.cos(a)); g.stroke();
+    }
+    return { url: c.toDataURL('image/png'), n: res.n, posicao: res.posicao };
+  }
+
+  window.Orcamento = { arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+})();

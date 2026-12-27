@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.0.1';
+  const VERSAO = '1.1.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -325,7 +325,7 @@
     if (!navigator.geolocation) { erro(new Error('Este aparelho não tem GPS no navegador.')); return; }
     G.aviso('Procurando o GPS…', 8000);
     navigator.geolocation.getCurrentPosition(
-      p => { G.aviso('GPS com precisão de ' + num(p.coords.accuracy, 0) + ' m'); ok(p.coords); },
+      p => { G.ultimoGPS = { lat: p.coords.latitude, lon: p.coords.longitude }; G.aviso('GPS com precisão de ' + num(p.coords.accuracy, 0) + ' m'); ok(p.coords); },
       e => erro(new Error(e.code === 1 ? 'O GPS foi bloqueado. Libere a localização para o app nas configurações do navegador.' : 'Não consegui pegar o GPS agora. Tente perto de uma janela ou ao ar livre.')),
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 });
   });

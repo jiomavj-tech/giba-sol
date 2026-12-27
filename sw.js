@@ -1,7 +1,7 @@
 /* Giba Sol – guarda o app no celular para abrir sem internet. */
-const VERSAO = 'giba-sol-1.0.1';
+const VERSAO = 'giba-sol-1.1.0';
 const ARQUIVOS = ['./', 'index.html', 'app.css', 'manifest.webmanifest',
-  'js/astro.js', 'js/sombra.js', 'js/carta.js', 'js/dados.js', 'js/app.js', 'js/camera.js', 'js/mapa.js', 'js/visitas.js', 'js/relatorio.js',
+  'js/astro.js', 'js/sombra.js', 'js/carta.js', 'js/orcamento.js', 'js/dados.js', 'js/app.js', 'js/camera.js', 'js/mapa.js', 'js/visitas.js', 'js/relatorio.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png', 'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
   'vendor/wmm.js', 'vendor/terra.js', 'vendor/jspdf.umd.min.js', 'icones/icone-192.png', 'icones/icone-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS))));
