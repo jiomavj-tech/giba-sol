@@ -129,7 +129,7 @@
 
   const campos = { edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
@@ -177,6 +177,15 @@
     } else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
+    const nOrc = v.placasOrc || r.placasNecessarias || null;
+    let mo = null;
+    if (nOrc) {
+      mo = window.Orcamento.maoDeObra(v, nOrc);
+      const brl = x => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      L.push(`<p class="grande">Mão de obra: ${brl(mo.total)}</p>`);
+      L.push(`<p>${mo.placas} placas × ${brl(mo.porPlaca)} (${G.esc(mo.tipo.toLowerCase())}${mo.add ? ' ' + brl(mo.base) + ' + ' + brl(mo.add) + ' pela altura' : ''}, ${G.esc(mo.faixaAlt)}) = ${brl(mo.totalPlacas)}${mo.invTxt ? '<br>' + G.esc(mo.invTxt.charAt(0).toUpperCase() + mo.invTxt.slice(1)) + ': ' + (mo.inversor ? brl(mo.inversor) : 'incluso') : '<br>Sem a distância do inversor até o quadro.'}</p>`);
+      if (!(v.telhado || {}).tipo) L.push('<p class="aviso">Escolha o tipo de telhado no item 1: o valor por placa depende dele.</p>');
+    }
     if (r.geracaoMes) L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
     L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
     $('edOrc').innerHTML = L.join('');
@@ -187,6 +196,7 @@
       r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + ' placas de ' + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
       r.cabem != null ? 'Cabem no telhado: cerca de ' + r.cabem + ' placas' : '',
       r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' : '',
+      mo ? 'Mão de obra da instalação: ' + mo.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' (' + mo.placas + ' placas' + (mo.inversor ? ' + inversor' : '') + ')' : '',
       est.perdaAnual > 0.05 ? 'Perda estimada por sombra: ' + n(est.perdaAnual, 1) + '% no ano' : '',
       v.lat != null ? mapaURL(v) : ''
     ].filter(Boolean).join('\n');
@@ -197,6 +207,39 @@
     try { await navigator.clipboard.writeText(ultimoResumo); G.aviso('Resumo copiado.'); }
     catch (e) { G.dialogo({ titulo: 'Resumo', html: '<textarea rows="9" readonly>' + G.esc(ultimoResumo) + '</textarea>' }); }
   };
+  /* ---------- Preços ---------- */
+  async function editarPrecos() {
+    const P = window.Orcamento.precos(), tipos = Object.keys(P.porTipo);
+    const ok = await G.dialogo({
+      titulo: 'Preços da mão de obra',
+      html: `<h3>Por placa, conforme o telhado (R$)</h3><div class="grade2">${tipos.map((t, i) => `<label>${G.esc(t)}<input type="number" inputmode="decimal" id="pT${i}" value="${P.porTipo[t]}"></label>`).join('')}</div>
+      <h3>A mais por placa, conforme a altura (R$)</h3>
+      <div class="grade2">
+        <label>Até (m)<input type="number" inputmode="decimal" id="pA0" value="${P.altura[0].ate}"></label><label>A mais (R$)<input type="number" inputmode="decimal" id="pV0" value="${P.altura[0].add}"></label>
+        <label>Até (m)<input type="number" inputmode="decimal" id="pA1" value="${P.altura[1].ate}"></label><label>A mais (R$)<input type="number" inputmode="decimal" id="pV1" value="${P.altura[1].add}"></label>
+        <label class="larga">Mais alto que isso, a mais (R$)<input type="number" inputmode="decimal" id="pV2" value="${P.altura[2].add}"></label>
+      </div>
+      <h3>Inversor, conforme a distância até o quadro</h3>
+      <div class="grade2">
+        <label>Incluso até (m)<input type="number" inputmode="decimal" id="pI0" value="${P.inversor.incluso}"></label>
+        <label>Acima disso (R$)<input type="number" inputmode="decimal" id="pI1" value="${P.inversor.valor}"></label>
+        <label>A partir de (m)<input type="number" inputmode="decimal" id="pI2" value="${P.inversor.alem}"></label>
+        <label>Mais por metro (R$)<input type="number" inputmode="decimal" id="pI3" value="${P.inversor.porMetro}"></label>
+      </div>
+      <p class="nota">Por metro: deixe 0 para cobrar só o valor fixo. Use, por exemplo, R$ 20 por metro a partir de 30 m se a passagem de cabo for muito longa.</p>
+      <button type="button" class="btn sec" id="pPadrao">Voltar aos valores padrão</button>`,
+      botoes: [{ txt: 'Cancelar', v: false, sec: true }, { txt: 'Salvar', v: true }]
+    });
+    if (!ok) return;
+    const nv = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
+    const novo = { porTipo: {}, altura: [{ ate: nv('pA0', 4), add: nv('pV0', 0) }, { ate: nv('pA1', 7), add: nv('pV1', 0) }, { ate: null, add: nv('pV2', 0) }],
+      inversor: { incluso: nv('pI0', 10), valor: nv('pI1', 800), alem: nv('pI2', 30), porMetro: nv('pI3', 0) } };
+    tipos.forEach((t, i) => { novo.porTipo[t] = nv('pT' + i, P.porTipo[t]); });
+    D.gravar('precos', novo); G.aviso('Preços salvos.'); orcamento();
+  }
+  document.addEventListener('click', (ev) => { if (ev.target.id === 'pPadrao') { D.gravar('precos', null); $('dialogo').hidden = true; G.aviso('Preços voltaram ao padrão.'); orcamento(); } });
+  $('edPrecos').onclick = editarPrecos;
+  $('btnPrecos').onclick = editarPrecos;
   $('edContorno').onclick = () => { G.irPara('mapa'); if (editando.lat != null) G.setLocal(editando.lat, editando.lon, editando.cliente || 'Cliente'); window.MapaGiba.ferramenta('contorno'); };
   $('edMapa').onclick = () => verNoMapa(editando);
   $('edCompartilhar').onclick = () => enviarLocal(editando);

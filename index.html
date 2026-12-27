@@ -237,6 +237,11 @@
       <p class="nota" id="infoBackup"></p>
     </div>
     <div class="bloco">
+      <h3>Preços da mão de obra</h3>
+      <p class="nota">Valor da instalação por placa conforme o telhado e a altura, e do inversor conforme a distância até o quadro. Entra no orçamento rápido de cada cliente.</p>
+      <div class="botoes"><button type="button" class="btn sec" id="btnPrecos">Ver e mudar os preços</button></div>
+    </div>
+    <div class="bloco">
       <h3>Sobre</h3>
       <p class="nota">Giba Sol <span id="versaoApp"></span>. Giba Soluções · (48) 98476-2698.<br>Cálculo do sol pelo método do NOAA, solstícios por Meeus, desvio da bússola pelo modelo WMM 2025. Mapas © OpenStreetMap e Esri. Relevo por Open-Meteo (Copernicus).</p>
     </div>
@@ -298,11 +303,14 @@
         <label>Comprimento da placa (m)<input type="number" id="edPlacaComp" inputmode="decimal" step="0.01"></label>
         <label>Largura da placa (m)<input type="number" id="edPlacaLarg" inputmode="decimal" step="0.01"></label>
         <label class="larga">Horas de sol pleno por dia (média)<input type="number" id="edHsp" inputmode="decimal" step="0.1"></label>
+        <label>Inversor até o quadro (m)<input type="number" id="edDistQuadro" inputmode="decimal" step="1" placeholder="Ex.: 15"></label>
+        <label>Placas no orçamento<input type="number" id="edPlacasOrc" inputmode="numeric" step="1" placeholder="Sugeridas"></label>
       </div>
       <div id="edOrc" class="orc"></div>
       <div class="botoes">
         <button type="button" class="btn sec" id="edContorno">Desenhar o telhado no mapa</button>
         <button type="button" class="btn sec" id="edCopiar">Copiar resumo</button>
+        <button type="button" class="btn sec" id="edPrecos">Preços da mão de obra</button>
       </div>
     </div>
     <div class="bloco">

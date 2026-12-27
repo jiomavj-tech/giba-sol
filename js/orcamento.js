@@ -136,5 +136,45 @@
     return { url: c.toDataURL('image/png'), n: res.n, posicao: res.posicao };
   }
 
-  window.Orcamento = { arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  /* ---------- Mão de obra ---------- */
+  // Padrões a partir do que o Jio passou: 300 a 400 por placa (cerâmica é a mais cara) e 800 do inversor longe do quadro.
+  const PRECOS_PADRAO = {
+    porTipo: { 'Cerâmica': 400, 'Fibrocimento': 300, 'Metálico (zinco)': 320, 'Metálico (sanduíche)': 320, 'Laje': 350, 'Solo': 350, 'Outro': 350 },
+    altura: [{ ate: 4, add: 0 }, { ate: 7, add: 30 }, { ate: null, add: 50 }],
+    inversor: { incluso: 10, valor: 800, alem: 30, porMetro: 0 }
+  };
+  function precos() {
+    const p = window.Dados ? window.Dados.ler('precos', null) : null;
+    const b = JSON.parse(JSON.stringify(PRECOS_PADRAO));
+    if (!p) return b;
+    return { porTipo: Object.assign(b.porTipo, p.porTipo || {}), altura: p.altura && p.altura.length === 3 ? p.altura : b.altura, inversor: Object.assign(b.inversor, p.inversor || {}) };
+  }
+  function maoDeObra(v, nPlacas) {
+    const P = precos(), t = v.telhado || {};
+    const tipo = t.tipo || 'Outro';
+    const base = P.porTipo[tipo] != null ? P.porTipo[tipo] : P.porTipo['Outro'];
+    const h = t.altura;
+    let add = 0, faixaAlt = 'altura não informada';
+    if (h != null) {
+      const f = P.altura.find(x => x.ate == null || h <= x.ate) || P.altura[P.altura.length - 1];
+      add = +f.add || 0;
+      const i = P.altura.indexOf(f);
+      faixaAlt = i === 0 ? 'até ' + P.altura[0].ate + ' m de altura' : (f.ate == null ? 'acima de ' + P.altura[i - 1].ate + ' m' : 'de ' + P.altura[i - 1].ate + ' a ' + f.ate + ' m');
+    }
+    const porPlaca = base + add;
+    const r = { tipo, base, add, faixaAlt, porPlaca, placas: nPlacas || 0, totalPlacas: (nPlacas || 0) * porPlaca, inversor: 0, invTxt: '' };
+    const d = v.distQuadro, I = P.inversor;
+    if (d != null) {
+      if (d <= I.incluso) { r.inversor = 0; r.invTxt = 'inversor a ' + d + ' m do quadro'; }
+      else {
+        r.inversor = +I.valor || 0;
+        if (I.porMetro > 0 && d > I.alem) r.inversor += (d - I.alem) * I.porMetro;
+        r.invTxt = 'inversor a ' + d + ' m do quadro';
+      }
+    }
+    r.total = r.totalPlacas + r.inversor;
+    return r;
+  }
+
+  window.Orcamento = { maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();

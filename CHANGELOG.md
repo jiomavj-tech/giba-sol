@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 1.2.0 — 27/12/2026
+- Mão de obra no orçamento rápido: valor por placa conforme o tipo de telhado (cerâmica R$ 400, fibrocimento R$ 300) e a altura, e inversor conforme a distância até o quadro (R$ 800 acima de 10 m).
+- Campos novos na ficha: distância do inversor até o quadro e placas no orçamento.
+- Tela Preços da mão de obra para mudar todos os valores e faixas; o total entra no Copiar resumo, não no PDF do cliente.
+
 ## 1.1.0 — 27/12/2026
 - Salvar local do cliente com um toque: GPS, nome, telefone, o que o cliente quer e consumo; o endereço vem sozinho.
 - Aba Clientes: busca, ordem por recentes, mais perto ou nome, rota no Google Maps, ver no mapa e enviar a localização.
