@@ -1,0 +1,9 @@
+# Regras para quem mexer neste app
+
+- App estático (HTML, CSS e JS puros), sem etapa de build. Publica pelo GitHub Pages a partir da branch `main`, pasta raiz.
+- Toda mudança: subir a versão em `js/app.js` (`VERSAO`) e em `sw.js` (`VERSAO`), e anotar no `CHANGELOG.md`. Sem trocar a versão do `sw.js`, o celular não pega a versão nova.
+- Dados do usuário ficam no celular: `localStorage` (prefixo `gibasol.`) e IndexedDB `gibasol` (lojas `visitas` e `fotos`). Nunca renomear chaves nem campos sem converter os dados antigos.
+- Azimute sempre a partir do norte, sentido horário (N 0, L 90, S 180, O 270). O PVGIS usa outra convenção (0 = sul): converter só em `Sombra.aspectoPVGIS`.
+- Bússola: `alpha` corrigido por `declinação + acerto no sol` em `camera.js`. Testar sempre com o caso de Florianópolis (-27,5822, -48,5402).
+- Relatório: layout do "Relatório 01" da Giba (capa com foto, seções numeradas, tabelas, fotos em grade, assinatura). Telefone (48) 98476-2698.
+- Código de terceiros só com licença MIT, BSD ou Apache, com o crédito no README e a licença em `vendor/licencas`.

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Giba Sol</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Trajetória do sol, sombras e visitas técnicas de energia solar da Giba Soluções.">
+<meta name="theme-color" content="#0e2a47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="topo">
+  <div class="marca"><span class="logo" aria-hidden="true"></span><b>Giba Sol</b></div>
+  <button id="chipLocal" class="chip-local" type="button">
+    <span id="chipNome">Local</span><small id="chipData">—</small>
+  </button>
+</header>
+<div id="faixaVisita" class="faixa-visita" hidden>
+  <span>Salvando na visita <b id="faixaNome"></b></span>
+  <button type="button" id="faixaAbrir">Abrir</button>
+  <button type="button" id="faixaSair" aria-label="Parar de salvar nesta visita">Sair</button>
+</div>
+<div id="avisoVersao" class="aviso-versao" hidden>Tem versão nova do app. <button type="button" id="btnAtualizar">Atualizar</button></div>
+
+<main>
+<!-- ============ SOL ============ -->
+<section id="tela-sol" class="tela ativa">
+  <div class="bloco agora">
+    <div class="agora-topo">
+      <h2 id="tituloPos">Sol agora</h2>
+      <span id="estadoSol" class="pilula"></span>
+    </div>
+    <div class="numeros">
+      <div><small>Azimute</small><b id="vAz">—</b><em id="vAzNome"></em></div>
+      <div><small>Elevação</small><b id="vEl">—</b><em>acima do horizonte</em></div>
+      <div><small>Sombra</small><b id="vSombra">—</b><em id="vSombraTxt"></em></div>
+    </div>
+    <label class="linha-hora">
+      <span>Hora</span>
+      <input type="range" id="sliderHora" min="0" max="1439" step="5">
+      <output id="saidaHora">--:--</output>
+    </label>
+    <div class="chips" id="chipsData">
+      <button type="button" data-d="agora" class="sel">Agora</button>
+      <button type="button" data-d="inverno">Inverno</button>
+      <button type="button" data-d="verao">Verão</button>
+      <button type="button" data-d="marco">Equinócio</button>
+      <button type="button" data-d="escolher">Outra data</button>
+    </div>
+  </div>
+
+  <div class="bloco">
+    <h3>Horários do dia</h3>
+    <dl class="tabela" id="tabDia"></dl>
+  </div>
+
+  <div class="bloco">
+    <h3>Gráfico do sol</h3>
+    <div class="abas" id="abasGraf">
+      <button type="button" data-g="dia" class="sel">Dia</button>
+      <button type="button" data-g="ano">Ano</button>
+      <button type="button" data-g="duracao">Duração do dia</button>
+    </div>
+    <svg id="grafico" class="grafico" role="img" aria-label="Gráfico do sol"></svg>
+  </div>
+
+  <div class="bloco">
+    <h3>Solstícios e equinócios <span id="anoEst"></span></h3>
+    <dl class="tabela" id="tabEst"></dl>
+  </div>
+
+  <div class="bloco">
+    <h3>Dia e noite no mundo</h3>
+    <canvas id="mundo" class="mundo"></canvas>
+    <p class="nota">Faixas azuis: crepúsculo civil, náutico e astronômico.</p>
+  </div>
+</section>
+
+<!-- ============ CÂMERA ============ -->
+<section id="tela-camera" class="tela">
+  <div id="camInicio" class="cam-inicio">
+    <h2>Sol pela câmera</h2>
+    <p>Aponte o celular para o céu e veja por onde o sol passa hoje, no inverno e no verão. Dá para marcar árvores e prédios e medir o telhado.</p>
+    <ul class="dicas">
+      <li>A bússola do celular erra perto de telha metálica, quadro elétrico e carro. Com o sol aparecendo, use <b>Acertar no sol</b>.</li>
+      <li>Se o desenho girar sozinho, faça um 8 no ar com o celular para calibrar a bússola.</li>
+    </ul>
+    <button type="button" class="btn grande" id="camLigar">Ligar câmera e bússola</button>
+    <p id="camErro" class="erro" hidden></p>
+  </div>
+  <div id="camVista" class="cam-vista" hidden>
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="camCanvas"></canvas>
+    <div class="mira" aria-hidden="true"></div>
+    <div class="cam-leitura" id="camLeitura">—</div>
+    <div class="cam-alerta" id="camAlerta" hidden></div>
+    <div class="cam-legenda">
+      <span class="lg hoje">Hoje</span><span class="lg verao">Verão</span><span class="lg inverno">Inverno</span><span class="lg obst">Obstáculos</span>
+    </div>
+    <div class="cam-barra" id="camBarra">
+      <button type="button" id="camSol">Acertar no sol</button>
+      <button type="button" id="camMarcar">Marcar obstáculo</button>
+      <button type="button" id="camFoto">Foto</button>
+      <button type="button" id="camTelhado">Medir telhado</button>
+      <button type="button" id="camMais" aria-label="Ajustes da câmera">Ajustes</button>
+    </div>
+    <div class="cam-marcando" id="camMarcando" hidden>
+      <span id="camPontos">0 pontos</span>
+      <button type="button" id="camPonto" class="btn">+ Ponto na mira</button>
+      <button type="button" id="camDesfazer">Desfazer</button>
+      <button type="button" id="camConcluir" class="btn">Concluir</button>
+      <button type="button" id="camCancelar">Cancelar</button>
+    </div>
+    <div class="cam-telhado" id="camTelhadoPainel" hidden>
+      <p>Deite o celular sobre a telha, com a tela para cima e o topo do celular apontando para a cumeeira.</p>
+      <div class="numeros"><div><small>Inclinação</small><b id="telIncl">—</b></div><div><small>Voltado para</small><b id="telAz">—</b><em id="telAzNome"></em></div></div>
+      <button type="button" class="btn" id="telGuardar">Guardar no telhado da visita</button>
+      <button type="button" id="telFechar">Fechar</button>
+      <p class="nota">Em telha metálica, a direção pela bússola pode sair errada. A inclinação vale sempre. Para a direção, prefira desenhar no Mapa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="tela-mapa" class="tela">
+  <div id="mapa" class="mapa"></div>
+  <div class="mapa-busca">
+    <input type="search" id="buscaEnd" placeholder="Buscar endereço" autocomplete="off">
+    <button type="button" id="btnBuscar">Buscar</button>
+    <div id="resultBusca" class="result-busca" hidden></div>
+  </div>
+  <div class="mapa-ferr" id="mapaFerr">
+    <button type="button" data-f="mover">Mudar local</button>
+    <button type="button" data-f="obstaculo">Obstáculo</button>
+    <button type="button" data-f="telhado">Telhado</button>
+    <button type="button" id="btnGPSMapa">GPS</button>
+  </div>
+  <div class="mapa-dica" id="mapaDica" hidden></div>
+  <div class="mapa-painel">
+    <label>Sombra de um objeto de <input type="number" id="altObj" min="0.1" step="0.1" value="3" inputmode="decimal"> m</label>
+    <span id="mapaSombraTxt"></span>
+    <div class="cam-legenda inline"><span class="lg hoje">Sol agora</span><span class="lg nascer">Nascer/pôr hoje</span><span class="lg verao">Verão</span><span class="lg inverno">Inverno</span></div>
+  </div>
+</section>
+
+<!-- ============ SOMBRAS ============ -->
+<section id="tela-carta" class="tela">
+  <div class="bloco">
+    <h2>Carta solar e sombras</h2>
+    <p class="nota" id="cartaContexto"></p>
+    <svg id="carta" class="carta" role="img" aria-label="Carta solar"></svg>
+    <div class="cam-legenda inline escura"><span class="lg verao">Verão</span><span class="lg equi">Equinócio</span><span class="lg inverno">Inverno</span><span class="lg hoje">Dia escolhido</span><span class="lg somb">Trecho na sombra</span></div>
+  </div>
+  <div class="bloco destaque" id="blocoPerda">
+    <h3>Perda estimada por sombra</h3>
+    <div class="numeros">
+      <div><small>No ano</small><b id="perdaAno">—</b></div>
+      <div><small>Pior mês</small><b id="perdaPior">—</b><em id="perdaPiorMes"></em></div>
+      <div><small>Orientação</small><b id="aprov">—</b><em>do ideal</em></div>
+    </div>
+    <div id="barrasMes" class="barras"></div>
+    <p class="nota" id="notaEstimativa">Conta simples, com céu limpo e parte da luz vindo espalhada pelo céu. Serve para comparar na visita. A geração em kWh sai do PVGIS.</p>
+  </div>
+  <div class="bloco">
+    <h3>Horários de sombra</h3>
+    <div id="janelas"></div>
+  </div>
+  <div class="bloco">
+    <h3>Obstáculos</h3>
+    <ul id="listaObst" class="lista-obst"></ul>
+    <div class="botoes">
+      <button type="button" class="btn" id="obsCamera">Marcar pela câmera</button>
+      <button type="button" class="btn" id="obsMapa">Marcar no mapa</button>
+      <button type="button" class="btn" id="obsManual">Digitar</button>
+    </div>
+    <div class="relevo">
+      <label class="check"><input type="checkbox" id="usarTerreno" checked> Incluir morros e relevo em volta</label>
+      <button type="button" id="btnRelevo">Calcular relevo</button>
+      <small id="relevoInfo"></small>
+    </div>
+  </div>
+  <div class="bloco">
+    <h3>Telhado</h3>
+    <div class="grade2">
+      <label>Inclinação (graus)<input type="number" id="cIncl" inputmode="decimal" step="0.5" min="0" max="90"></label>
+      <label>Voltado para (azimute)<input type="number" id="cAz" inputmode="decimal" step="1" min="0" max="359"></label>
+    </div>
+    <p class="nota" id="telhadoInfo"></p>
+  </div>
+  <div class="bloco">
+    <h3>Levar para o PVGIS</h3>
+    <p class="nota">O PVGIS, da Comissão Europeia, calcula a geração mês a mês com o clima real. Os dados abaixo já estão no formato dele.</p>
+    <dl class="tabela" id="tabPVGIS"></dl>
+    <div class="botoes">
+      <button type="button" class="btn" id="btnCopiarPVGIS">Copiar dados</button>
+      <a class="btn" id="lnkPVGIS" href="https://re.jrc.ec.europa.eu/pvg_tools/pt/" target="_blank" rel="noopener">Abrir o PVGIS</a>
+      <a class="btn sec" id="lnkPVGISTexto" href="#" target="_blank" rel="noopener">Geração direta (texto)</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VISITAS ============ -->
+<section id="tela-visitas" class="tela">
+  <div id="visitasLista">
+    <div class="bloco">
+      <div class="agora-topo"><h2>Visitas técnicas</h2><button type="button" class="btn" id="btnNovaVisita">+ Nova visita</button></div>
+      <input type="search" id="buscaVisita" placeholder="Procurar cliente ou endereço">
+      <ul id="listaVisitas" class="lista-visitas"></ul>
+      <p class="nota" id="visitasVazio" hidden>Nenhuma visita ainda. Toque em Nova visita no começo do atendimento: o local, as fotos, o telhado e as sombras ficam guardados nela.</p>
+    </div>
+    <div class="bloco">
+      <h3>Cópia de segurança</h3>
+      <p class="nota">As visitas ficam só neste celular. Faça uma cópia de vez em quando e guarde no Drive ou mande para você no WhatsApp.</p>
+      <div class="botoes">
+        <button type="button" class="btn" id="btnBackup">Fazer cópia</button>
+        <label class="btn sec">Restaurar cópia<input type="file" id="arqRestaurar" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="nota" id="infoBackup"></p>
+    </div>
+    <div class="bloco">
+      <h3>Sobre</h3>
+      <p class="nota">Giba Sol <span id="versaoApp"></span>. Giba Soluções · (48) 98476-2698.<br>Cálculo do sol pelo método do NOAA, solstícios por Meeus, desvio da bússola pelo modelo WMM 2025. Mapas © OpenStreetMap e Esri. Relevo por Open-Meteo (Copernicus).</p>
+    </div>
+  </div>
+
+  <div id="visitaEditor" hidden>
+    <div class="bloco">
+      <div class="agora-topo">
+        <button type="button" id="edVoltar" class="voltar">‹ Visitas</button>
+        <span class="pilula" id="edSalvo">Salvo</span>
+      </div>
+      <div class="grade2">
+        <label class="larga">Cliente<input id="edCliente" autocomplete="off"></label>
+        <label>Telefone do cliente<input id="edTelefone" inputmode="tel" autocomplete="off"></label>
+        <label>Data da visita<input type="date" id="edData"></label>
+        <label class="larga">Endereço<input id="edEndereco" autocomplete="off"></label>
+      </div>
+      <div class="botoes">
+        <button type="button" class="btn" id="edLocalAtual">Usar o local do app</button>
+        <button type="button" class="btn sec" id="edGPS">Pegar GPS aqui</button>
+        <button type="button" class="btn sec" id="edEndAuto">Endereço pelo GPS</button>
+      </div>
+      <p class="nota" id="edCoord"></p>
+    </div>
+    <div class="bloco">
+      <h3>1. Telhado</h3>
+      <div class="grade2">
+        <label>Tipo<select id="edTipo"><option value="">—</option><option>Cerâmica</option><option>Fibrocimento</option><option>Metálico (zinco)</option><option>Metálico (sanduíche)</option><option>Laje</option><option>Solo</option><option>Outro</option></select></label>
+        <label>Inclinação (graus)<input type="number" id="edIncl" inputmode="decimal" step="0.5"></label>
+        <label>Voltado para (azimute)<input type="number" id="edAz" inputmode="decimal" step="1"></label>
+        <label>Área livre (m²)<input type="number" id="edArea" inputmode="decimal" step="0.5"></label>
+        <label>Altura do telhado (m)<input type="number" id="edAltura" inputmode="decimal" step="0.5"></label>
+        <label>Potência pensada (kWp)<input type="number" id="edKwp" inputmode="decimal" step="0.01"></label>
+        <label>Consumo médio (kWh/mês)<input type="number" id="edConsumo" inputmode="decimal" step="1"></label>
+      </div>
+      <p class="nota" id="edTelhadoInfo"></p>
+      <div class="botoes">
+        <button type="button" class="btn sec" id="edMedirCam">Medir com o celular</button>
+        <button type="button" class="btn sec" id="edMedirMapa">Desenhar no mapa</button>
+      </div>
+    </div>
+    <div class="bloco">
+      <h3>2. Sombras</h3>
+      <p id="edResumoSombra" class="nota"></p>
+      <div class="botoes"><button type="button" class="btn" id="edVerSombras">Ver carta solar e obstáculos</button></div>
+    </div>
+    <div class="bloco">
+      <h3>3. Fotos</h3>
+      <div id="edFotos" class="fotos"></div>
+      <div class="botoes">
+        <label class="btn">Tirar ou escolher foto<input type="file" id="edFotoArq" accept="image/*" capture="environment" multiple hidden></label>
+      </div>
+    </div>
+    <div class="bloco">
+      <h3>4. Observações</h3>
+      <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
+    </div>
+    <div class="bloco destaque">
+      <h3>Relatório</h3>
+      <div class="botoes">
+        <button type="button" class="btn grande" id="edPDF">Gerar relatório em PDF</button>
+      </div>
+      <p class="nota" id="edPDFInfo"></p>
+      <button type="button" class="perigo" id="edApagar">Apagar esta visita</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav id="abas">
+  <button type="button" data-t="sol" class="sel"><i class="ic ic-sol"></i>Sol</button>
+  <button type="button" data-t="camera"><i class="ic ic-cam"></i>Câmera</button>
+  <button type="button" data-t="mapa"><i class="ic ic-mapa"></i>Mapa</button>
+  <button type="button" data-t="carta"><i class="ic ic-carta"></i>Sombras</button>
+  <button type="button" data-t="visitas"><i class="ic ic-vis"></i>Visitas</button>
+</nav>
+
+<!-- Folha: local e data -->
+<div id="folha" class="folha" hidden>
+  <div class="folha-caixa" role="dialog" aria-labelledby="folhaTitulo">
+    <div class="agora-topo"><h2 id="folhaTitulo">Local e data</h2><button type="button" id="folhaFechar" class="fechar" aria-label="Fechar">×</button></div>
+    <h3>Local</h3>
+    <p id="fLocalTxt" class="nota"></p>
+    <div class="botoes">
+      <button type="button" class="btn" id="fGPS">Usar GPS</button>
+      <button type="button" class="btn sec" id="fMapa">Escolher no mapa</button>
+      <button type="button" class="btn sec" id="fGuardar">Guardar local</button>
+    </div>
+    <div class="grade2">
+      <label>Latitude<input type="text" id="fLat" inputmode="decimal"></label>
+      <label>Longitude<input type="text" id="fLon" inputmode="decimal"></label>
+    </div>
+    <button type="button" class="btn sec" id="fAplicarCoord">Usar estas coordenadas</button>
+    <ul id="fLocais" class="lista-locais"></ul>
+    <h3>Data e hora</h3>
+    <div class="grade2">
+      <label>Data<input type="date" id="fData"></label>
+      <label>Hora<input type="time" id="fHora"></label>
+    </div>
+    <div class="botoes"><button type="button" class="btn" id="fAgora">Voltar para agora</button></div>
+    <label>Fuso horário<select id="fFuso"></select></label>
+  </div>
+</div>
+
+<!-- Folha genérica (diálogos) -->
+<div id="dialogo" class="folha" hidden>
+  <div class="folha-caixa" role="dialog" aria-labelledby="dlgTitulo">
+    <div class="agora-topo"><h2 id="dlgTitulo"></h2><button type="button" id="dlgFechar" class="fechar" aria-label="Fechar">×</button></div>
+    <div id="dlgCorpo"></div>
+    <div class="botoes" id="dlgBotoes"></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/wmm.js"></script>
+<script src="vendor/terra.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/sombra.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/visitas.js"></script>
+<script src="js/relatorio.js"></script>
+</body>
+</html>

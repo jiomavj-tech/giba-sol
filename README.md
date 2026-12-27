@@ -1,0 +1,26 @@
+# Giba Sol
+
+App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia solar. Substitui o Sun Locator Pro e guarda tudo da visita.
+
+**Abrir no celular:** https://jiomavj-tech.github.io/giba-sol/ (depois que o GitHub Pages for ligado). No Chrome do Android, menu ⋮ → **Instalar app**.
+
+## O que faz
+- **Sol:** posição do sol (azimute, elevação, proporção da sombra) em qualquer data e hora; nascer e pôr com direção; meio-dia solar; crepúsculos; hora dourada; solstícios e equinócios com duração do dia; gráficos do dia e do ano; mapa-múndi de dia e noite.
+- **Câmera:** trajetória do sol de hoje, do verão e do inverno desenhada por cima da câmera, com as horas. A bússola é corrigida pela declinação magnética (modelo WMM 2025, cerca de −20° em Florianópolis) e pode ser **acertada no próprio sol**, o que elimina o erro perto de telha metálica. Marca obstáculos apontando a mira, mede a inclinação do telhado com o celular deitado e tira foto com o desenho.
+- **Mapa:** satélite ou ruas, direção do nascer e do pôr (hoje, verão e inverno), direção do sol e tamanho real da sombra de um objeto, busca de endereço, obstáculo marcado no mapa pela altura e distância, e direção do telhado desenhada da cumeeira ao beiral.
+- **Sombras:** carta solar (diagrama polar) com os obstáculos e o relevo em volta, horários de sombra no inverno, equinócio e verão, perda estimada por sombra no ano e mês a mês, quanto a orientação do telhado aproveita do ideal, e os dados prontos para o **PVGIS** (inclusive o horizonte em 36 valores).
+- **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura).
+
+## Precisão
+- Posição do sol: algoritmo do NOAA (erro bem abaixo de 0,1° no ano todo). Conferido com o Sun Locator em Florianópolis em 27/12/2026: nascer 05:18 (117°), meio-dia 12:15 (85,7°), pôr 19:11 (243°).
+- Solstícios e equinócios: Meeus, cap. 27 (erro de cerca de 1 minuto).
+- Perda por sombra: estimativa de triagem com céu limpo e 42% de luz difusa. O número de geração em kWh deve sair do PVGIS.
+- Relevo: modelo de terreno Copernicus de 90 m pela API gratuita da Open-Meteo.
+
+## Créditos e licenças (pasta `vendor/licencas`)
+- [Leaflet](https://github.com/Leaflet/Leaflet) 1.9.4 — BSD-2-Clause
+- [jsPDF](https://github.com/parallax/jsPDF) 2.5.2 — MIT
+- [geomagnetism](https://github.com/naturalatlas/geomagnetism) 0.2.0 (WMM 2025) — Apache-2.0
+- [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (Natural Earth, domínio público) — ISC
+- [SunCalc](https://github.com/mourner/suncalc) — BSD-2-Clause, usado como conferência nos testes
+- Mapas: © OpenStreetMap e Esri World Imagery. Endereços: Nominatim (OpenStreetMap).

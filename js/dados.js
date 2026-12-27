@@ -1,0 +1,92 @@
+/* Giba Sol – dados guardados no celular (localStorage + IndexedDB). */
+(function () {
+  const PREF = 'gibasol.';
+  const ler = (k, padrao) => { try { const v = localStorage.getItem(PREF + k); return v == null ? padrao : JSON.parse(v); } catch (e) { return padrao; } };
+  const gravar = (k, v) => { try { localStorage.setItem(PREF + k, JSON.stringify(v)); } catch (e) { } };
+
+  let dbP = null;
+  function db() {
+    if (dbP) return dbP;
+    dbP = new Promise((ok, erro) => {
+      const r = indexedDB.open('gibasol', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('visitas')) d.createObjectStore('visitas', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('fotos')) { const s = d.createObjectStore('fotos', { keyPath: 'id' }); s.createIndex('visita', 'visitaId'); }
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => erro(r.error);
+    });
+    return dbP;
+  }
+  function tx(loja, modo, fn) {
+    return db().then(d => new Promise((ok, erro) => {
+      const t = d.transaction(loja, modo), s = t.objectStore(loja);
+      let res; const r = fn(s);
+      if (r && 'onsuccess' in r) r.onsuccess = () => { res = r.result; };
+      t.oncomplete = () => ok(res); t.onerror = () => erro(t.error); t.onabort = () => erro(t.error);
+    }));
+  }
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  const Visitas = {
+    todas: () => tx('visitas', 'readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => (b.atualizadaEm || 0) - (a.atualizadaEm || 0))),
+    pegar: (i) => tx('visitas', 'readonly', s => s.get(i)),
+    salvar: (v) => { v.atualizadaEm = Date.now(); return tx('visitas', 'readwrite', s => s.put(v)).then(() => v); },
+    apagar: (i) => Fotos.daVisita(i).then(fs => Promise.all(fs.map(f => Fotos.apagar(f.id)))).then(() => tx('visitas', 'readwrite', s => s.delete(i))),
+    nova: (base) => Object.assign({
+      id: id(), criadaEm: Date.now(), atualizadaEm: Date.now(), cliente: '', telefone: '', endereco: '',
+      lat: null, lon: null, dataVisita: '', tecnico: 'Giba Soluções',
+      telhado: { tipo: '', incl: null, az: null, area: null, altura: null },
+      obstaculos: [], terreno: null, usarTerreno: true, kwp: null, consumo: null, observacoes: '', fotoIds: []
+    }, base || {})
+  };
+  const Fotos = {
+    salvar: (f) => { f.id = f.id || id(); f.criadaEm = f.criadaEm || Date.now(); return tx('fotos', 'readwrite', s => s.put(f)).then(() => f); },
+    pegar: (i) => tx('fotos', 'readonly', s => s.get(i)),
+    apagar: (i) => tx('fotos', 'readwrite', s => s.delete(i)),
+    daVisita: (vid) => tx('fotos', 'readonly', s => s.index('visita').getAll(vid)).then(l => (l || []).sort((a, b) => a.criadaEm - b.criadaEm)),
+    todas: () => tx('fotos', 'readonly', s => s.getAll())
+  };
+
+  // Reduz a foto para no máximo 1600 px e JPEG 0,82
+  function reduzirFoto(arquivo, max) {
+    max = max || 1600;
+    return new Promise((ok, erro) => {
+      const url = URL.createObjectURL(arquivo), img = new Image();
+      img.onload = () => {
+        const esc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : erro(new Error('foto')), 'image/jpeg', 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); erro(new Error('Não consegui abrir a foto')); };
+      img.src = url;
+    });
+  }
+  const blobParaDataURL = (b) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(b); });
+  const dataURLParaBlob = (d) => fetch(d).then(r => r.blob());
+
+  // Cópia de segurança completa (visitas + fotos + locais)
+  async function exportar() {
+    const visitas = await Visitas.todas();
+    const fotos = await Fotos.todas();
+    const fotosOut = [];
+    for (const f of fotos) fotosOut.push({ id: f.id, visitaId: f.visitaId, legenda: f.legenda || '', criadaEm: f.criadaEm, dados: await blobParaDataURL(f.blob) });
+    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, locais: ler('locais', []) };
+  }
+  async function importar(obj) {
+    if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
+    let nv = 0, nf = 0;
+    for (const v of obj.visitas || []) { await tx('visitas', 'readwrite', s => s.put(v)); nv++; }
+    for (const f of obj.fotos || []) { const blob = await dataURLParaBlob(f.dados); await tx('fotos', 'readwrite', s => s.put({ id: f.id, visitaId: f.visitaId, legenda: f.legenda, criadaEm: f.criadaEm, blob })); nf++; }
+    const locais = ler('locais', []);
+    for (const l of obj.locais || []) if (!locais.some(x => x.nome === l.nome && x.lat === l.lat && x.lon === l.lon)) locais.push(l);
+    gravar('locais', locais);
+    return { nv, nf };
+  }
+
+  window.Dados = { ler, gravar, Visitas, Fotos, reduzirFoto, blobParaDataURL, exportar, importar, novoId: id };
+})();
