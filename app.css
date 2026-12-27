@@ -97,7 +97,9 @@ body.cam-on #tela-camera{padding:0}
 .mira::before{left:50%;top:-10px;bottom:-10px;width:2px;margin-left:-1px}
 .mira::after{top:50%;left:-10px;right:-10px;height:2px;margin-top:-1px}
 .cam-leitura{position:absolute;top:8px;left:8px;right:8px;background:rgba(14,42,71,.85);color:#fff;padding:6px 10px;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
-.cam-alerta{position:absolute;top:48px;left:8px;right:8px;background:var(--amarelo);color:var(--azul);padding:6px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.cam-leitura small{display:block;color:#cfe0f5;font-size:12px;line-height:1.35;margin-top:2px}
+.cam-leitura small button{background:#ffc21a;color:#0e2a47;border:0;border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px;margin-left:4px}
+.cam-alerta{position:absolute;top:76px;left:8px;right:8px;background:var(--amarelo);color:var(--azul);padding:6px 10px;border-radius:10px;font-size:14px;font-weight:600}
 .cam-legenda{position:absolute;bottom:118px;left:8px;display:flex;gap:6px;flex-wrap:wrap}
 .cam-legenda.inline{position:static;margin-top:8px}
 .lg{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;border-left:10px solid}

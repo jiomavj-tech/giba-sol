@@ -4,12 +4,13 @@
   const est = {
     ligada: false, stream: null, R: null, Rs: null, temBussola: false, iosHeading: false,
     ultimoEvento: 0, campo: G.D.ler('campoCamera', 67), offAz: 0, offEl: 0,
-    marcando: null, telhado: null, curvas: null, mostrar: G.D.ler('camMostrar', { hoje: true, verao: true, inverno: true, equi: false })
+    marcando: null, telhado: null, curvas: null, norte: G.D.ler('norte', 'verdadeiro'), hist: [], inicio: 0, mostrar: G.D.ler('camMostrar', { hoje: true, verao: true, inverno: true, equi: false })
   };
   const cal = G.D.ler('calibracao', null);
   if (cal && Date.now() - cal.quando < 2 * 3600000) { est.offAz = cal.offAz; est.offEl = cal.offEl; } // vale por 2 horas
 
-  const declinacao = () => { try { return window.WMM.declinacao(G.est.lat, G.est.lon, new Date()); } catch (e) { return 0; } };
+  const declinacaoLocal = () => { try { return window.WMM.declinacao(G.est.lat, G.est.lon, new Date()); } catch (e) { return 0; } };
+  const declinacao = () => est.norte === 'magnetico' ? 0 : declinacaoLocal();
 
   /* ---------- Matriz de rotação (W3C): mundo(Leste, Norte, Cima) = R · aparelho ---------- */
   function matriz(alpha, beta, gamma) {
@@ -44,6 +45,9 @@
     suavizar(est.R);
     est.ultimoEvento = Date.now();
     est.precisao = ev.webkitCompassAccuracy;
+    // guarda os últimos 2 s para ver se a bússola treme com o celular parado
+    est.hist.push([Date.now(), A.mod(-alpha, 360), ev.beta, ev.gamma]);
+    while (est.hist.length && est.hist[0][0] < Date.now() - 2000) est.hist.shift();
   }
 
   // vetor do mundo para coordenadas de tela
@@ -102,7 +106,7 @@
     const c = $('camCanvas'), W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (!est.Rs) { $('camLeitura').textContent = 'Esperando a bússola… mexa o celular'; return; }
+    if (!est.Rs) { $('camMira').textContent = 'Esperando a bússola… mexa o celular'; return; }
     const f = focal(W, H), P = (az, el) => projetar(az, el - est.offEl, W, H, f);
     const linha = (pts, cor, larg, tracejado) => {
       ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.setLineDash(tracejado || []); ctx.beginPath();
@@ -152,17 +156,39 @@
     }
     // leitura da mira
     const m = mira();
-    if (m) $('camLeitura').textContent = 'Mira: ' + G.graus(m.az, 0) + ' ' + A.pontosCardeais(m.az) + ' · ' + G.graus(m.el, 0) + ' de altura' + (est.offAz ? ' · acertado no sol' : '');
+    if (m) $('camMira').textContent = 'Mira: ' + G.graus(m.az, 0) + ' ' + A.pontosCardeais(m.az) + ' · ' + G.graus(m.el, 0) + ' de altura';
+    infoNorte(m);
     // telhado
     if (est.telhado) atualizarTelhado();
     // avisos
     const al = $('camAlerta');
     let msg = '';
-    if (!est.temBussola) msg = 'Este celular não informa o norte. Use "Acertar no sol" para alinhar.';
+    if (Date.now() - est.inicio < 7000) msg = 'Antes de medir, faça um 8 no ar com o celular, 2 ou 3 vezes, longe de metal. Isso calibra a bússola.';
+    else if (!est.temBussola) msg = 'Este celular não informa o norte. Use "Acertar no sol" para alinhar.';
+    else if (tremendo()) msg = 'A bússola está instável. Faça um 8 no ar com o celular e se afaste de metal, carro e quadro elétrico.';
     else if (est.precisao != null && est.precisao > 20) msg = 'Bússola imprecisa (±' + Math.round(est.precisao) + '°). Faça um 8 no ar com o celular.';
     else if (Date.now() - est.ultimoEvento > 3000) msg = 'A bússola parou de responder.';
     al.hidden = !msg; al.textContent = msg;
   }
+
+  function tremendo() {
+    const h = est.hist; if (h.length < 10) return false;
+    const faixa = (i) => { const v = h.map(x => x[i]); return Math.max(...v) - Math.min(...v); };
+    if (faixa(2) > 4 || faixa(3) > 4) return false; // celular mexendo: normal variar
+    const ref = h[0][1]; let mx = 0; for (const x of h) mx = Math.max(mx, Math.abs(A.mod(x[1] - ref + 180, 360) - 180));
+    return mx > 6;
+  }
+  let ultimoInfo = '';
+  function infoNorte(m) {
+    const dec = declinacaoLocal();
+    const magn = A.mod(m.az - declinacao() - est.offAz, 360);
+    let t = (est.norte === 'magnetico' ? 'Norte magnético (sem correção)' : 'Norte verdadeiro: bússola corrigida em ' + G.num(Math.abs(dec), 0) + '° (' + (dec < 0 ? 'oeste' : 'leste') + ')')
+      + ' · bússola do celular marca ' + G.num(magn, 0) + '°';
+    let h = G.esc(t);
+    if (est.offAz) h += ' · <b>acertado no sol ' + (est.offAz > 0 ? '+' : '') + G.num(est.offAz, 0) + '°</b> <button type="button" id="camZerar">Zerar</button>';
+    if (h !== ultimoInfo) { $('camInfo').innerHTML = h; ultimoInfo = h; }
+  }
+  document.addEventListener('click', (ev) => { if (ev.target.id === 'camZerar') { est.offAz = 0; est.offEl = 0; est.Rs = null; G.D.gravar('calibracao', null); G.aviso('Acerto no sol zerado.'); } });
 
   /* ---------- Telhado ---------- */
   const amostras = [];
@@ -190,7 +216,7 @@
       const v = $('video'); v.srcObject = est.stream; await v.play().catch(() => { });
       if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', aoGirar);
       else window.addEventListener('deviceorientation', aoGirar);
-      est.ligada = true; est.Rs = null;
+      est.ligada = true; est.Rs = null; est.inicio = Date.now(); est.hist = [];
       $('camInicio').hidden = true; $('camVista').hidden = false; document.body.classList.add('cam-on');
       montarCurvas(); requestAnimationFrame(desenhar);
       if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => { });
@@ -300,7 +326,10 @@
       html: `<label>Campo de visão da câmera: <b id="dCampoV">${est.campo}°</b><input type="range" id="dCampo" min="40" max="100" step="1" value="${est.campo}"></label>
       <p class="nota">Com o sol acertado no centro, incline o celular até o sol ficar perto da borda. Ajuste aqui até o desenho do sol ficar em cima do sol de verdade.</p>
       <div class="chips">${[['hoje', 'Dia escolhido'], ['verao', 'Verão'], ['inverno', 'Inverno'], ['equi', 'Equinócio']].map(([k, n]) => `<label class="check"><input type="checkbox" data-k="${k}" ${mo[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
-      <p class="nota">Desvio da bússola aqui (declinação magnética): ${G.graus(declinacao(), 1)}, já corrigido. Acerto no sol: ${est.offAz ? G.graus(est.offAz, 1) : 'nenhum'}.</p>
+      <h3>Norte</h3>
+      <label class="check"><input type="radio" name="dNorte" value="verdadeiro" ${est.norte !== 'magnetico' ? 'checked' : ''}> Norte verdadeiro (recomendado, o do mapa e do sol)</label>
+      <label class="check"><input type="radio" name="dNorte" value="magnetico" ${est.norte === 'magnetico' ? 'checked' : ''}> Norte magnético (igual a uma bússola comum)</label>
+      <p class="nota">Aqui a bússola aponta ${G.num(Math.abs(declinacaoLocal()), 1)}° para ${declinacaoLocal() < 0 ? 'oeste' : 'leste'} do norte verdadeiro (declinação magnética, modelo WMM 2025). Acerto no sol: ${est.offAz ? G.graus(est.offAz, 1) : 'nenhum'}.</p>
       <button type="button" class="btn sec" id="dZerar">Zerar acerto no sol</button>`,
       botoes: [{ txt: 'Pronto', v: true }]
     });
@@ -309,6 +338,7 @@
     if (ev.target.id === 'dCampo') { est.campo = +ev.target.value; $('dCampoV').textContent = est.campo + '°'; G.D.gravar('campoCamera', est.campo); }
   });
   document.addEventListener('change', (ev) => {
+    if (ev.target.name === 'dNorte') { est.norte = ev.target.value; G.D.gravar('norte', est.norte); est.Rs = null; }
     const k = ev.target.dataset && ev.target.dataset.k;
     if (k && k in est.mostrar) { est.mostrar[k] = ev.target.checked; G.D.gravar('camMostrar', est.mostrar); }
   });
