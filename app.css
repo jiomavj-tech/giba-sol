@@ -252,3 +252,9 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .modelo-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
 .modelo-linha select{flex:1 1 180px;min-width:0}
 .roteiro{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+.indice-ficha{position:sticky;top:calc(var(--topo) + env(safe-area-inset-top));z-index:15;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 -2px 6px;background:var(--fundo);scrollbar-width:none}
+.indice-ficha::-webkit-scrollbar{display:none}
+.faixa-visita:not([hidden])~main .indice-ficha{top:calc(var(--topo) + var(--faixa) + env(safe-area-inset-top))}
+.indice-ficha button{flex:0 0 auto;border:1px solid var(--linha);background:#fff;color:var(--azul);font-weight:600;font-size:14px;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.indice-ficha button.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+#visitaEditor .bloco{scroll-margin-top:calc(var(--topo) + var(--faixa) + 64px + env(safe-area-inset-top))}

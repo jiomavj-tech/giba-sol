@@ -199,6 +199,25 @@
     const v = editando; if (!v) return; const feito = window.Orcamento.ROTEIRO.filter(([k]) => v.roteiro && v.roteiro[k]).length;
     $('edRoteiroConta').textContent = '(' + feito + ' de ' + window.Orcamento.ROTEIRO.length + ')';
   }
+  // Índice da ficha: pula para cada parte e marca a parte que está na tela
+  let indiceFixo = 0;
+  $('edIndice').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-alvo]'); if (!b) return;
+    const alvo = $(b.dataset.alvo); if (!alvo) return;
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    indiceFixo = Date.now(); $('edIndice').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+    const det = alvo.querySelector('details:not([open])'); if (b.dataset.alvo === 'edBlObs' && det) det.open = true;
+  });
+  if ('IntersectionObserver' in window) {
+    const vistos = new Map();
+    const obs = new IntersectionObserver((ents) => {
+      for (const e of ents) vistos.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+      let melhor = null, r = 0; for (const [id, x] of vistos) if (x > r) { r = x; melhor = id; }
+      if (!melhor || Date.now() - indiceFixo < 1500) return;
+      $('edIndice').querySelectorAll('button').forEach(b => { const s = b.dataset.alvo === melhor; b.classList.toggle('sel', s); if (s && b.scrollIntoView && document.activeElement !== b) { const nav = $('edIndice'); nav.scrollLeft = Math.max(0, b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2); } });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: '-120px 0px -40% 0px' });
+    $('edIndice').querySelectorAll('button').forEach(b => { const a = $(b.dataset.alvo); if (a) obs.observe(a); });
+  }
   let fichaAgua2 = null;
   for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) $(i).addEventListener('change', () => {
     if (!editando) return;

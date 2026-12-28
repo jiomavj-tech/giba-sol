@@ -264,7 +264,8 @@
   </div>
 
   <div id="visitaEditor" hidden>
-    <div class="bloco">
+    <nav class="indice-ficha" id="edIndice" aria-label="Partes da ficha"><button type="button" data-alvo="edBlCliente">Cliente</button><button type="button" data-alvo="edBlTelhado">Telhado</button><button type="button" data-alvo="edBlSombras">Sombras</button><button type="button" data-alvo="edBlFotos">Fotos</button><button type="button" data-alvo="edBlOrc">Orçamento</button><button type="button" data-alvo="edBlProp">Proposta</button><button type="button" data-alvo="edBlEle">Elétrico</button><button type="button" data-alvo="edBlObs">Roteiro e obs.</button><button type="button" data-alvo="edBlPdf">PDFs</button></nav>
+    <div id="edBlCliente" class="bloco">
       <div class="agora-topo">
         <button type="button" id="edVoltar" class="voltar">‹ Clientes</button>
         <span class="pilula" id="edSalvo">Salvo</span>
@@ -284,7 +285,7 @@
       </div>
       <p class="nota" id="edCoord"></p>
     </div>
-    <div class="bloco">
+    <div id="edBlTelhado" class="bloco">
       <h3>1. Telhado</h3>
       <div class="grade2">
         <label>Tipo<select id="edTipo"><option value="">—</option><option>Cerâmica</option><option>Fibrocimento</option><option>Metálico (zinco)</option><option>Metálico (sanduíche)</option><option>Laje</option><option>Solo</option><option>Outro</option></select></label>
@@ -311,19 +312,19 @@
         <button type="button" class="btn sec" id="edMedirMapa">Desenhar no mapa</button>
       </div>
     </div>
-    <div class="bloco">
+    <div id="edBlSombras" class="bloco">
       <h3>2. Sombras</h3>
       <p id="edResumoSombra" class="nota"></p>
       <div class="botoes"><button type="button" class="btn" id="edVerSombras">Ver carta solar e obstáculos</button></div>
     </div>
-    <div class="bloco">
+    <div id="edBlFotos" class="bloco">
       <h3>3. Fotos</h3>
       <div id="edFotos" class="fotos"></div>
       <div class="botoes">
         <label class="btn">Tirar ou escolher foto<input type="file" id="edFotoArq" accept="image/*" capture="environment" multiple hidden></label>
       </div>
     </div>
-    <div class="bloco">
+    <div id="edBlOrc" class="bloco">
       <h3>4. Orçamento rápido</h3>
       <div class="grade2">
         <label>Ligação<select id="edLigacao"><option value="mono">Mono (mín. 30 kWh)</option><option value="bi">Bi (mín. 50 kWh)</option><option value="tri">Tri (mín. 100 kWh)</option></select></label>
@@ -346,7 +347,7 @@
         <button type="button" class="btn sec" id="edPrecos">Preços da mão de obra</button>
       </div>
     </div>
-    <div class="bloco">
+    <div id="edBlProp" class="bloco">
       <h3>5. Proposta comercial</h3>
       <p class="nota">Preencha o valor dos equipamentos e a tarifa da conta para gerar a proposta com economia e retorno. A mão de obra vem do item 4.</p>
       <div class="grade2">
@@ -370,7 +371,7 @@
       </div>
       <p class="nota" id="edPropInfo"></p>
     </div>
-    <div class="bloco">
+    <div id="edBlEle" class="bloco">
       <h3>6. Projeto elétrico</h3>
       <p class="nota">Placas por string, cabos e proteções, conferidos com as folhas da placa e do inversor (NBR 16690 e NBR 5410). Gera o diagrama unifilar para o pedido de ligação na Celesc.</p>
       <details class="ele-grupo" id="elFolhaPlaca"><summary>Folha da placa</summary>
@@ -417,14 +418,14 @@
       <button type="button" class="link" id="elCelesc">O que mandar para a Celesc no pedido de ligação</button>
       <p class="nota" id="edEleInfo"></p>
     </div>
-    <div class="bloco">
+    <div id="edBlObs" class="bloco">
       <h3>7. Observações</h3>
       <details class="ele-grupo" id="edRoteiroBox"><summary>Roteiro da visita <span id="edRoteiroConta" class="nota"></span></summary>
         <div id="edRoteiro" class="roteiro"></div>
       </details>
       <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
     </div>
-    <div class="bloco destaque">
+    <div id="edBlPdf" class="bloco destaque">
       <h3>Relatório e entrega</h3>
       <div class="botoes">
         <button type="button" class="btn grande" id="edPDF">Gerar relatório em PDF</button>

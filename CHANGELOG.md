@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.2 — 28/12/2026
+- **Índice da ficha**: uma faixa no topo da ficha com Cliente, Telhado, Sombras, Fotos, Orçamento, Proposta, Elétrico, Roteiro e PDFs. Um toque leva direto à parte, e a faixa marca onde você está enquanto rola.
+
 ## 2.10.1 — 28/12/2026
 - **Roteiro da visita** no item 7: 11 pontos para marcar no local (padrão de entrada, aterramento, quadro, local do inversor, Wi-Fi, estado do telhado, acesso, caminho dos cabos, sombras, fotos e conta de luz), com a contagem do que falta. Os itens conferidos saem no relatório da visita.
 
