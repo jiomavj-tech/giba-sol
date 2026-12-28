@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.31.1 — 28/12/2026
+- "Como usar" ganhou o passo Agenda (visitas marcadas, número na aba e lembrete no celular). Descrição do app atualizada.
+
 ## 2.31.0 — 28/12/2026
 - **Visitas de hoje na aba**: a aba Clientes mostra um número vermelho com quantas visitas estão marcadas para hoje, para não esquecer ninguém.
 

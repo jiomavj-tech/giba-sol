@@ -26,7 +26,7 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - **Como usar:** passo a passo do caminho de cada cliente, na tela Clientes.
 - **Pós-venda:** serviços feitos depois da instalação (limpeza, revisão, manutenção) com data, valor e observação, e relatório de serviço em PDF no padrão da Giba, com as fotos do dia.
 - **Limpeza das placas:** data da última limpeza na ficha, filtro "Oferecer limpeza" na lista (geração abaixo do previsto ou limpeza há 6 meses ou mais), mensagem pronta para o cliente e lembrete da próxima limpeza na agenda do celular.
-- **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura).
+- **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura). Lista com busca sem acento (nome, telefone ou UC), botões Ligar e WhatsApp, visitas marcadas (Hoje, Amanhã, Data passou, número na aba e lembrete .ics) e Desfazer ao apagar ficha ou foto. Restaurar cópia mantém a versão mais nova de cada ficha.
 
 ## Precisão
 - Posição do sol: algoritmo do NOAA (erro bem abaixo de 0,1° no ano todo). Conferido com o Sun Locator em Florianópolis em 27/12/2026: nascer 05:18 (117°), meio-dia 12:15 (85,7°), pôr 19:11 (243°).

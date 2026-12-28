@@ -256,6 +256,7 @@
   // passo a passo do app inteiro (o app cresceu: um mapa do caminho de cada cliente)
   const PASSOS = [
     ['Na rua', 'Toque em "Salvar local do cliente" na tela do Sol: guarda o GPS, o nome, o telefone e o consumo.'],
+    ['Agenda', 'Deixe o cliente como Visitar com a data: a lista mostra Hoje, Amanhã ou Data passou, a aba Clientes conta as visitas de hoje e o botão "Pôr a visita na agenda" cria o lembrete no celular.'],
     ['Na visita', 'Na ficha: telhado (tipo, inclinação e direção), sombras pela câmera ("Marcar obstáculo"), fotos, o roteiro da visita e a conferência antes de subir no telhado.'],
     ['Orçamento', 'Item 4: placas e mão de obra pelos seus preços; digite o valor do kit e a tarifa da conta.'],
     ['Proposta', 'Gere a proposta em PDF, mostre os números na tela para o cliente e copie a mensagem para mandar no WhatsApp. Para dar opções, use "Duplicar ficha" e "Comparar as opções".'],
