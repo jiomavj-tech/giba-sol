@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.8.0';
+  const VERSAO = '1.8.1';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -422,11 +422,17 @@
       if (tel.incl == null) falta.push('inclinação');
       if (tel.az == null) falta.push('direção');
       $('telhadoInfo').textContent = info.join(' ') + ' Aqui o melhor é voltado para o ' + (sul ? 'norte' : 'sul') + ' com cerca de ' + r.inclIdeal + '° de inclinação.' + (falta.length ? ' Sem ' + falta.join(' e ') + ' do telhado, a conta usa ' + graus(incl, 0) + ' para o ' + (sul ? 'norte' : 'sul') + '.' : '');
-      pvgis(incl, az);
+      pvgis(incl, az, r);
     }, 60);
   }
-  function pvgis(incl, az) {
-    const H = G.horizonte(), hz = S.horizontePVGIS(H).join(','), asp = S.aspectoPVGIS(az), kwp = G.visita.kwp || 1;
+  function pvgis(incl, az, est) {
+    // potência: a informada na ficha, ou a do orçamento rápido, ou 1 kWp
+    let kwp = G.visita.kwp || null;
+    if (!kwp && window.Orcamento) {
+      try { const d = window.Orcamento.dimensionar(G.visita, est); const pl = (G.visita.placa && G.visita.placa.w) || d.placaW; kwp = G.visita.placasOrc ? G.visita.placasOrc * pl / 1000 : (d.kwpProposto || null); } catch (e) { kwp = null; }
+    }
+    kwp = kwp ? Math.round(kwp * 100) / 100 : 1;
+    const H = G.horizonte(), hz = S.horizontePVGIS(H).join(','), asp = S.aspectoPVGIS(az);
     const { lat, lon } = G.est;
     $('tabPVGIS').innerHTML = [
       ['Latitude', lat.toFixed(4)], ['Longitude', lon.toFixed(4)], ['Inclinação (slope)', Math.round(incl) + '°'],

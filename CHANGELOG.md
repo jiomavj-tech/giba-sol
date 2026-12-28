@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.8.1 — 28/12/2026
+- Levar para o PVGIS: a potência vem do orçamento rápido do cliente (placas no orçamento ou sistema sugerido) quando a ficha não tem a potência preenchida, em vez de sempre 1 kWp. Assim o PVGIS já devolve a geração do sistema do cliente para comparar.
+
 ## 1.8.0 — 28/12/2026
 - Geração mês a mês leva em conta a temperatura média do local (também da NASA): a placa rende menos no calor do verão e um pouco mais no inverno. O total do ano fica parecido; a distribuição entre os meses fica mais próxima da real.
 - Fichas que já tinham o sol da NASA continuam como estavam até você tocar em Atualizar sol do local. Sem internet, o app usa o que já estava guardado.
