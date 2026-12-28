@@ -371,7 +371,13 @@
     // carimbo
     const yc = 297 - 36; pdf.setDrawColor(...AZUL); pdf.setLineWidth(0.5); pdf.rect(M, yc, W - 2 * M, 28);
     pdf.line(M, yc + 9.5, W - M, yc + 9.5); pdf.line(M, yc + 19, W - M, yc + 19); pdf.line(W / 2 + 10, yc, W / 2 + 10, yc + 28);
-    const campo = (rot, val, cx, cy) => { f(6.5, 'normal', SUAVE); pdf.text(rot, cx, cy + 3); f(8.5, 'bold'); pdf.text(pdf.splitTextToSize(val || '—', W / 2 - 18)[0], cx, cy + 7.5); };
+    const campo = (rot, val, cx, cy) => {
+      f(6.5, 'normal', SUAVE); pdf.text(rot, cx, cy + 3);
+      const t = String(val || '—'), larg = W / 2 - 18; let tam = 8.5;
+      f(tam, 'bold'); while (pdf.getTextWidth(t) > larg && tam > 6.5) { tam -= 0.5; f(tam, 'bold'); }
+      const l = pdf.splitTextToSize(t, larg);
+      pdf.text(l.length > 1 ? l[0].replace(/\s+\S*$/, '') + '…' : l[0], cx, cy + 7.5);
+    };
     campo('Cliente', v.cliente, M + 2, yc); campo('Unidade consumidora (UC)', v.uc || '____________', W / 2 + 12, yc);
     campo('Endereço', v.endereco, M + 2, yc + 9.5); campo('Data', window.G.data(Date.now()) + ' · sem escala', W / 2 + 12, yc + 9.5);
     campo('Responsável técnico', (cfg.responsavel || '____________') + (cfg.registro ? ' · ' + cfg.registro : ''), M + 2, yc + 19); campo('Empresa', cfg.empresa + ' · ' + cfg.telefone, W / 2 + 12, yc + 19);

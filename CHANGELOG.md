@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.16.3 — 28/12/2026
+- Diagrama unifilar: nome de cliente ou endereço comprido no quadro de identificação diminui a letra para caber e, se ainda não couber, termina em reticências, em vez de ser cortado sem aviso.
+
 ## 2.16.2 — 28/12/2026
 - PDFs (proposta, resumo, termo de entrega e relatório): nome de cliente muito comprido é encurtado no rodapé, cortando na palavra, para não passar por cima do número da página.
 
