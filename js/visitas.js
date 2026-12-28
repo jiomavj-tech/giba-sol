@@ -398,7 +398,7 @@
       const p = A.partes(Date.now(), G.est.tz);
       const nome = `giba-sol-copia-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.json`;
       const r = await compartilharOuBaixar(blob, nome, 'Cópia do Giba Sol');
-      if (r !== 'cancelado') { D.gravar('ultimoBackup', Date.now()); infoBackup(); G.aviso('Cópia pronta: ' + obj.visitas.length + ' visita(s), ' + obj.fotos.length + ' foto(s).'); }
+      if (r !== 'cancelado') { D.gravar('ultimoBackup', Date.now()); infoBackup(); G.aviso('Cópia pronta: ' + obj.visitas.length + ' visita(s), ' + obj.fotos.length + ' foto(s)' + (obj.fotosPuladas ? ' (' + obj.fotosPuladas + ' foto(s) estragada(s) ficaram de fora)' : '') + '.'); }
     } catch (e) { G.aviso('Não consegui fazer a cópia: ' + e.message); }
   };
   $('arqRestaurar').onchange = async (ev) => {

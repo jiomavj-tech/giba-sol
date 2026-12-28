@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.7.7 — 28/12/2026
+- Cópia de segurança mais segura: uma foto estragada não impede mais a cópia dos clientes e das outras fotos (antes a cópia inteira falhava). O aviso diz quantas ficaram de fora. O mesmo vale ao restaurar.
+- Conferido: cópia e restauração de 30 clientes com 90 fotos, situação e preços voltam iguais.
+
 ## 1.7.6 — 28/12/2026
 - Mapa em telas estreitas: a legenda de cores passa para o lado em vez de quebrar linha, e os botões de ferramenta (Mudar local, Obstáculo, Contorno…) não ficam mais cortados pelo painel de baixo.
 
