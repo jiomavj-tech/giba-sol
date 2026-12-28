@@ -190,6 +190,9 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('Limpeza em 01/09 ainda não venceu', D2.limpezaVencida({ ultimaLimpeza: '2026-09-01' }, h) ? 1 : 0, 0, 0);
   perto('Sem data de limpeza não vence', D2.limpezaVencida({}, h) ? 1 : 0, 0, 0);
   perto('Data estragada não vence', D2.limpezaVencida({ ultimaLimpeza: 'ontem' }, h) ? 1 : 0, 0, 0);
+  perto('Próxima limpeza de 31/08 cai em 28/02', D2.proximaLimpeza('2026-08-31') === '2027-02-28' ? 1 : 0, 1, 0);
+  perto('Lembrete de limpeza vencida vai para amanhã', D2.diaLembrete('2026-01-10', h) === '2026-12-29' ? 1 : 0, 1, 0);
+  perto('Lembrete de limpeza recente fica em 6 meses', D2.diaLembrete('2026-12-01', h) === '2027-06-01' ? 1 : 0, 1, 0);
   perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');

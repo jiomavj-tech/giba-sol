@@ -29,7 +29,31 @@
     if (isNaN(d)) return null;
     return Math.max(0, (h - d) / (30.44 * 864e5));
   }
-  const LIMPEZA_MESES = 6; // intervalo usual de limpeza perto do mar (maresia)
+  const LIMPEZA_MESES = 6;
+  // data da próxima limpeza: 6 meses depois da última ('AAAA-MM-DD'), no último dia do mês se ele não tiver o dia
+  function proximaLimpeza(iso) {
+    const [a, m, d] = iso.split('-').map(Number), alvo = new Date(a, m - 1 + LIMPEZA_MESES, 1);
+    const ult = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+    return alvo.getFullYear() + '-' + String(alvo.getMonth() + 1).padStart(2, '0') + '-' + String(Math.min(d, ult)).padStart(2, '0');
+  }
+  // dia do lembrete: a próxima limpeza, ou amanhã se ela já passou
+  function diaLembrete(iso, hoje) {
+    const p = proximaLimpeza(iso), h = hoje || new Date(), am = new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
+    const amIso = am.getFullYear() + '-' + String(am.getMonth() + 1).padStart(2, '0') + '-' + String(am.getDate()).padStart(2, '0');
+    return p < amIso ? amIso : p;
+  }
+  // lembrete .ics (dia inteiro) que o celular abre na agenda
+  function icsLimpeza(v, cfg) {
+    const dia = diaLembrete(v.ultimaLimpeza).replace(/-/g, ''), d2 = new Date(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6) + 1);
+    const fim = d2.getFullYear() + String(d2.getMonth() + 1).padStart(2, '0') + String(d2.getDate()).padStart(2, '0');
+    const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const desc = ['Oferecer a limpeza das placas (última em ' + v.ultimaLimpeza.split('-').reverse().join('/') + ').', v.telefone ? 'Telefone: ' + v.telefone : '', v.endereco ? 'Endereço: ' + v.endereco : ''].filter(Boolean).join('\n');
+    const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + esc(cfg.empresa) + '//Giba Sol//PT', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:limpeza-' + (v.id || 'x') + '-' + dia + '@giba-sol', 'DTSTAMP:' + agora, 'DTSTART;VALUE=DATE:' + dia, 'DTEND;VALUE=DATE:' + fim,
+      'SUMMARY:' + esc('Limpeza das placas: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Oferecer limpeza das placas'), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
+  } // intervalo usual de limpeza perto do mar (maresia)
   const limpezaVencida = (v, hoje) => { const m = mesesDesde(v && v.ultimaLimpeza, hoje); return m != null && m >= LIMPEZA_MESES; };
 
   function iniciar() {
@@ -55,13 +79,21 @@
       const limp = '<label class="ger-limp">Última limpeza das placas<input type="date" id="gerLimpeza" value="' + G.esc(v.ultimaLimpeza || '') + '"></label>' +
         (ml == null ? '' : '<p class="' + (ml >= LIMPEZA_MESES ? 'aviso-leve' : 'nota') + '">' + (ml < 1 ? 'Limpas há menos de um mês.' : 'Limpas há ' + Math.floor(ml) + (Math.floor(ml) === 1 ? ' mês' : ' meses') + '.') + (ml >= LIMPEZA_MESES ? ' Já dá para oferecer uma nova limpeza.' : '') + '</p>');
       if (!c && ml != null && ml >= LIMPEZA_MESES) txt += '<div class="botoes"><button type="button" class="btn sec" id="gerMsg">Copiar mensagem para o cliente</button></div>';
-      const html = limp + campos + txt;
+      const limpAgenda = ml != null ? '<div class="botoes"><button type="button" class="btn sec" id="gerAgenda">Pôr a próxima limpeza na agenda (' + G.esc(diaLembrete(v.ultimaLimpeza).split('-').reverse().join('/')) + ')</button></div>' : '';
+      const html = limp + limpAgenda + campos + txt;
       if (html === ultimoHtml) return;
       const ae = document.activeElement, foco = ae && ae.classList && ae.classList.contains('ger-real') ? ae.dataset.m : null;
       ultimoHtml = html; $('edGeracao').innerHTML = html;
       if (foco) { const f = $('edGeracao').querySelector('.ger-real[data-m="' + foco + '"]'); if (f) f.focus(); }
     }
     $('edGeracao').addEventListener('click', async (ev) => {
+      if (ev.target && ev.target.id === 'gerAgenda') {
+        const v = atual(); if (!v || !v.ultimaLimpeza) return;
+        const nome = 'limpeza-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
+        const r = await window.Visitas.compartilharOuBaixar(new Blob([icsLimpeza(v, window.Orcamento.dadosProposta())], { type: 'text/calendar' }), nome, 'Lembrete de limpeza');
+        if (r === 'baixado') G.aviso('Lembrete salvo em Downloads. Abra o arquivo para pôr na agenda.');
+        return;
+      }
       if (!ev.target || ev.target.id !== 'gerMsg') return;
       const v = atual(); if (!v) return;
       let prev = null; try { prev = window.Proposta.numeros(v).geracaoMes; } catch (e) { prev = null; }
@@ -96,6 +128,6 @@
     window.Desempenho.mostrar = mostrar;
   }
 
-  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, mostrar: () => {} };
+  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, proximaLimpeza, diaLembrete, icsLimpeza, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciar();
 })();

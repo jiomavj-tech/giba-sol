@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.15.0 — 28/12/2026
+- **Próxima limpeza na agenda**: com a data da última limpeza anotada, um botão cria o lembrete para 6 meses depois (ou para amanhã, se já passou), com o telefone e o endereço do cliente. O celular abre o arquivo na agenda.
+
 ## 2.14.2 — 28/12/2026
 - Dados da proposta: botões fixos no topo (Empresa, Textos, Entrega, Cálculo e Fio B) para ir direto à parte, sem rolar a janela inteira.
 
