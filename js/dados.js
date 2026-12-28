@@ -89,18 +89,20 @@
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
     let nv = 0, nf = 0, nm = 0;
+    const mantidas = new Set(); // fichas em que o celular é mais novo: as fotos delas também ficam como estão
     // ficha estragada na cópia (sem id ou que não é ficha) fica de fora; as outras entram
     for (const v of Array.isArray(obj.visitas) ? obj.visitas : []) {
       if (!v || typeof v !== 'object' || (typeof v.id !== 'string' && typeof v.id !== 'number') || v.id === '') continue;
       try {
         // uma cópia antiga não pode apagar o que foi feito depois no celular: fica a versão mais nova
         const atual = await tx('visitas', 'readonly', s => s.get(v.id));
-        if (atual && (atual.atualizadaEm || 0) > (v.atualizadaEm || 0)) { nm++; continue; }
+        if (atual && (atual.atualizadaEm || 0) > (v.atualizadaEm || 0)) { nm++; mantidas.add(v.id); continue; }
         await tx('visitas', 'readwrite', s => s.put(v)); nv++;
       } catch (e) { /* segue com as outras */ }
     }
     for (const f of Array.isArray(obj.fotos) ? obj.fotos : []) {
       if (!f || (typeof f.id !== 'string' && typeof f.id !== 'number') || typeof f.dados !== 'string') continue;
+      if (mantidas.has(f.visitaId)) continue;
       try { const blob = await dataURLParaBlob(f.dados); await tx('fotos', 'readwrite', s => s.put({ id: f.id, visitaId: f.visitaId, legenda: f.legenda, criadaEm: f.criadaEm, blob })); nf++; }
       catch (e) { /* foto estragada na cópia: segue com as outras */ }
     }

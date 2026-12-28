@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.33.1 — 28/12/2026
+- Restaurar cópia: quando a ficha do celular é a mais nova, as fotos dela também ficam como estão (uma foto apagada depois da cópia não volta).
+
 ## 2.33.0 — 28/12/2026
 - **Rota do dia**: com duas ou mais visitas marcadas para hoje, a lista de clientes mostra "Rota com as visitas de hoje". Ela abre o Google Maps com todas as paradas, da mais perto de onde você está para a seguinte, e mostra a ordem embaixo do botão.
 
