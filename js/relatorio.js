@@ -109,7 +109,11 @@
 
     /* ---------- Capa ---------- */
     pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 44, 'F');
-    pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F');
+    // mesma logo da proposta (Dados da proposta); sem logo, o círculo amarelo
+    const logo = window.Orcamento && window.Orcamento.dadosProposta ? window.Orcamento.dadosProposta().logo : null;
+    let comLogo = false;
+    if (logo) { pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 34, 6, 34, 32, 2, 2, 'F'); comLogo = (await imagemCaixa(logo, W - M - 32, 8, 30, 28)) > 0; }
+    if (!comLogo) { pdf.setFillColor(...AZUL); pdf.rect(W - M - 36, 4, 38, 36, 'F'); pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F'); }
     fonte(24, 'bold', [255, 255, 255]); pdf.text('GIBA SOLUÇÕES', M, 21);
     fonte(10.5, 'normal', [220, 228, 238]); pdf.text('Energia solar · Elétrica · Segurança eletrônica · Refrigeração', M, 29);
     pdf.text(TEL, M, 35.5);

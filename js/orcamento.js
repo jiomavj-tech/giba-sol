@@ -256,6 +256,7 @@
     reajuste: 0,          // % ao ano de aumento da tarifa usado no retorno (0 = conta simples)
     degradacao: 0.5,      // % ao ano de perda de potência das placas
     microPlacas: 4, microW: 2250, // microinversor padrão: placas por micro e potência
+    logo: null,           // imagem da logo (PNG em texto), opcional
     fioB: null,           // R$ por kWh compensado cobrado pelo uso da rede (Lei 14.300); vazio = não entra na conta
     taxaFin: null, mesesFin: null, // financiamento (% ao mês e meses); vazio = não mostra simulação
     tarifa: null          // R$/kWh com impostos, último usado

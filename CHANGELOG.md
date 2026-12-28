@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.5.0 — 28/12/2026
+- Logo da empresa: em Clientes > Dados da proposta você escolhe uma imagem da logo da Giba Soluções. Ela aparece num quadro branco na capa da proposta e do relatório técnico. Sem logo, fica o círculo amarelo de antes. A logo vai junto na cópia de segurança.
+
 ## 2.4.1 — 28/12/2026
 - Proposta e relatório: uma foto estragada (arquivo que o celular não abre como imagem) fica de fora em vez de deixar um quadro vazio ou um erro no PDF. Se a foto da capa estiver estragada, entra o desenho do sol.
 

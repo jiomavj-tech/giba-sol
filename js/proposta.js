@@ -256,7 +256,10 @@
 
     /* Capa */
     pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 44, 'F');
-    pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F');
+    // logo da empresa num quadro branco à direita; sem logo, o círculo amarelo
+    let comLogo = false;
+    if (cfg.logo) { pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 34, 6, 34, 32, 2, 2, 'F'); comLogo = (await imagemCaixa(cfg.logo, W - M - 32, 8, 30, 28)) > 0; }
+    if (!comLogo) { pdf.setFillColor(...AZUL); pdf.rect(W - M - 36, 4, 38, 36, 'F'); pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F'); }
     fonte(24, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 21);
     fonte(10.5, 'normal', [220, 228, 238]); pdf.text('Energia solar · Elétrica · Segurança eletrônica · Refrigeração', M, 29);
     pdf.text(cfg.telefone + (cfg.email ? ' · ' + cfg.email : ''), M, 35.5);
@@ -534,14 +537,26 @@
   }
 
   /* ---------- Dados da proposta (valem para todas) ---------- */
+  let logoNova; // undefined = não mexeu; null = tirou; texto = nova logo
+  // logo reduzida (até 480 px, PNG com fundo transparente) para caber nos dados do celular
+  async function lerLogo(arq) {
+    const url = await G.D.blobParaDataURL(arq);
+    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('não consegui abrir a imagem')); i.src = url; });
+    const k = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }
   async function editarDados() {
-    const P = O.dadosProposta(), e = G.esc;
+    const P = O.dadosProposta(), e = G.esc; logoNova = undefined;
     const ok = await G.dialogo({
       titulo: 'Dados da proposta comercial',
       html: `<div class="grade2">
         <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
         <label>CNPJ<input id="dpCnpj" value="${e(P.cnpj)}" placeholder="Opcional"></label><label>E-mail<input id="dpEmail" value="${e(P.email)}" placeholder="Opcional"></label>
         <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label></div>
+        <label>Logo da empresa (sai na capa da proposta)<input type="file" id="dpLogo" accept="image/*"></label>
+        <div id="dpLogoPrev" class="logo-prev">${P.logo ? '<img src="' + e(P.logo) + '" alt="Logo atual"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>' : ''}</div>
         <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
         <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
         <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
@@ -568,10 +583,17 @@
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
       apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
       validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
+    novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
   }
   $('btnDadosProposta').onclick = editarDados;
+  document.addEventListener('change', async (ev) => {
+    if (!ev.target || ev.target.id !== 'dpLogo' || !ev.target.files || !ev.target.files[0]) return;
+    try { logoNova = await lerLogo(ev.target.files[0]); $('dpLogoPrev').innerHTML = '<img src="' + logoNova + '" alt="Logo nova"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>'; }
+    catch (e) { G.aviso('Não consegui abrir essa imagem. Tente uma foto ou um PNG.'); }
+  });
   document.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.id === 'dpLogoTirar') { logoNova = null; $('dpLogoPrev').innerHTML = '<p class="nota">Sem logo: a capa usa o círculo amarelo.</p>'; if ($('dpLogo')) $('dpLogo').value = ''; return; }
     if (ev.target && ev.target.id === 'dpPadrao') {
       const P = O.PROPOSTA_PADRAO;
       const set = (id, x) => { if ($(id)) $(id).value = x == null ? '' : x; };
