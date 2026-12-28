@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.5 — 28/12/2026
+- **Duplicar ficha**: cria "Cliente (opção B)", "(opção C)"… com o mesmo telhado, sombras, fotos, consumo e projeto, para montar outra opção (outro inversor, mais placas, micro ou central) sem mexer na original. A proposta da cópia ganha número próprio.
+
 ## 2.10.4 — 28/12/2026
 - **Tensão medida no dia da instalação**: no projeto elétrico, anote a tensão em aberto de cada string. O app diz se está dentro do esperado ou se é preciso conferir conectores, polaridade e placas antes de ligar. O valor medido sai no termo de entrega.
 - O resultado do projeto elétrico não é redesenhado à toa enquanto você digita, então o campo não perde o que foi escrito.

@@ -455,6 +455,24 @@
   $('edMedirCam').onclick = () => G.medirTelhado();
   $('edMedirMapa').onclick = () => { G.irPara('mapa'); window.MapaGiba.ferramenta('telhado'); };
   $('edVerSombras').onclick = () => G.irPara('carta');
+  // Duplicar a ficha para montar outra opção (outro inversor, mais placas, micro x central) sem mexer na original
+  $('edDuplicar').onclick = async () => {
+    if (!editando) return;
+    const base = (editando.cliente || 'Cliente').replace(/\s*\(opção [A-Z]\)$/, '');
+    const usadas = new Set((await D.Visitas.todas()).map(x => x.cliente));
+    let letra = 'B'; while (usadas.has(base + ' (opção ' + letra + ')') && letra < 'Z') letra = String.fromCharCode(letra.charCodeAt(0) + 1);
+    const nome = base + ' (opção ' + letra + ')';
+    if (!(await G.confirmar('Duplicar ficha', 'Criar "' + nome + '" com o mesmo telhado, sombras, fotos, consumo e projeto? A original fica como está, e a proposta da cópia ganha número próprio.', 'Duplicar'))) return;
+    await G.salvarVisita(true);
+    const c = JSON.parse(JSON.stringify(editando));
+    c.id = D.novoId(); c.criadaEm = c.atualizadaEm = Date.now(); c.cliente = nome; c.fotoIds = [];
+    delete c.propostaNum; delete c.propostaVersao; delete c.propostas;
+    for (const f of await D.Fotos.daVisita(editando.id)) {
+      try { const nf = await D.Fotos.salvar({ visitaId: c.id, legenda: f.legenda || '', blob: f.blob, criadaEm: f.criadaEm }); c.fotoIds.push(nf.id); } catch (e) { /* foto estragada fica de fora */ }
+    }
+    await D.Visitas.salvar(c);
+    await editar(c.id); G.aviso('Cópia criada: ' + nome);
+  };
   $('edApagar').onclick = async () => {
     if (!(await G.confirmar('Apagar ficha', 'Apagar a ficha de ' + (editando.cliente || 'sem nome') + ' e todas as fotos dela? Não dá para desfazer.', 'Apagar'))) return;
     await D.Visitas.apagar(editando.id); G.fecharVisita(); fechar(); G.aviso('Ficha apagada.');
