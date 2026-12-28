@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.9 — 28/12/2026
+- Projeto elétrico: com inversor monofásico de 5 kW ou mais numa ligação bifásica ou trifásica, lembra que a Celesc pede equilibrar a geração entre as fases (I-432.0004, item 5.7.4) e sugere o caminho.
+
 ## 2.10.8 — 28/12/2026
 - **Comparar as opções deste cliente**: com a ficha duplicada (opção B, C…), um botão mostra lado a lado placas, inversor, geração, investimento, economia e retorno de cada opção, e gera um PDF de 1 página para mostrar ao cliente.
 

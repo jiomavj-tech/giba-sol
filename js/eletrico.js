@@ -81,6 +81,7 @@
       else if (r.quedaCA > 2) r.avisos.push('Queda no cabo CA acima de 2%: com a rede alta, o inversor pode desligar por sobretensão.');
       r.dpsCA = fases === 'tri' ? 'DPS classe II, 275 V, 20 kA, um por fase e neutro' : 'DPS classe II, 275 V, 20 kA, na fase e no neutro';
     } else r.faltam.push('potência do inversor');
+    if (pCA >= 5 && fases === 'mono' && x.lig !== 'mono' && !x.micro) r.notas.push('A Celesc pede equilibrar a geração entre as fases (I-432.0004, item 5.7.4). Com um inversor monofásico de ' + String(Math.round(pCA * 10) / 10).replace('.', ',') + ' kW numa ligação ' + (x.lig === 'tri' ? 'trifásica' : 'bifásica') + ', confira se ela aceita, ou ' + (x.lig === 'tri' ? 'use inversor trifásico' : 'divida em dois inversores, um em cada fase') + '.');
     r.aterramento = 'Estrutura e molduras ligadas ao terra com cabo de cobre de no mínimo 6 mm² (16 mm² se a casa tiver para-raios)';
     if (x.micro) {
       r.notas.push('Microinversores: cada um recebe até ' + (x.micro.porMicro || 4) + ' placas. Confira na folha quantos podem ficar no mesmo circuito.');
