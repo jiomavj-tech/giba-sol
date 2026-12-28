@@ -196,6 +196,11 @@
     if (!editando) return;
     const l = NOMES_MES.map((x, k) => G.lerNum($('edCm' + k).value));
     editando.consumoMes = l.some(x => x > 0) ? l : null;
+    // com os 12 meses preenchidos, o consumo médio passa a ser a média deles (é ele que define as placas)
+    if (l.every(x => x > 0)) {
+      const media = Math.round(l.reduce((a, b) => a + b, 0) / 12);
+      if (media !== editando.consumo) { editando.consumo = media; $('edConsumo').value = media; G.aviso('Consumo médio atualizado para ' + media + ' kWh (média dos 12 meses).'); }
+    }
     G.salvarVisita(); orcamento();
   }));
   $('edConsMedia').onclick = () => {

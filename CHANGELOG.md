@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.6 — 28/12/2026
+- Consumo mês a mês: com os 12 meses preenchidos, o consumo médio da ficha passa a ser a média deles, e as placas sugeridas seguem esse valor.
+
 ## 2.1.5 — 28/12/2026
 - Proposta: a capa mostra em destaque a potência, a geração por ano, a economia por ano e o retorno.
 
