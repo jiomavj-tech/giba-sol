@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.24.2';
+  const VERSAO = '2.24.3';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -649,6 +649,9 @@
         w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) avisar(w); });
       });
       setInterval(() => reg.update().catch(() => { }), 3600000);
+      // ao voltar para o app (ele fica aberto por dias no celular), procura versão nova, no máximo a cada 10 minutos
+      let ultimaBusca = Date.now();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ultimaBusca > 600000) { ultimaBusca = Date.now(); reg.update().catch(() => { }); } });
     }).catch(() => { });
     let recarregou = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recarregou) { recarregou = true; location.reload(); } });

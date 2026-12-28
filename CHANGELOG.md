@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.24.3 — 28/12/2026
+- Ao voltar para o app depois de um tempo em segundo plano, ele procura versão nova (no máximo a cada 10 minutos) e mostra o aviso para atualizar, sem precisar fechar e abrir.
+
 ## 2.24.2 — 28/12/2026
 - Pós-venda: o que já foi digitado num serviço novo não se perde se você anotar a geração de um mês antes de tocar em "Anotar serviço".
 
