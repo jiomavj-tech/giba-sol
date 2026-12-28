@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.7.6 — 28/12/2026
+- Mapa em telas estreitas: a legenda de cores passa para o lado em vez de quebrar linha, e os botões de ferramenta (Mudar local, Obstáculo, Contorno…) não ficam mais cortados pelo painel de baixo.
+
 ## 1.7.5 — 28/12/2026
 - Câmera: enquanto marca obstáculo ou mede o telhado, a legenda das cores some para o texto de instrução não ficar por cima dela em telas pequenas.
 

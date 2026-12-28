@@ -226,3 +226,5 @@ body.cam-on #tela-camera{padding:0}
 .lembrete-copia .btn{margin-top:6px}
 #tela-camera:has(#camMarcando:not([hidden])) .cam-legenda{display:none}
 #tela-camera:has(#camTelhadoPainel:not([hidden])) .cam-legenda{display:none}
+.mapa-painel .cam-legenda.inline{flex-wrap:nowrap;overflow-x:auto}.mapa-painel .cam-legenda.inline .lg{flex:none}
+.mapa-painel #mapaSombraTxt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
