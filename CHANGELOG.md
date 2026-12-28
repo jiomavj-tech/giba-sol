@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.7 — 28/12/2026
+- Com a letra do celular aumentada, o nome Giba Sol no topo não quebra mais em duas linhas, e o tipo de inversor aparece inteiro (Central ou Micro). Conferido na tela do Doogee S118 com letra 30% maior.
+
 ## 2.3.6 — 28/12/2026
 - O exemplo no campo Nome do cliente agora é um nome genérico (antes era o nome de um cliente de verdade).
 

@@ -15,7 +15,7 @@ small,.nota{color:var(--suave)}
 
 /* topo */
 #topo{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--azul);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;height:calc(var(--topo) + env(safe-area-inset-top))}
-.marca{display:flex;align-items:center;gap:8px;font-size:18px}
+.marca{display:flex;align-items:center;gap:8px;font-size:18px;white-space:nowrap;flex-shrink:0}
 .logo{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--amarelo) 0 45%,transparent 46%),conic-gradient(from 0deg,var(--amarelo) 0 8%,transparent 8% 12.5%,var(--amarelo) 12.5% 20.5%,transparent 20.5% 25%,var(--amarelo) 25% 33%,transparent 33% 37.5%,var(--amarelo) 37.5% 45.5%,transparent 45.5% 50%,var(--amarelo) 50% 58%,transparent 58% 62.5%,var(--amarelo) 62.5% 70.5%,transparent 70.5% 75%,var(--amarelo) 75% 83%,transparent 83% 87.5%,var(--amarelo) 87.5% 95.5%,transparent 95.5%)}
 .chip-local{background:var(--azul2);border:1px solid #2c5280;border-radius:12px;padding:4px 12px;text-align:right;display:flex;flex-direction:column;max-width:62%;cursor:pointer;min-height:44px;justify-content:center}
 .chip-local span{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
