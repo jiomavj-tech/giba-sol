@@ -1,9 +1,9 @@
 /* Giba Sol – guarda o app no celular para abrir sem internet. */
-const VERSAO = 'giba-sol-2.7.1';
+const VERSAO = 'giba-sol-2.7.2';
 const ARQUIVOS = ['./', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/erros.js', 'js/astro.js', 'js/sombra.js', 'js/carta.js', 'js/clima.js', 'js/orcamento.js', 'js/dados.js', 'js/app.js', 'js/camera.js', 'js/mapa.js', 'js/visitas.js', 'js/relatorio.js', 'js/proposta.js', 'js/entrega.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png', 'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
-  'vendor/wmm.js', 'vendor/suncalc.js', 'vendor/terra.js', 'vendor/jspdf.umd.min.js', 'icones/icone-192.png', 'icones/icone-512.png'];
+  'vendor/wmm.js', 'vendor/suncalc.js', 'vendor/terra.js', 'vendor/jspdf.umd.min.js', 'vendor/qrcode.js', 'icones/icone-192.png', 'icones/icone-512.png'];
 // Quadros do mapa já vistos ficam guardados (até ~1500) para abrir o mapa do cliente sem internet.
 // Só guarda o que vem com permissão (CORS); nada é baixado em lote.
 const MAPAS = ['server.arcgisonline.com', 'tile.openstreetmap.org'], CACHE_MAPAS = 'gibasol-mapas', LIMITE_MAPAS = 1500;

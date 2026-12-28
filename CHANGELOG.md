@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.7.2 — 28/12/2026
+- Proposta: QR code ao lado do botão do WhatsApp, para quem imprimir a proposta. Apontando a câmera do celular, abre a conversa com a Giba e o número da proposta. Conferido lendo o código do PDF. Gerador de QR code: qrcode-generator (MIT), guardado no celular para funcionar sem internet.
+
 ## 2.7.1 — 28/12/2026
 - Lista de clientes: cada cliente mostra a última proposta gerada e o dia (ex.: proposta 2026-001 v2 de 28/12), para lembrar quem precisa de retorno.
 

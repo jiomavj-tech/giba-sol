@@ -29,6 +29,7 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - [geomagnetism](https://github.com/naturalatlas/geomagnetism) 0.2.0 (WMM 2025) — Apache-2.0
 - [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (Natural Earth, domínio público) — ISC
 - [SuryaCheck](https://github.com/SwastikKaushal1/SuryaCheck) — MIT, ideia da arrumação das placas no telhado (fileiras alinhadas ao telhado, várias posições de partida)
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 — MIT, QR code do WhatsApp na proposta ("QR Code" é marca registrada da DENSO WAVE)
 - [SunCalc](https://github.com/mourner/suncalc) — BSD-2-Clause, usado para a Lua (fase, nascer e pôr) e como conferência nos testes
 - Mapas: © OpenStreetMap e Esri World Imagery. Endereços: Nominatim (OpenStreetMap). Contorno das casas: Overpass API, dados © colaboradores do OpenStreetMap (ODbL).
 - Sol médio do local: NASA POWER (NASA Langley Research Center), climatologia mensal de ALLSKY_SFC_SW_DWN, ALLSKY_SFC_SW_DIFF e T2M (temperatura; rendimento cai 0,35% por grau da célula acima de 25 °C). Geração no plano do telhado pelo método de Liu e Jordan (céu isotrópico), com a sombra medida na visita.

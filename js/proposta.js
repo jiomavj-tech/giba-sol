@@ -15,6 +15,16 @@
   /* ---------- Números da proposta (os mesmos na ficha e no PDF) ---------- */
   // modelo do micro sem repetir a palavra "microinversor" (o texto já diz)
   const semMicro = (t) => String(t || '').replace(/^\s*micro\s*-?\s*inversor(es)?\s*/i, '').trim();
+  // gerador de QR code (MIT), carregado só quando a proposta é gerada
+  let carregandoQR = null;
+  function carregarQR() {
+    if (window.qrcode) return Promise.resolve(window.qrcode);
+    return carregandoQR || (carregandoQR = new Promise((ok) => {
+      const s = document.createElement('script'); s.src = 'vendor/qrcode.js';
+      s.onload = () => ok(window.qrcode || null); s.onerror = () => { carregandoQR = null; s.remove(); ok(null); };
+      document.head.appendChild(s);
+    }));
+  }
   // aplicativo de acompanhamento de cada marca de inversor
   function appMonitor(modelo) {
     const m = String(modelo || '').toLowerCase();
@@ -470,7 +480,7 @@
 
     /* 7. Aceite */
     const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
-    titulo('Aceite', wa ? 78 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
+    titulo('Aceite', wa ? 96 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
     paragrafo('Declaro que li e aceito esta proposta.');
     cabe(40); y += 18;
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
@@ -485,7 +495,22 @@
       pdf.setFillColor(37, 160, 80); pdf.roundedRect(M, y - 6, 92, 10, 2, 2, 'F');
       fonte(10, 'bold', [255, 255, 255]); pdf.text('Aceitar ou tirar dúvidas pelo WhatsApp', M + 46, y, { align: 'center' });
       pdf.link(M, y - 6, 92, 10, { url });
-      fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize('Toque no botão para falar com a ' + cfg.empresa + ' no ' + cfg.telefone + '.', LW - 96), M + 96, y - 2);
+      // QR code do mesmo link, para quem imprimir a proposta (desenhado em quadradinhos, fica nítido)
+      let qrOk = false;
+      try {
+        const qrf = await carregarQR();
+        if (qrf) {
+          const q = qrf(0, 'M'); q.addData(url); q.make();
+          const n = q.getModuleCount(), lado = 26, c = lado / n, qx = W - M - lado, qy = y - 8;
+          pdf.setFillColor(255, 255, 255); pdf.rect(qx - 1.5, qy - 1.5, lado + 3, lado + 3, 'F');
+          pdf.setFillColor(0, 0, 0);
+          for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) pdf.rect(qx + k * c, qy + r * c, c + 0.02, c + 0.02, 'F');
+          pdf.link(qx, qy, lado, lado, { url });
+          fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize('Toque no botão ou aponte a câmera do celular para o código ao lado para falar com a ' + cfg.empresa + ' no ' + cfg.telefone + '.', LW - 96 - lado - 4), M + 96, y - 2);
+          qrOk = true; y += 18;
+        }
+      } catch (e) { console.warn('QR code não entrou na proposta', e); }
+      if (!qrOk) { fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize('Toque no botão para falar com a ' + cfg.empresa + ' no ' + cfg.telefone + '.', LW - 96), M + 96, y - 2); }
     }
 
     // números de página no sumário, com pontilhado
@@ -619,5 +644,5 @@
     }
   });
 
-  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao };
+  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR };
 })();
