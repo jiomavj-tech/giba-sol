@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.7.0 — 28/12/2026
+- Botão Enviar resumo ao cliente na ficha: abre o compartilhar do celular (WhatsApp etc.) com um texto sem o valor da mão de obra e sem o nome do cliente no topo, explicando sistema, inversor, geração e o mínimo da conta. Sem compartilhar, copia o texto.
+- O Copiar resumo de antes continua igual, com a mão de obra, e passou a dizer isso no botão.
+
 ## 1.6.1 — 28/12/2026
 - Lembrete de cópia na lista de clientes: com 3 clientes ou mais e nenhuma cópia (ou a última com mais de 14 dias e clientes mudados depois), aparece um aviso com o botão Fazer cópia agora.
 - Relatório em PDF: o desenho do telhado aproveita o espaço que sobra na página em vez de deixar meia página em branco.

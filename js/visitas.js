@@ -175,7 +175,7 @@
   $('edLigacao').onchange = () => { editando.ligacao = $('edLigacao').value; G.salvarVisita(); orcamento(); };
 
   /* ---------- Orçamento rápido ---------- */
-  let ultimoResumo = '';
+  let ultimoResumo = '', resumoCliente = '';
   function orcamento() {
     const v = editando; if (!v) return;
     if (solFicha !== v.id) { solFicha = v.id; solEstado = null; }
@@ -226,6 +226,22 @@
       est.perdaAnual > 0.05 ? 'Perda estimada por sombra: ' + n(est.perdaAnual, 1) + '% no ano' : '',
       v.lat != null ? mapaURL(v) : ''
     ].filter(Boolean).join('\n');
+    // Versão para o cliente: sem o valor da mão de obra (que vai embutido no orçamento) e sem o nome dele no topo
+    const kwpCli = nOrc ? nOrc * r.placaW / 1000 : r.kwpProposto, gerCli = kwpCli ? kwpCli * r.porKwp : null;
+    resumoCliente = [
+      'Estudo solar' + (v.endereco ? ' - ' + v.endereco.split(',').slice(0, 2).join(',') : ''),
+      '#',
+      v.consumo ? 'Seu consumo médio: ' + n(v.consumo, 0) + ' kWh por mês' : '',
+      kwpCli ? 'Sistema sugerido: ' + (nOrc || r.placasNecessarias) + ' placas de ' + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
+      r.inversorKw ? 'Inversor: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
+      gerCli ? 'Geração estimada: cerca de ' + n(gerCli, 0) + ' kWh por mês na média do ano' + (r.geracaoMeses ? ' (menos no inverno, mais no verão)' : '') : '',
+      gerCli && v.consumo ? 'A conta continua com o valor mínimo da ligação (' + r.minimo + ' kWh), por isso a geração fica abaixo do consumo.' : '',
+      r.areaNecessaria != null ? 'Espaço no telhado: cerca de ' + n(r.areaNecessaria, 0) + ' m²' : '',
+      est.perdaAnual >= 1 ? 'Sombra no local: cerca de ' + n(est.perdaAnual, 0) + '% de perda no ano' : '',
+      '#',
+      'Valores estimados na visita. A proposta final sai depois do projeto.',
+      'Giba Soluções · (48) 98476-2698'
+    ].filter(Boolean).map(x => x === '#' ? '' : x).join('\n').replace(/\n{3,}/g, '\n\n');
     return r;
   }
   // Sol médio do local (NASA POWER), guardado na ficha para funcionar sem internet
@@ -254,6 +270,12 @@
     return `<div class="meses">${barras}${linha}</div><p class="nota">Geração por mês (kWh).${alvo != null ? ' A linha é o que o cliente precisa compensar (' + G.num(alvo, 0) + ' kWh). Barras em laranja ficam abaixo dela.' : ''}</p>`;
   }
   $('edSol').onclick = () => buscarSol(true);
+  $('edEnviarCli').onclick = async () => {
+    orcamento();
+    if (navigator.share) { try { await navigator.share({ text: resumoCliente }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(resumoCliente); G.aviso('Resumo para o cliente copiado. Cole no WhatsApp.'); }
+    catch (e) { G.dialogo({ titulo: 'Resumo para o cliente', html: '<textarea rows="11" readonly>' + G.esc(resumoCliente) + '</textarea>' }); }
+  };
   $('edCopiar').onclick = async () => {
     orcamento();
     try { await navigator.clipboard.writeText(ultimoResumo); G.aviso('Resumo copiado.'); }
