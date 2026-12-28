@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.3.0 — 28/12/2026
+- Proposta: a parte de equipamentos virou a tabela Equipamentos e serviço, como nas propostas de referência, com texto próprio da Giba: placas, inversor (central ou micro), aplicativo de acompanhamento pela marca do inversor (Deye/Sofar: Solarman; Growatt: ShinePhone; Hoymiles: S-Miles Cloud; Solis, Sungrow, Huawei, Fronius, GoodWe, APsystems, SMA), estrutura de fixação conforme o telhado, proteções e serviço.
+- Proposta: o custo de cada kWh gerado aparece ao lado da tarifa que o cliente paga hoje.
+- Se o modelo do inversor tiver a palavra micro, o app já trata como microinversor (quantidade, proteções e texto).
+
 ## 2.2.12 — 28/12/2026
 - Proposta e relatório: tabela curta não se divide mais entre duas páginas (antes uma linha podia ficar sozinha no topo da página seguinte). Conferido com textos bem longos em Dados da proposta.
 

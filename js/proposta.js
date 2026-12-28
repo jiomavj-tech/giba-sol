@@ -13,6 +13,15 @@
   const maiuscula = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 
   /* ---------- Números da proposta (os mesmos na ficha e no PDF) ---------- */
+  // modelo do micro sem repetir a palavra "microinversor" (o texto já diz)
+  const semMicro = (t) => String(t || '').replace(/^\s*micro\s*-?\s*inversor(es)?\s*/i, '').trim();
+  // aplicativo de acompanhamento de cada marca de inversor
+  function appMonitor(modelo) {
+    const m = String(modelo || '').toLowerCase();
+    const apps = [[/deye|sofar/, 'Solarman'], [/growatt/, 'ShinePhone'], [/hoymiles/, 'S-Miles Cloud'], [/solis/, 'SolisCloud'], [/sungrow/, 'iSolarCloud'], [/huawei/, 'FusionSolar'], [/fronius/, 'Fronius Solar.web'], [/goodwe/, 'SEMS Portal'], [/apsystems/, 'EMA App'], [/sma\b/, 'Sunny Portal']];
+    const a = apps.find(([r]) => r.test(m)); return a ? a[1] : null;
+  }
+
   function numeros(v) {
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
     const incl = tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), az = tel.az != null ? tel.az : (lat < 0 ? 0 : 180);
@@ -328,7 +337,7 @@
       ['Potência instalada', num(R.kwp, 2) + ' kWp', true],
       ['Quantidade de placas', String(R.n)],
       ['Potência de cada placa', num(R.pl.w, 0) + ' W']].concat(v.modulo ? [['Modelo da placa', v.modulo]] : []).concat([
-      ['Inversor', dim.micro ? dim.micro.qtd + ' microinversores' + (v.inversorModelo ? ' (' + v.inversorModelo + ')' : ' de ' + num(dim.micro.w, 0) + ' W') + ', ' + dim.micro.porMicro + ' placas em cada' : v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
+      ['Inversor', dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' (' + semMicro(v.inversorModelo) + ')' : ' de ' + num(dim.micro.w, 0) + ' W') + ', ' + dim.micro.porMicro + ' placas em cada' : v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
       ['Estrutura de fixação', tel.tipo ? 'para telhado ' + tel.tipo.toLowerCase() : 'conforme o telhado'],
       ['Consumo compensável por ano', num(f.compensavelAno, 0) + ' kWh'],
       ['Geração prevista por ano', num(f.geracaoAno, 0) + ' kWh', true],
@@ -343,13 +352,23 @@
     paragrafo('Consumo compensável é o consumo do mês menos o mínimo que a distribuidora cobra pela ligação (' + dim.minimo + ' kWh na ligação ' + { mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[dim.lig] + '). A energia que sobra num mês vira crédito para os meses seguintes.' + (R.consumoPorMes ? '' : ' O consumo de cada mês foi considerado igual à média informada.'), 8.5, SUAVE);
     subtitulo('Consumo e geração ao longo do ano', 95);
     await imagemCaixa(grafico(f), M, y, LW, 80); y += 84;
-    subtitulo('Equipamentos', 40);
-    lista([
-      'Placas solares de ' + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + ', com certificação do Inmetro.',
-      (dim.micro ? dim.micro.qtd + ' microinversores' + (v.inversorModelo ? ' ' + v.inversorModelo : '') + ', um para cada ' + dim.micro.porMicro + ' placas: se uma placa tiver sombra, as outras continuam gerando normalmente' : (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor')) + ', com acompanhamento da geração pelo celular.',
-      'Estrutura de fixação em alumínio e aço inox própria para o tipo de telhado, cabos solares, proteções elétricas (string box ou disjuntores) e aterramento.',
-      'Projeto, pedido de ligação na distribuidora e instalação pela equipe da ' + cfg.empresa + '.'
-    ]);
+    subtitulo('Equipamentos e serviço', 60);
+    const tipoTel = (v.telhado || {}).tipo || '';
+    const estrutura = /Cerâmica/.test(tipoTel) ? 'Ganchos de aço inox presos nos caibros, por baixo das telhas, e trilhos de alumínio. As telhas são recolocadas e vedadas.'
+      : /Fibrocimento/.test(tipoTel) ? 'Parafusos estruturais com vedação de borracha presos nas terças, e trilhos de alumínio.'
+      : /Metálico/.test(tipoTel) ? 'Fixação de alumínio na própria telha metálica, com vedação, sem furar a estrutura de baixo.'
+      : /Laje|Solo/.test(tipoTel) ? 'Estrutura de alumínio com a inclinação certa para o local, presa com chumbadores.'
+      : 'Estrutura de alumínio e aço inox própria para o tipo de telhado.';
+    const invTxt = dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' ' + semMicro(v.inversorModelo) : '') + ', um para cada ' + dim.micro.porMicro + ' placas. Se uma placa tiver sombra, as outras continuam gerando normalmente.'
+      : (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor' + (dim.inversorKw ? ' de cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW' : '')) + '. Transforma a energia das placas na energia usada na casa e desliga sozinho se faltar luz da rede.';
+    tabelaId([
+      ['Placas solares', R.n + (R.n === 1 ? ' placa de ' : ' placas de ') + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + ', com selo do Inmetro.'],
+      ['Inversor', invTxt],
+      ['Acompanhamento', 'Pelo celular, no aplicativo ' + (appMonitor(v.inversorModelo) || 'do fabricante do inversor') + ': geração de cada dia, mês e ano, e aviso se o sistema parar.'],
+      ['Estrutura de fixação', estrutura],
+      ['Proteções', dim.micro ? 'Cabos próprios para energia solar, disjuntor exclusivo para o sistema, proteção contra surtos (DPS) e aterramento.' : 'Cabos próprios para energia solar, string box com chave de desligamento e proteção contra surtos (DPS), disjuntor exclusivo e aterramento.'],
+      ['Serviço', 'Projeto, pedido de ligação na distribuidora, instalação e configuração do acompanhamento pela equipe da ' + cfg.empresa + '.']
+    ], 46);
 
     /* 4. Investimento */
     titulo('Investimento e economia', 80);
@@ -372,7 +391,7 @@
     }
     if (R.investimento) {
       linhasInv.push(['Investimento total', brl(R.investimento), true]);
-      if (f.kwhGerado) linhasInv.push(['Custo de cada kWh gerado', brl(f.kwhGerado, 4) + ' (investimento dividido pela geração de 25 anos)']);
+      if (f.kwhGerado) linhasInv.push(['Custo de cada kWh gerado', brl(f.kwhGerado, 4) + ' (investimento dividido pela geração de 25 anos), contra ' + brl(R.tarifa, 2) + ' que você paga hoje na conta']);
       if (f.retornoAnos != null) linhasInv.push(['Retorno do investimento', 'cerca de ' + num(f.retornoAnos, 1) + ' anos', true]);
       else if (R.investimento > 0 && f.economiaAno != null) linhasInv.push(['Retorno do investimento', 'mais de 25 anos', true]);
       if (f.economia25 != null) linhasInv.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);

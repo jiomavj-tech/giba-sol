@@ -171,7 +171,7 @@
     if (window.Orcamento) { const P = window.Orcamento.dadosProposta(); $('edTarifa').placeholder = P.tarifa ? 'Última: ' + String(P.tarifa).replace('.', ',') : 'Ex.: 0,85'; }
     for (const [i, k] of Object.entries(camposPlaca)) if (document.activeElement !== $(i)) $(i).value = (v.placa || {})[k] != null ? v.placa[k] : window.Orcamento.PADRAO[k === 'w' ? 'placaW' : k];
     if (document.activeElement !== $('edHsp') && v.hsp == null) $('edHsp').value = window.Orcamento.PADRAO.hsp;
-    $('edLigacao').value = v.ligacao || 'bi'; $('edTipoInv').value = v.tipoInversor || 'central';
+    $('edLigacao').value = v.ligacao || 'bi'; $('edTipoInv').value = v.tipoInversor || (/micro/i.test(v.inversorModelo || '') ? 'micro' : 'central');
     if (v.lat != null) $('edRota').href = rotaURL(v);
     orcamento();
     $('edCoord').textContent = v.lat != null ? 'Coordenadas da visita: ' + G.num(v.lat, 5) + ', ' + G.num(v.lon, 5) : 'Sem coordenadas ainda.';

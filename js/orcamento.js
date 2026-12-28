@@ -130,7 +130,7 @@
       r.inversorKw = tam.find(k => kwpInv / k <= 1.35) || null;
       if (r.inversorKw) r.sobrecarga = (kwpInv / r.inversorKw - 1) * 100;
       // microinversor: quantos, pelo número de placas por micro
-      if (v.tipoInversor === 'micro') {
+      if (v.tipoInversor === 'micro' || (!v.tipoInversor && /micro/i.test(v.inversorModelo || ''))) {
         const cfg = dadosProposta(), nPl = Math.round(kwpInv * 1000 / pl.w);
         r.micro = { qtd: Math.ceil(nPl / (cfg.microPlacas || 4)), w: cfg.microW || 2250, porMicro: cfg.microPlacas || 4 };
         r.micro.sobrecarga = (kwpInv * 1000 / (r.micro.qtd * r.micro.w) - 1) * 100;
