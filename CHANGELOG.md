@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.2 — 28/12/2026
+- Proposta feita antes da visita (só com o consumo): a carta e o estudo do local dizem que telhado, direção e sombra serão confirmados na visita técnica, em vez de falar em medidas que não foram feitas.
+
 ## 2.1.1 — 28/12/2026
 - Proposta na ficha: botões − 1 placa e + 1 placa para ver na hora como mudam o atendimento, a economia e o retorno; Voltar às sugeridas desfaz.
 

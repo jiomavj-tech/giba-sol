@@ -241,7 +241,11 @@
     novaPagina();
     fonte(10, 'normal'); pdf.text(cfg.cidade + ', ' + hoje + '.', W - M, y, { align: 'right' }); y += 10;
     fonte(11, 'bold', AZUL); pdf.text((v.cliente || 'Prezado cliente') + ',', M, y); y += 8;
-    paragrafo('Conforme combinado, apresentamos a proposta para gerar a sua própria energia com placas solares. O sistema foi calculado a partir do seu consumo de energia e da visita técnica ao local' + (v.dataVisita ? ', feita em ' + v.dataVisita.split('-').reverse().join('/') : '') + ', onde medimos o telhado, a direção e as sombras.');
+    // houve visita com medição? (telhado medido, obstáculos ou fotos)
+    const visitaFeita = (tel.incl != null || tel.az != null || (v.obstaculos || []).length > 0 || fotos.length > 0 || (tel.contorno || []).length > 2);
+    paragrafo('Conforme combinado, apresentamos a proposta para gerar a sua própria energia com placas solares. ' + (visitaFeita
+      ? 'O sistema foi calculado a partir do seu consumo de energia e da visita técnica ao local' + (v.dataVisita ? ', feita em ' + v.dataVisita.split('-').reverse().join('/') : '') + ', onde medimos o telhado, a direção e as sombras.'
+      : 'O sistema foi calculado a partir do seu consumo de energia. Os valores serão confirmados na visita técnica, quando medimos o telhado, a direção e as sombras.'));
     paragrafo('Ficamos à disposição para tirar dúvidas e ajustar o que for preciso.');
     y += 4; fonte(10, 'bold'); pdf.text(cfg.empresa, M, y); y += 5; fonte(10, 'normal'); pdf.text(cfg.telefone, M, y); y += 12;
     // sumário
@@ -261,8 +265,8 @@
     tabelaId([
       ['Local', [v.endereco, R.lat.toFixed(5) + ', ' + R.lon.toFixed(5)].filter(Boolean).join(' · ')],
       ['Telhado', [tel.tipo, tel.incl != null ? num(tel.incl, 0) + '° de inclinação' : null, tel.az != null ? 'voltado para ' + A.pontosCardeais(tel.az) : null].filter(Boolean).join(', ') || 'a confirmar'],
-      ['Sombra no ano', est.perdaAnual >= 0.5 ? 'cerca de ' + num(est.perdaAnual, 1) + '% de perda (obstáculos medidos na visita)' : 'sem perda relevante pelos obstáculos medidos'],
-      ['Aproveitamento da posição', num(est.aproveitamento, 0) + '% da melhor posição para este local'],
+      ['Sombra no ano', !visitaFeita ? 'a medir na visita técnica' : est.perdaAnual >= 0.5 ? 'cerca de ' + num(est.perdaAnual, 1) + '% de perda (obstáculos medidos na visita)' : 'sem perda relevante pelos obstáculos medidos'],
+      ['Aproveitamento da posição', tel.incl != null && tel.az != null ? num(est.aproveitamento, 0) + '% da melhor posição para este local' : 'calculado com o telhado voltado para o ' + (R.lat < 0 ? 'norte' : 'sul') + ' e ' + num(R.incl, 0) + '° de inclinação; confirmar na visita'],
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA (' + num(dim.hspChao, 2) + ' kWh/m² por dia no chão; ' + num(dim.hspPlano, 2) + ' no plano do telhado)' : num(dim.hsp, 1) + ' horas de sol pleno por dia (média)']
     ]);
     const desenho = window.Orcamento.desenharTelhado(v, 1000);
