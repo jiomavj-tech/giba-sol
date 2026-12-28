@@ -275,16 +275,17 @@
     }
     // 25 anos com perda de potência das placas e reajuste da tarifa
     const deg = cfg.degradacao / 100, reaj = cfg.reajuste / 100;
-    let ger25 = 0, eco = 0, retorno = null;
+    let ger25 = 0, eco = 0, retorno = null; const fluxo = []; // saldo acumulado ano a ano (economia menos investimento)
     for (let a = 0; a < 25; a++) {
       const fator = Math.pow(1 - deg, a);
       ger25 += gerAno * fator;
       if (r.economiaAno != null && f.investimento > 0) {
         const ecoAno = r.economiaAno * fator * Math.pow(1 + reaj, a);
         if (retorno == null && eco + ecoAno >= f.investimento) retorno = a + (f.investimento - eco) / ecoAno;
-        eco += ecoAno;
+        eco += ecoAno; fluxo.push(eco - f.investimento);
       }
     }
+    if (fluxo.length) r.fluxo = fluxo;
     r.geracao25 = ger25;
     if (f.investimento > 0) {
       r.investimento = f.investimento;

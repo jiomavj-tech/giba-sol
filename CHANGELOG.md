@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.0 — 28/12/2026
+- Proposta: quadros lado a lado da conta de luz sem e com o sistema (por ano e por mês) e gráfico do retorno em 25 anos (barras laranja até o investimento voltar, verdes depois).
+
 ## 2.0.1 — 28/12/2026
 - Proposta: o sumário mostra a página de cada seção; o arquivo leva a versão no nome (Proposta-2026-001-v2-…).
 - Dados da proposta: campo do uso da rede (Fio B) em R$ por kWh compensado, que entra na conta com o sistema quando preenchido.

@@ -92,6 +92,24 @@
     return c.toDataURL('image/png');
   }
 
+  /* ---------- Gráfico do retorno: saldo acumulado em 25 anos ---------- */
+  function graficoRetorno(fin, W, H) {
+    W = W || 1100; H = H || 420;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const v = [-fin.investimento].concat(fin.fluxo), m = { e: 120, d: 30, t: 30, b: 80 }, aw = W - m.e - m.d, ah = H - m.t - m.b;
+    const min = Math.min(...v), max = Math.max(...v, 0), esc = (x) => m.t + ah - (x - min) / (max - min || 1) * ah, bw = aw / v.length;
+    g.font = '20px sans-serif'; g.textAlign = 'right'; g.fillStyle = '#667'; g.strokeStyle = '#e3e8ee'; g.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const x = min + (max - min) * i / 4, y = esc(x); g.beginPath(); g.moveTo(m.e, y); g.lineTo(W - m.d, y); g.stroke(); g.fillText(Math.round(x / 1000) + ' mil', m.e - 10, y + 7); }
+    const y0 = esc(0);
+    v.forEach((x, i) => { const y = esc(x); g.fillStyle = x < 0 ? '#e8590c' : '#2f9e44'; g.fillRect(m.e + i * bw + bw * 0.15, Math.min(y, y0), bw * 0.7, Math.abs(y - y0)); });
+    g.strokeStyle = '#0e2a47'; g.lineWidth = 2; g.beginPath(); g.moveTo(m.e, y0); g.lineTo(W - m.d, y0); g.stroke();
+    g.fillStyle = '#444'; g.textAlign = 'center';
+    v.forEach((x, i) => { if (i % 5 === 0 || i === v.length - 1) g.fillText(String(i), m.e + i * bw + bw / 2, H - 46); });
+    g.fillText('anos depois da instalação', m.e + aw / 2, H - 10);
+    return c.toDataURL('image/png');
+  }
+
   // Capa desenhada quando não há foto: céu, sol e placas
   function capaDesenhada(W, H) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -280,9 +298,19 @@
     if (f.contaSem != null) paragrafo('Os valores da conta são estimados com a tarifa de ' + brl(R.tarifa, 2) + ' por kWh (com impostos) e podem mudar com os reajustes da distribuidora.', 9, SUAVE);
     const linhasInv = [];
     if (f.contaSem != null) {
-      linhasInv.push(['Conta de luz por ano, sem o sistema', brl(f.contaSem) + ' (média de ' + brl(f.contaSem / 12) + ' por mês)']);
-      linhasInv.push(['Conta de luz por ano, com o sistema', brl(f.contaCom) + ' (média de ' + brl(f.contaCom / 12) + ' por mês)']);
-      linhasInv.push(['Economia por ano', brl(f.economiaAno), true]);
+      // dois quadros lado a lado: sem e com o sistema
+      cabe(44);
+      const bw2 = (LW - 6) / 2;
+      [[M, 'SEM O SISTEMA', f.contaSem, [201, 42, 42]], [M + bw2 + 6, 'COM O SISTEMA', f.contaCom, [47, 158, 68]]].forEach(([x, rot, val, cor]) => {
+        pdf.setFillColor(...cor); pdf.rect(x, y, bw2, 8, 'F');
+        fonte(9.5, 'bold', [255, 255, 255]); pdf.text(rot, x + bw2 / 2, y + 5.5, { align: 'center' });
+        pdf.setFillColor(...CINZA); pdf.rect(x, y + 8, bw2, 28, 'F');
+        fonte(8.5, 'normal', SUAVE); pdf.text('Conta de luz por ano', x + bw2 / 2, y + 14, { align: 'center' });
+        fonte(17, 'bold', AZUL); pdf.text(brl(val), x + bw2 / 2, y + 23, { align: 'center' });
+        fonte(9, 'normal'); pdf.text('média de ' + brl(val / 12) + ' por mês', x + bw2 / 2, y + 30.5, { align: 'center' });
+      });
+      y += 42;
+      linhasInv.push(['Economia por ano', brl(f.economiaAno) + ' (média de ' + brl(f.economiaAno / 12) + ' por mês)', true]);
     }
     if (R.investimento) {
       linhasInv.push(['Investimento total', brl(R.investimento), true]);
@@ -292,6 +320,11 @@
     }
     if (linhasInv.length) tabelaId(linhasInv, 78);
     else paragrafo('Investimento e economia a informar.');
+    if (f.fluxo && f.fluxo.length) {
+      cabe(78); fonte(9.5, 'bold', AZUL); pdf.text('Retorno ao longo de 25 anos', M, y); y += 3;
+      await imagemCaixa(graficoRetorno(f), M, y, LW, 62); y += 66;
+      paragrafo('Barras em laranja: o investimento ainda não voltou. Barras em verde: o que o sistema já economizou além do valor investido.', 8.5, SUAVE);
+    }
     paragrafo((cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede que a distribuidora cobra sobre a energia compensada (Lei 14.300/2022, ' + brl(cfg.fioB, 2) + ' por kWh).' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede sobre a energia compensada (Lei 14.300/2022). Por isso a conta com o sistema pode ficar um pouco acima do estimado.') + ' O retorno considera perda de ' + num(cfg.degradacao, 1) + '% ao ano na potência das placas' + (cfg.reajuste > 0 ? ' e reajuste de ' + num(cfg.reajuste, 1) + '% ao ano na tarifa.' : ' e a tarifa de hoje, sem reajuste.'), 8.5, SUAVE);
     subtitulo('Formas de pagamento', 30);
     paragrafo(cfg.pagamento);
