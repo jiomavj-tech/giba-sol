@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.2 — 28/12/2026
+- Ficha: campo Disjuntor de entrada (A). O app calcula a potência que a entrada libera (rede 380/220 V: 220 V × A por fase) e avisa se o inversor passa dela, porque a distribuidora só aprova geração até a potência disponibilizada (Lei 14.300/2022); aí é pedir aumento de carga ou usar inversor menor.
+
 ## 2.2.1 — 28/12/2026
 - Ficha: campo Tipo de inversor (central ou microinversores). Com micro, o app diz quantos (pelas placas em cada micro, padrão 4 de 2.250 W, que você muda em Dados da proposta) e a proposta lista os micros e explica que a sombra numa placa não derruba as outras.
 

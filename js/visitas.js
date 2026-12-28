@@ -155,7 +155,7 @@
 
   const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
@@ -232,6 +232,11 @@
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
     if (r.micro) L.push(`<p>Microinversores: <b>${r.micro.qtd} de ${n(r.micro.w, 0)} W</b> (${r.micro.porMicro} placas em cada; placas ${r.micro.sobrecarga >= 0 ? n(r.micro.sobrecarga, 0) + '% acima' : n(-r.micro.sobrecarga, 0) + '% abaixo'} da potência deles). Confira a potência máxima de placa na folha do micro.</p>`);
     else if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
+    if (r.limiteRede) {
+      const pInst = r.micro ? r.micro.qtd * r.micro.w / 1000 : (r.inversorKw || 0);
+      if (pInst > r.limiteRede) L.push(`<p class="aviso">O inversor (${n(pInst, 1)} kW) passa do que o disjuntor de ${n(v.disjuntor, 0)} A da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]} libera (cerca de ${n(r.limiteRede, 1)} kW). A distribuidora só aprova a geração até a potência da entrada: será preciso pedir aumento de carga ou usar um inversor menor.</p>`);
+      else L.push(`<p>Entrada de ${n(v.disjuntor, 0)} A libera cerca de ${n(r.limiteRede, 1)} kW: o inversor cabe.</p>`);
+    }
     const nOrc = v.placasOrc || r.placasNecessarias || null;
     let mo = null;
     if (nOrc) {

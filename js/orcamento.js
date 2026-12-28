@@ -136,6 +136,8 @@
         r.micro.sobrecarga = (kwpInv * 1000 / (r.micro.qtd * r.micro.w) - 1) * 100;
       }
     }
+    // potência que a entrada libera (rede 380/220 V da Celesc): mono 220 V × A; bi 2 fases; tri 3 fases
+    if (v.disjuntor > 0) r.limiteRede = v.disjuntor * 220 * ({ mono: 1, bi: 2, tri: 3 }[r.lig] || 1) / 1000;
     return r;
   }
 
