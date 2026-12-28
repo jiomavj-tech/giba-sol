@@ -262,7 +262,8 @@
     return Object.assign({}, PROPOSTA_PADRAO, salvo);
   }
 
-  // Parte do Fio B paga sobre a energia compensada (Lei 14.300/2022, sistemas ligados depois de 7/1/2023)
+  // Parte do Fio B paga sobre a energia compensada (Lei 14.300/2022, sistemas ligados depois de 7/1/2023).
+  // De 2029 em diante a regra ainda será definida pela ANEEL: o cálculo usa 100%, o caso mais cauteloso.
   function pctFioB(ano) { return ano <= 2022 ? 0 : ano >= 2029 ? 100 : { 2023: 15, 2024: 30, 2025: 45, 2026: 60, 2027: 75, 2028: 90 }[ano]; }
 
   // f = { consumoMes[12] (kWh total do mês), minimo, geracaoMes[12], tarifa, investimento, cfg }

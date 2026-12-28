@@ -404,7 +404,7 @@
       await imagemCaixa(graficoRetorno(f), M, y, LW, 62); y += 66;
       paragrafo('Barras em laranja: o investimento ainda não voltou. Barras em verde: o que o sistema já economizou além do valor investido.', 8.5, SUAVE);
     }
-    paragrafo(cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede (Fio B) que a distribuidora cobra sobre a energia compensada, pela Lei 14.300/2022. Essa parte sobe até 2029, e o retorno já considera isso.' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede (Fio B) sobre a energia compensada, pela Lei 14.300/2022, e ela sobe até 2029. Esse valor não entrou na conta, então a economia real fica um pouco menor que a mostrada.', 8.5, SUAVE);
+    paragrafo(cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede (Fio B) que a distribuidora cobra sobre a energia compensada, pela Lei 14.300/2022. Essa parte é de 60% em 2026, 75% em 2027 e 90% em 2028. De 2029 em diante a regra ainda será definida pela ANEEL, e o retorno considera o caso mais cauteloso (100%).' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede (Fio B) sobre a energia compensada, pela Lei 14.300/2022: 60% em 2026, 75% em 2027 e 90% em 2028. Esse valor não entrou na conta, então a economia real fica um pouco menor que a mostrada.', 8.5, SUAVE);
     subtitulo('Premissas do cálculo', 50);
     tabelaId([
       ['Consumo', R.consumoPorMes ? 'conta de luz mês a mês informada' : 'média de ' + num(v.consumo, 0) + ' kWh por mês em todos os meses'],
@@ -414,7 +414,7 @@
       ['Sombra', !visitaFeita ? 'a medir na visita técnica' : R.est.perdaAnual >= 0.5 ? 'perda de ' + num(R.est.perdaAnual, 1) + '% no ano, já descontada' : 'sem perda relevante pelos obstáculos medidos'],
       ['Perda das placas', num(cfg.degradacao, 1) + '% ao ano'],
       ['Reajuste da tarifa', cfg.reajuste > 0 ? num(cfg.reajuste, 1) + '% ao ano' : 'sem reajuste (tarifa de hoje)'],
-      ['Uso da rede (Fio B)', cfg.fioB > 0 ? brl(cfg.fioB, 2) + ' por kWh compensado hoje, subindo até 2029' : 'não incluído']
+      ['Uso da rede (Fio B)', cfg.fioB > 0 ? brl(cfg.fioB, 2) + ' por kWh compensado hoje, subindo até 2028 (depois, 100% no cálculo)' : 'não incluído']
     ], 52);
     subtitulo('Formas de pagamento', 30);
     paragrafo(cfg.pagamento);

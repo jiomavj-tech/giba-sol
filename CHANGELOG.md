@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.3 — 28/12/2026
+- Proposta: texto do Fio B corrigido. A Lei 14.300 fixa 60% em 2026, 75% em 2027 e 90% em 2028; de 2029 em diante a regra ainda será definida pela ANEEL (fonte: Canal Solar, julho de 2026). O cálculo continua usando 100% a partir de 2029, o caso mais cauteloso, e agora a proposta diz isso com clareza.
+
 ## 2.3.2 — 28/12/2026
 - Ficha: campo Observação para o cliente. O que você escrever ali sai na proposta, em Condições > Observações (só para aquele cliente).
 
