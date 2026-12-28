@@ -317,13 +317,14 @@
       fonte(8.5, 'normal', [220, 228, 238]); pdf.text(rot, x + dw / 2, y + 13.5, { align: 'center' });
     });
     y += 24;
-    tabelaId([['Cliente', v.cliente], v.endereco ? ['Endereço', v.endereco] : null, ['Proposta', numero + ' · versão ' + versao], ['Data', hoje], ['Válida até', validade]].filter(Boolean), 42);
+    const opc = String(v.cliente || '').match(/\(opção ([A-Z])\)$/), nomeCli = String(v.cliente || '').replace(/\s*\(opção [A-Z]\)$/, '');
+    tabelaId([['Cliente', nomeCli], v.endereco ? ['Endereço', v.endereco] : null, ['Proposta', numero + ' · versão ' + versao + (opc ? ' · opção ' + opc[1] : '')], ['Data', hoje], ['Válida até', validade]].filter(Boolean), 42);
     rodape();
 
     /* Carta ao cliente */
     novaPagina();
     fonte(10, 'normal'); pdf.text(cfg.cidade + ', ' + hoje + '.', W - M, y, { align: 'right' }); y += 10;
-    fonte(11, 'bold', AZUL); pdf.text((v.cliente || 'Prezado cliente') + ',', M, y); y += 8;
+    fonte(11, 'bold', AZUL); pdf.text((nomeCli || 'Prezado cliente') + ',', M, y); y += 8;
     // houve visita com medição? (telhado medido, obstáculos ou fotos)
     const visitaFeita = (tel.incl != null || tel.az != null || (v.obstaculos || []).length > 0 || fotos.length > 0 || (tel.contorno || []).length > 2);
     paragrafo('Conforme combinado, apresentamos a proposta para gerar a sua própria energia com placas solares. ' + (visitaFeita
@@ -512,7 +513,7 @@
     cabe(40); y += 18;
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
     pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
-    fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
+    fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (nomeCli ? ' · ' + nomeCli : ''), W - M - 78, y + 5);
     y += 14; pdf.text('Data: ____/____/________', M, y);
     // aceite também pelo WhatsApp da empresa (link que abre a conversa com o número da proposta)
     if (wa) {

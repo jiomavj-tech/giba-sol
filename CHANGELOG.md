@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.14 — 28/12/2026
+- Proposta de uma ficha duplicada: a carta e o aceite usam só o nome do cliente, e a opção (B, C…) aparece ao lado do número da proposta.
+
 ## 2.10.13 — 28/12/2026
 - Planilha dos clientes ganha UC, placa, inversor e a ligação das placas em cada entrada.
 - Lista de material não repete "trifásico" quando o nome do inversor já diz.
