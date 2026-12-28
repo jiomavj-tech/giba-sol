@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.23.2 — 28/12/2026
+- Modo sol forte: a etiqueta "Salvo" da ficha ficou com fundo claro e texto preto. Conferido por programa: todos os textos das telas Sol, Sombras, Clientes e da ficha passam do contraste mínimo de leitura, com e sem o modo sol forte.
+
 ## 2.23.1 — 28/12/2026
 - Mostrar ao cliente na tela: os textos pequenos dos quadros ficaram brancos, fáceis de ler no fundo azul (antes estavam cinza escuro).
 
