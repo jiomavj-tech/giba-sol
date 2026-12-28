@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.24.1 — 28/12/2026
+- Janela de novidades depois de muitas versões: mostra o total de melhorias e o nome de cada novidade principal numa lista curta; os detalhes ficam em "Ver tudo com os detalhes".
+
 ## 2.24.0 — 28/12/2026
 - **Atalhos no ícone do app**: segurando o ícone do Giba Sol no celular aparecem "Salvar local", "Clientes" e "Câmera", que abrem direto nessas telas. Para aparecer, pode ser preciso tirar o app da tela inicial e instalar de novo pelo Chrome.
 - Endereço com uma tela que não existe abre a tela do Sol, em vez de uma tela vazia.
@@ -100,7 +103,7 @@
 - Planilha dos clientes ganhou "Última limpeza" e "Geração real (% do previsto)".
 
 ## 2.11.4 — 28/12/2026
-- Lista de clientes: filtro **Gerando abaixo**, que junta os clientes com geração anotada abaixo do previsto (bons para oferecer a limpeza das placas). O botão só aparece quando há algum.
+- Lista de clientes: filtro "Gerando abaixo" (depois renomeado para "Oferecer limpeza"), que junta os clientes com geração anotada abaixo do previsto (bons para oferecer a limpeza das placas). O botão só aparece quando há algum.
 
 ## 2.11.3 — 28/12/2026
 - Dados da proposta: campo **Serviços opcionais** (um por linha, como limpeza das placas a cada 6 meses ou revisão anual). Preenchido, sai na proposta em Condições; vazio, não aparece.

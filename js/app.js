@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.24.0';
+  const VERSAO = '2.24.1';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -587,9 +587,17 @@
       // as grandes novidades (marcadas em negrito no histórico) vêm primeiro; o resto fica em "ver as outras"
       // (as grandes na ordem em que chegaram, da mais antiga para a mais nova, como uma história)
       const grandes = blocos.slice().reverse().flatMap(b => b.filter(i => /\*\*/.test(i))), outras = itens.filter(i => !/\*\*/.test(i));
-      const ordem = grandes.concat(outras), mostrar = ordem.slice(0, 10), resto = ordem.slice(10);
       const li = (i) => '<li>' + esc(i).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</li>';
-      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(li).join('') + '</ul>' + (resto.length ? '<details><summary>Ver as outras ' + resto.length + ' melhorias</summary><ul class="novidades">' + resto.map(li).join('') + '</ul></details>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
+      let html;
+      if (itens.length <= 10) html = '<ul class="novidades">' + grandes.concat(outras).map(li).join('') + '</ul>';
+      else {
+        // muitas versões de uma vez: só o nome de cada novidade grande, e o resto (com os detalhes) recolhido
+        const nome = (i) => { const m = i.match(/\*\*([^*]+)\*\*/), t = m ? m[1] : i; return t.charAt(0).toUpperCase() + t.slice(1); };
+        html = '<p class="nota">' + itens.length + ' melhorias desde a sua última atualização. As principais:</p><ul class="novidades">' + grandes.map(i => '<li><b>' + esc(nome(i)) + '</b></li>').join('') + '</ul>' +
+          '<details><summary>Ver tudo com os detalhes</summary><ul class="novidades">' + grandes.concat(outras).map(li).join('') + '</ul></details>' +
+          '<p class="nota">O passo a passo do app está em Clientes, "Como usar, do começo ao fim".</p>';
+      }
+      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html, botoes: [{ txt: 'Entendi', v: true }] });
     }).catch(() => { });
   })();
 
