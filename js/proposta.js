@@ -443,6 +443,17 @@
     pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
     y += 14; pdf.text('Data: ____/____/________', M, y);
+    // aceite também pelo WhatsApp da empresa (link que abre a conversa com o número da proposta)
+    const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
+    if (wa) {
+      y += 12; cabe(14);
+      const txt = 'Olá! Quero seguir com a proposta ' + numero + ' de energia solar.';
+      const url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(txt);
+      pdf.setFillColor(37, 160, 80); pdf.roundedRect(M, y - 6, 92, 10, 2, 2, 'F');
+      fonte(10, 'bold', [255, 255, 255]); pdf.text('Aceitar ou tirar dúvidas pelo WhatsApp', M + 46, y, { align: 'center' });
+      pdf.link(M, y - 6, 92, 10, { url });
+      fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize('Toque no botão para falar com a ' + cfg.empresa + ' no ' + cfg.telefone + '.', LW - 96), M + 96, y - 2);
+    }
 
     // números de página no sumário, com pontilhado
     pdf.setPage(pagSumario);

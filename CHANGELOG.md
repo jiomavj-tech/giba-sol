@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.1 — 28/12/2026
+- Proposta: botão verde Aceitar ou tirar dúvidas pelo WhatsApp no fim do PDF. No celular do cliente, o toque abre a conversa com o telefone da empresa e a mensagem com o número da proposta já escrita.
+
 ## 2.3.0 — 28/12/2026
 - Proposta: a parte de equipamentos virou a tabela Equipamentos e serviço, como nas propostas de referência, com texto próprio da Giba: placas, inversor (central ou micro), aplicativo de acompanhamento pela marca do inversor (Deye/Sofar: Solarman; Growatt: ShinePhone; Hoymiles: S-Miles Cloud; Solis, Sungrow, Huawei, Fronius, GoodWe, APsystems, SMA), estrutura de fixação conforme o telhado, proteções e serviço.
 - Proposta: o custo de cada kWh gerado aparece ao lado da tarifa que o cliente paga hoje.
