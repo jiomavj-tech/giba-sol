@@ -39,6 +39,11 @@
     if (dim.micro) return 'Cabos próprios para energia solar, ' + disj + ' para o sistema, proteção contra surtos (DPS) e aterramento.';
     return 'Cabos próprios para energia solar, string box com chave de desligamento e proteção contra surtos (DPS)' + (el && el.fusivel ? ', fusíveis de ' + el.fusivel + ' A' : '') + ', ' + disj + ', DPS no quadro e aterramento.';
   }
+  // por que não há números para a proposta (mensagem para o usuário)
+  function semNumeros(v, R) {
+    if (R && R.dim && R.dim.abaixoDoMinimo) return 'o consumo de ' + num(v.consumo, 0) + ' kWh por mês não passa do mínimo que a Celesc cobra nesta ligação (' + num(R.dim.minimo, 0) + ' kWh), então não sobra energia para compensar. Confira o consumo ou digite as placas no orçamento (item 4) para propor mesmo assim';
+    return 'preencha o consumo médio do cliente no item 1 ou as placas no orçamento (item 4)';
+  }
   function numeros(v) {
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
     const incl = tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), az = tel.az != null ? tel.az : (lat < 0 ? 0 : 180);
@@ -194,7 +199,7 @@
   async function gerar(v) {
     const { jsPDF } = await window.Relatorio.carregarJsPDF();
     const R = numeros(v), cfg = R.cfg, f = R.fin, dim = R.dim, tel = v.telhado || {};
-    if (!R.n) throw new Error('falta o consumo ou as placas no orçamento');
+    if (!R.n) throw new Error(semNumeros(v, R));
     if (!f) throw new Error('falta o consumo médio do cliente');
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, H = 297, M = 16, LW = W - 2 * M;
@@ -584,7 +589,7 @@
     b.disabled = true; b.textContent = 'Gerando…'; $('edPropInfo').textContent = '';
     try {
       const R = numeros(v);
-      if (!R.n || !R.fin) throw new Error('preencha o consumo médio do cliente no item 1');
+      if (!R.n || !R.fin) throw new Error(semNumeros(v, R));
       // histórico das propostas geradas (número, versão, data, potência e valor), para lembrar o que foi mandado
       const item = { num: null, versao: null, em: Date.now(), kwp: R.kwp, placas: R.n, investimento: R.investimento || null, tarifa: R.tarifa || null, consumo: v.consumo || null };
       if (numerar(v, R)) v.propostas = (v.propostas || []).concat([Object.assign(item, { num: v.propostaNum, versao: v.propostaVersao })]).slice(-20);
@@ -609,7 +614,7 @@
   function mostrarCliente() {
     const v = G.visita; if (!G.visitaReal) return;
     const R = numeros(v), f = R.fin, cfg = R.cfg, box = $('telaCliente');
-    if (!R.n || !f) { G.aviso('Preencha o consumo do cliente (item 1) para mostrar os números.'); return; }
+    if (!R.n || !f) { G.aviso('Não dá para mostrar: ' + semNumeros(v, R) + '.'); return; }
     const c = (rot, val, sub, cls) => '<div class="tc-card' + (cls ? ' ' + cls : '') + '"><span>' + rot + '</span><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
     let img = ''; try { img = '<img class="tc-graf" alt="Consumo e geração mês a mês" src="' + grafico(f, 1100, 480) + '">'; } catch (e) { img = ''; }
     const cards = [
@@ -675,7 +680,7 @@
   async function gerarResumo(v) {
     const { jsPDF } = await window.Relatorio.carregarJsPDF();
     const R = numeros(v), cfg = R.cfg, f = R.fin;
-    if (!R.n) throw new Error('falta o consumo ou as placas no orçamento');
+    if (!R.n) throw new Error(semNumeros(v, R));
     if (!f) throw new Error('falta o consumo médio do cliente');
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     pdf.setProperties({ title: 'Resumo da proposta – energia solar – ' + (v.cliente || 'cliente'), subject: 'Resumo da proposta de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
@@ -850,5 +855,5 @@
     }
   });
 
-  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
+  window.Proposta = { numeros, semNumeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
 })();

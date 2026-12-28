@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.16.4 — 28/12/2026
+- Proposta, resumo, tela do cliente e termo: quando o consumo não passa do mínimo cobrado pela Celesc na ligação (30, 50 ou 100 kWh), o aviso explica isso e lembra que dá para digitar as placas no orçamento, em vez de pedir de novo o consumo.
+
 ## 2.16.3 — 28/12/2026
 - Diagrama unifilar: nome de cliente ou endereço comprido no quadro de identificação diminui a letra para caber e, se ainda não couber, termina em reticências, em vez de ser cortado sem aviso.
 

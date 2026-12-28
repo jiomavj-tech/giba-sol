@@ -10,7 +10,7 @@
   async function gerar(v) {
     const { jsPDF } = await window.Relatorio.carregarJsPDF();
     const R = window.Proposta.numeros(v), cfg = O.dadosProposta(), dim = R.dim;
-    if (!R.n) throw new Error('falta o número de placas (consumo ou placas no orçamento)');
+    if (!R.n) throw new Error(window.Proposta.semNumeros(v, R));
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     pdf.setProperties({ title: 'Termo de entrega – energia solar – ' + (v.cliente || 'cliente'), subject: 'Entrega da instalação do sistema de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
     try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga do gerador */ }
