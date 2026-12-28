@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.9.3 — 28/12/2026
+- Textos: a ficha volta para "‹ Clientes" (o nome da aba), "Apagar esta ficha", e a cópia de segurança fala em clientes em vez de visitas. A faixa de cima diz "Salvando na ficha de …".
+
 ## 1.9.2 — 28/12/2026
 - Mapa: os pontos dos clientes salvos têm a cor da situação (amarelo visitar, azul-escuro orçar, azul enviado, verde fechado/instalado, cinza não fechou), e o balão mostra a situação.
 - Testes: posição do sol conferida também em Manaus, Natal, Porto Alegre, Lisboa e Oslo.

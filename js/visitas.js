@@ -341,8 +341,8 @@
   $('edMedirMapa').onclick = () => { G.irPara('mapa'); window.MapaGiba.ferramenta('telhado'); };
   $('edVerSombras').onclick = () => G.irPara('carta');
   $('edApagar').onclick = async () => {
-    if (!(await G.confirmar('Apagar visita', 'Apagar a visita de ' + (editando.cliente || 'sem nome') + ' e todas as fotos dela? Não dá para desfazer.', 'Apagar'))) return;
-    await D.Visitas.apagar(editando.id); G.fecharVisita(); fechar(); G.aviso('Visita apagada.');
+    if (!(await G.confirmar('Apagar ficha', 'Apagar a ficha de ' + (editando.cliente || 'sem nome') + ' e todas as fotos dela? Não dá para desfazer.', 'Apagar'))) return;
+    await D.Visitas.apagar(editando.id); G.fecharVisita(); fechar(); G.aviso('Ficha apagada.');
   };
 
   /* ---------- Fotos ---------- */
@@ -406,15 +406,15 @@
       const p = A.partes(Date.now(), G.est.tz);
       const nome = `giba-sol-copia-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.json`;
       const r = await compartilharOuBaixar(blob, nome, 'Cópia do Giba Sol');
-      if (r !== 'cancelado') { D.gravar('ultimoBackup', Date.now()); infoBackup(); G.aviso('Cópia pronta: ' + obj.visitas.length + ' visita(s), ' + obj.fotos.length + ' foto(s)' + (obj.fotosPuladas ? ' (' + obj.fotosPuladas + ' foto(s) estragada(s) ficaram de fora)' : '') + '.'); }
+      if (r !== 'cancelado') { D.gravar('ultimoBackup', Date.now()); infoBackup(); G.aviso('Cópia pronta: ' + obj.visitas.length + ' cliente(s), ' + obj.fotos.length + ' foto(s)' + (obj.fotosPuladas ? ' (' + obj.fotosPuladas + ' foto(s) estragada(s) ficaram de fora)' : '') + '.'); }
     } catch (e) { G.aviso('Não consegui fazer a cópia: ' + e.message); }
   };
   $('arqRestaurar').onchange = async (ev) => {
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      if (!(await G.confirmar('Restaurar cópia', 'Trazer ' + (obj.visitas || []).length + ' visita(s) desta cópia? Visitas com o mesmo nome interno serão substituídas pela versão da cópia.', 'Restaurar'))) return;
-      const r = await D.importar(obj); G.aviso('Restaurado: ' + r.nv + ' visita(s) e ' + r.nf + ' foto(s).'); listar();
+      if (!(await G.confirmar('Restaurar cópia', 'Trazer ' + (obj.visitas || []).length + ' cliente(s) desta cópia? Quem já estiver no celular com a mesma ficha fica com a versão da cópia; os outros continuam.', 'Restaurar'))) return;
+      const r = await D.importar(obj); G.aviso('Restaurado: ' + r.nv + ' cliente(s) e ' + r.nf + ' foto(s).'); listar();
     } catch (e) { G.aviso(e.message || 'Arquivo inválido.'); }
   };
   $('btnCopiaAgora').onclick = () => $('btnBackup').click();
