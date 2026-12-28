@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 2.11.5 — 28/12/2026
+- Bloco 8 da ficha: campo **Última limpeza das placas**. Com 6 meses ou mais, a ficha avisa e o botão copia uma mensagem oferecendo nova limpeza.
+- Filtro da lista renomeado para **Oferecer limpeza**: junta quem gera abaixo do previsto e quem teve a última limpeza há 6 meses ou mais.
+- Lista mostra "Nenhum cliente neste filtro" quando o filtro ou a busca não acha ninguém.
+- Planilha dos clientes ganhou "Última limpeza" e "Geração real (% do previsto)".
+
 ## 2.11.4 — 28/12/2026
 - Lista de clientes: filtro **Gerando abaixo**, que junta os clientes com geração anotada abaixo do previsto (bons para oferecer a limpeza das placas). O botão só aparece quando há algum.
 

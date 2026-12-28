@@ -261,3 +261,4 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .orc .aviso-leve{color:#9a5b00;font-weight:700;font-size:18px}
 .ger-real::placeholder{color:#a9b4c0;font-style:italic}
 .ger-ok{color:var(--ok)!important;font-weight:600}.ger-baixa{color:var(--perigo)!important;font-weight:600}
+.ger-limp{display:block;margin-bottom:.5rem}.ger-limp input{display:block;margin-top:.25rem}

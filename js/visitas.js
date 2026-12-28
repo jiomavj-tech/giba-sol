@@ -23,9 +23,13 @@
     if (!v.geracaoReal || !Object.keys(v.geracaoReal).length || !window.Desempenho || !window.Proposta) return null;
     try { return window.Desempenho.comparar(v.geracaoReal, window.Proposta.numeros(v).geracaoMes) || null; } catch (e) { return null; }
   }
-  const gerAbaixo = (v) => { const c = gerComp(v); return !!c && c.situacao !== 'bom'; };
+  const limpVencida = (v) => !!(window.Desempenho && window.Desempenho.limpezaVencida && window.Desempenho.limpezaVencida(v));
+  const gerAbaixo = (v) => { const c = gerComp(v); return (!!c && c.situacao !== 'bom') || limpVencida(v); };
   function gerTxt(v) {
-    const c = gerComp(v); if (!c) return '';
+    const c = gerComp(v), lv = limpVencida(v);
+    const limp = lv ? '<small class="ger-baixa">Última limpeza há ' + Math.floor(window.Desempenho.mesesDesde(v.ultimaLimpeza)) + ' meses · oferecer limpeza</small>' : '';
+    if (!c) return limp;
+    if (lv && c.situacao === 'bom') return '<small class="ger-ok">Geração: ' + G.num(c.pct, 0) + '% do previsto</small>' + limp;
     return '<small class="' + (c.situacao === 'bom' ? 'ger-ok' : 'ger-baixa') + '">Geração: ' + G.num(c.pct, 0) + '% do previsto' + (c.situacao === 'bom' ? '' : ' · oferecer limpeza') + '</small>';
   }
   async function listar() {
@@ -59,7 +63,7 @@
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
       ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}</button>
       ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
-    }).join('');
+    }).join('') || (lista.length ? '<li class="nota">Nenhum cliente ' + (q ? 'com essa busca' : 'neste filtro') + '.</li>' : '');
   }
   $('buscaVisita').oninput = listar;
   $('filtroSit').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; filtroSit = b.dataset.s; document.querySelectorAll('#filtroSit button').forEach(x => x.classList.toggle('sel', x === b)); listar(); };
@@ -116,7 +120,7 @@
   /* ---------- Planilha ---------- */
   $('btnCSV').onclick = async () => {
     const l = await D.Visitas.todas();
-    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Placas sugeridas', 'kWp sugerido', 'Geração estimada (kWh/mês)', 'Mão de obra (R$)', 'Última proposta', 'Investimento (R$)', 'Economia por ano (R$)', 'Obstáculos', 'Observações', 'Mapa', 'UC', 'Placa', 'Inversor', 'Ligação das placas'];
+    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Placas sugeridas', 'kWp sugerido', 'Geração estimada (kWh/mês)', 'Mão de obra (R$)', 'Última proposta', 'Investimento (R$)', 'Economia por ano (R$)', 'Obstáculos', 'Observações', 'Mapa', 'UC', 'Placa', 'Inversor', 'Ligação das placas', 'Última limpeza', 'Geração real (% do previsto)'];
     // orçamento rápido de cada cliente, para a planilha (mesma conta da ficha)
     const orc = (v) => {
       try {
@@ -130,7 +134,7 @@
           ult ? ult.num + ' v' + ult.versao : (v.propostaNum || null), P && P.investimento ? Math.round(P.investimento) : null, P && P.fin && P.fin.economiaAno != null ? Math.round(P.fin.economiaAno) : null];
       } catch (e) { return [null, null, null, null, null, null, null]; }
     };
-    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), SIT[v.situacao || 'orcar'] || v.situacao || '', (v.telhado || {}).tipo, (v.telhado || {}).incl, (v.telhado || {}).az, (v.telhado || {}).area, v.consumo, v.kwp, ...orc(v), (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '', v.uc || '', v.modulo || '', v.inversorModelo || '', (() => { try { const r = window.Eletrico ? window.Eletrico.calcular(window.Eletrico.entrada(v)) : null; return r && r.arranjo ? r.arranjo.entradas.map((e, i) => 'MPPT ' + (i + 1) + ': ' + (e.strings > 1 ? e.strings + 'x' : '') + e.placas).join(' / ') : ''; } catch (e) { return ''; } })()]);
+    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), SIT[v.situacao || 'orcar'] || v.situacao || '', (v.telhado || {}).tipo, (v.telhado || {}).incl, (v.telhado || {}).az, (v.telhado || {}).area, v.consumo, v.kwp, ...orc(v), (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '', v.uc || '', v.modulo || '', v.inversorModelo || '', (() => { try { const r = window.Eletrico ? window.Eletrico.calcular(window.Eletrico.entrada(v)) : null; return r && r.arranjo ? r.arranjo.entradas.map((e, i) => 'MPPT ' + (i + 1) + ': ' + (e.strings > 1 ? e.strings + 'x' : '') + e.placas).join(' / ') : ''; } catch (e) { return ''; } })(), fmtISO(v.ultimaLimpeza) || '', (() => { const c = gerComp(v); return c ? Math.round(c.pct) : ''; })()]);
     const csv = '\ufeff' + [cab, ...linhas].map(r => r.map(x => { const s = x == null ? '' : String(x).replace('.', /^-?\d+\.\d+$/.test(String(x)) ? ',' : '.'); return '"' + s.replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
     const p = A.partes(Date.now(), G.est.tz);
     await compartilharOuBaixar(new Blob([csv], { type: 'text/csv' }), `giba-sol-clientes-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.csv`, 'Clientes do Giba Sol');

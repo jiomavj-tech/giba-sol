@@ -185,6 +185,11 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('Real 820 de 1000 previstos = 82%', c.pct, 82, 0.01);
   perto('82% fica como baixo (oferecer limpeza)', c.situacao === 'baixo' ? 1 : 0, 1, 0);
   perto('Sem meses preenchidos não compara', D2.comparar({}, prev) === null ? 1 : 0, 1, 0);
+  const h = new Date(2026, 11, 28, 12);
+  perto('Limpeza em 28/06 está vencida em 28/12 (6 meses)', D2.limpezaVencida({ ultimaLimpeza: '2026-06-27' }, h) ? 1 : 0, 1, 0);
+  perto('Limpeza em 01/09 ainda não venceu', D2.limpezaVencida({ ultimaLimpeza: '2026-09-01' }, h) ? 1 : 0, 0, 0);
+  perto('Sem data de limpeza não vence', D2.limpezaVencida({}, h) ? 1 : 0, 0, 0);
+  perto('Data estragada não vence', D2.limpezaVencida({ ultimaLimpeza: 'ontem' }, h) ? 1 : 0, 0, 0);
   perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
