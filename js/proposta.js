@@ -138,8 +138,9 @@
     const novaPagina = () => { pdf.addPage(); cabecalhoInterno(); };
     const cabe = (h) => { if (y + h > H - 20) novaPagina(); };
     let secao = 0, sub = 0;
+    const paginas = []; // página onde começa cada seção (para o sumário)
     const titulo = (t, minimo) => {
-      cabe(minimo || 24); secao++; sub = 0;
+      cabe(minimo || 24); secao++; sub = 0; paginas.push(pdf.getNumberOfPages());
       pdf.setFillColor(...AZUL); pdf.rect(M, y, LW, 9, 'F'); pdf.setFillColor(...AMARELO); pdf.rect(M, y, 2.5, 9, 'F');
       fonte(11.5, 'bold', [255, 255, 255]); pdf.text(secao + '. ' + t, M + 6, y + 6.2); y += 14;
     };
@@ -218,7 +219,8 @@
     // sumário
     fonte(12, 'bold', AZUL); pdf.text('O que está nesta proposta', M, y); y += 7;
     const itens = ['Sobre a ' + cfg.empresa, 'Estudo do local', 'Sistema proposto', 'Investimento e economia', 'Condições', 'Garantias', 'Aceite'];
-    itens.forEach((t, i) => { fonte(10, 'normal'); pdf.text((i + 1) + '. ' + t, M + 4, y); y += 6; });
+    const pagSumario = pdf.getNumberOfPages(), ySumario = [];
+    itens.forEach((t, i) => { fonte(10, 'normal'); pdf.text((i + 1) + '. ' + t, M + 4, y); ySumario.push(y); y += 6; });
     y += 4;
 
     /* 1. Sobre */
@@ -319,6 +321,16 @@
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
     y += 14; pdf.text('Data: ____/____/________', M, y);
 
+    // números de página no sumário, com pontilhado
+    pdf.setPage(pagSumario);
+    ySumario.forEach((yy, i) => {
+      if (paginas[i] == null) return;
+      fonte(10, 'normal', SUAVE);
+      pdf.setLineDashPattern([0.4, 1.2], 0); pdf.setDrawColor(170, 178, 190); pdf.setLineWidth(0.3);
+      pdf.line(M + 4 + pdf.getTextWidth((i + 1) + '. ' + itens[i]) + 3, yy - 1, W - M - 10, yy - 1);
+      pdf.setLineDashPattern([], 0);
+      pdf.text(String(paginas[i]), W - M, yy, { align: 'right' });
+    });
     const n = pdf.getNumberOfPages();
     for (let i = 2; i <= n; i++) { pdf.setPage(i); rodape(); fonte(8, 'normal', SUAVE); pdf.text(i + ' / ' + n, W - M, H - 9, { align: 'right' }); }
     return pdf;

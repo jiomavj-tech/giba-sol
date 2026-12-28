@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.0.1 — 28/12/2026
+- Proposta: o sumário mostra a página de cada seção; o arquivo leva a versão no nome (Proposta-2026-001-v2-…).
+- Dados da proposta: campo do uso da rede (Fio B) em R$ por kWh compensado, que entra na conta com o sistema quando preenchido.
+
 ## 2.0.0 — 28/12/2026
 - Proposta comercial em PDF, gerada da ficha do cliente (item 5): capa, carta ao cliente, sobre a Giba Soluções, estudo do local (telhado, sombra, sol da NASA e desenho das placas), informações do sistema, tabela de geração mês a mês com atendimento e crédito acumulado, gráfico consumo x geração, equipamentos, conta de luz sem e com o sistema, economia por ano, custo do kWh gerado, retorno do investimento, economia em 25 anos, formas de pagamento com simulação de financiamento opcional, itens não incluídos, prazo, validade, garantias e aceite com assinaturas.
 - Campos novos na ficha: tarifa, valor dos equipamentos, outros custos, mão de obra (vem do item 4 se ficar vazio), placa e inversor (marca e modelo) e consumo mês a mês.
