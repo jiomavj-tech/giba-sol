@@ -208,6 +208,11 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('Visita .ics: dia certo, até o dia seguinte', /DTSTART;VALUE=DATE:20261231/.test(iv) && /DTEND;VALUE=DATE:20270101/.test(iv) ? 1 : 0, 1, 0);
   perto('Visita .ics: nome e endereço escapados, com GEO', /SUMMARY:Visita solar: Ana\\, B/.test(iv) && /LOCATION:Rua B\\; 2/.test(iv) && /GEO:-27.6;-48.5/.test(iv) ? 1 : 0, 1, 0);
   perto('Visita .ics: sem data não gera arquivo', D2.icsVisita({ id: 'v2', dataVisita: '' }, {}) === '' ? 1 : 0, 1, 0);
+  perto('Retorno: 3 dias depois de mandar', D2.diaRetorno(new Date(2026, 11, 20, 10).getTime(), new Date(2026, 11, 21)) === '2026-12-23' ? 1 : 0, 1, 0);
+  perto('Retorno: amanhã quando os 3 dias já passaram', D2.diaRetorno(new Date(2026, 11, 1, 10).getTime(), new Date(2026, 11, 28)) === '2026-12-29' ? 1 : 0, 1, 0);
+  const ir = D2.icsRetorno({ id: 'r1', cliente: 'Ana', propostaNum: '2026-007', propostas: [{ em: new Date(2026, 11, 20, 10).getTime() }] }, { empresa: 'E', validadeDias: 15 }, new Date(2026, 11, 21));
+  perto('Retorno .ics: dia e validade', /DTSTART;VALUE=DATE:20261223/.test(ir) && /vale até 04\/01\/2027/.test(ir) ? 1 : 0, 1, 0);
+  perto('Retorno .ics: sem proposta gerada não gera arquivo', D2.icsRetorno({ id: 'r2' }, {}) === '' ? 1 : 0, 1, 0);
   perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
 // Listas de conferência: chaves únicas (cada caixinha guarda numa chave própria da ficha)

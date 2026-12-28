@@ -67,6 +67,26 @@
       'SUMMARY:' + esc('Visita solar: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
       v.lat != null && v.lon != null ? 'GEO:' + v.lat + ';' + v.lon : null,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Visita: ' + (v.cliente || 'cliente')), 'TRIGGER:PT7H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
+  }
+  // retorno da proposta: 3 dias depois de mandar (ou amanhã, se já passou); lembra até quando a proposta vale
+  function diaRetorno(em, hoje) {
+    const h = hoje || new Date(), base = new Date(em); base.setHours(12, 0, 0, 0); base.setDate(base.getDate() + 3);
+    const am = new Date(h); am.setHours(12, 0, 0, 0); am.setDate(am.getDate() + 1);
+    const d = base < am ? am : base;
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function icsRetorno(v, cfg, hoje) {
+    const u = (v.propostas || []).slice(-1)[0]; if (!u || !u.em) return '';
+    const iso = diaRetorno(u.em, hoje), dia = iso.replace(/-/g, ''), d2 = new Date(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6) + 1);
+    const fim = d2.getFullYear() + String(d2.getMonth() + 1).padStart(2, '0') + String(d2.getDate()).padStart(2, '0');
+    const vale = new Date(u.em + ((cfg && cfg.validadeDias) || 15) * 864e5);
+    const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const desc = ['Retorno da proposta de energia solar' + (v.propostaNum ? ' ' + v.propostaNum : '') + '.', 'A proposta vale até ' + String(vale.getDate()).padStart(2, '0') + '/' + String(vale.getMonth() + 1).padStart(2, '0') + '/' + vale.getFullYear() + '.', v.telefone ? 'Telefone: ' + v.telefone : ''].filter(Boolean).join('\n');
+    const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + esc(cfg && cfg.empresa) + '//Giba Sol//PT', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:retorno-' + (v.id || 'x') + '-' + dia + '@giba-sol', 'DTSTAMP:' + agora, 'DTSTART;VALUE=DATE:' + dia, 'DTEND;VALUE=DATE:' + fim,
+      'SUMMARY:' + esc('Retorno da proposta: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Retorno: ' + (v.cliente || 'cliente')), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
   } // intervalo usual de limpeza perto do mar (maresia)
   // sem limpeza anotada, conta da instalação
   const limpezaVencida = (v, hoje) => { const m = mesesDesde(v && (v.ultimaLimpeza || v.instaladoEm), hoje); return m != null && m >= LIMPEZA_MESES; };
@@ -192,6 +212,6 @@
     window.Desempenho.mostrar = mostrar;
   }
 
-  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, proximaLimpeza, diaLembrete, icsLimpeza, icsVisita, mostrar: () => {} };
+  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, proximaLimpeza, diaLembrete, icsLimpeza, icsVisita, diaRetorno, icsRetorno, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciar();
 })();

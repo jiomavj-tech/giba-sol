@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.37.0 — 28/12/2026
+- **Retorno na agenda**: com o cliente em "Orçamento enviado", o botão "Pôr o retorno na agenda" cria um lembrete para 3 dias depois de mandar a proposta (ou para amanhã, se já passou), com a data até quando a proposta vale.
+
 ## 2.36.1 — 28/12/2026
 - Na ficha, junto de "Rota até o cliente", aparecem também Ligar e WhatsApp quando o cliente tem telefone.
 

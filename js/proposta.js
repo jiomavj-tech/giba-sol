@@ -659,7 +659,18 @@
     catch (e) { await G.dialogo({ titulo: 'Mensagem da proposta', html: '<textarea rows="10" readonly style="width:100%">' + G.esc(t) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
   };
   // retorno ao cliente depois de mandar a proposta (aparece com a situação "Orçamento enviado")
-  function botaoRetorno() { const b = $('edMsgRetorno'); if (b) b.hidden = !(G.visitaReal && G.visita.situacao === 'enviado' && G.visita.propostaNum); }
+  function botaoRetorno() {
+    const mostra = !!(G.visitaReal && G.visita.situacao === 'enviado' && G.visita.propostaNum);
+    const b = $('edMsgRetorno'); if (b) b.hidden = !mostra;
+    const a = $('edAgendaRetorno'); if (a) a.hidden = !(mostra && (G.visita.propostas || []).length);
+  }
+  if ($('edAgendaRetorno')) $('edAgendaRetorno').onclick = async () => {
+    const v = G.visita; if (!G.visitaReal) return;
+    const txt = window.Desempenho.icsRetorno(v, O.dadosProposta()); if (!txt) return;
+    const nome = 'retorno-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
+    const r = await window.Visitas.compartilharOuBaixar(new Blob([txt], { type: 'text/calendar' }), nome, 'Retorno da proposta');
+    if (r === 'baixado') G.aviso('Lembrete de retorno salvo em Downloads (' + window.Desempenho.diaRetorno(v.propostas.slice(-1)[0].em).split('-').reverse().join('/') + '). Abra o arquivo para pôr na agenda.');
+  };
   if ($('edMsgRetorno')) {
     $('edMsgRetorno').onclick = async () => {
       const v = G.visita; if (!G.visitaReal) return; const cfg = O.dadosProposta();
