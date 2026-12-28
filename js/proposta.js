@@ -245,9 +245,12 @@
       y += 5;
     };
     const imagemCaixa = async (url, x, yy, w, h) => {
-      const [iw, ih] = await new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([4, 3]); i.src = url; });
+      const dim = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0 ? [i.naturalWidth, i.naturalHeight] : null); i.onerror = () => ok(null); i.src = url; });
+      if (!dim) return 0; // arquivo que o celular não consegue abrir como imagem fica de fora
+      const [iw, ih] = dim;
       const e = Math.min(w / iw, h / ih), dw = iw * e, dh = ih * e;
-      pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - dw) / 2, yy + (h - dh) / 2, dw, dh, undefined, 'FAST');
+      // foto estragada não derruba a proposta: a caixa fica vazia e o resto sai normal
+      try { pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - dw) / 2, yy + (h - dh) / 2, dw, dh, undefined, 'FAST'); } catch (err) { console.warn('foto não entrou na proposta', err); return 0; }
       return dh;
     };
 
@@ -261,9 +264,16 @@
     fonte(24, 'bold', AZUL); pdf.text('Proposta comercial', M, y); y += 9;
     fonte(13, 'normal', SUAVE); pdf.text('Sistema de energia solar fotovoltaica de ' + num(R.kwp, 2) + ' kWp', M, y); y += 8;
     pdf.setFillColor(...AMARELO); pdf.rect(M, y, 30, 1.6, 'F'); y += 8;
-    const fotos = await G.D.Fotos.daVisita(v.id);
-    const capa = fotos.length ? await G.D.blobParaDataURL(fotos[0].blob) : capaDesenhada(1400, 900);
-    pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 88, 'F'); await imagemCaixa(capa, M, y, LW, 88); y += 94;
+    // só as fotos que abrem como imagem (uma foto estragada não deixa buraco na proposta)
+    const fotos = [];
+    for (const ft of await G.D.Fotos.daVisita(v.id)) {
+      try { const u = await G.D.blobParaDataURL(ft.blob); const okImg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = u; }); if (okImg) fotos.push(ft); } catch (e) { /* fica de fora */ }
+    }
+    let capa = null;
+    try { capa = fotos.length ? await G.D.blobParaDataURL(fotos[0].blob) : null; } catch (e) { capa = null; }
+    pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 88, 'F');
+    if (!capa || !(await imagemCaixa(capa, M, y, LW, 88))) await imagemCaixa(capaDesenhada(1400, 900), M, y, LW, 88);
+    y += 94;
     // números principais na capa
     const destaques = [[num(R.kwp, 2) + ' kWp', 'potência'], [num(f.geracaoAno, 0) + ' kWh', 'geração por ano']];
     if (f.economiaAno != null) destaques.push([brl(f.economiaAno, 0), 'economia por ano']);
@@ -319,8 +329,9 @@
       for (let i = 0; i < fotosLocal.length; i += 2) {
         cabe(ch + 10);
         for (let k = 0; k < 2 && i + k < fotosLocal.length; k++) {
-          const x = M + k * (cw + 6), url = await G.D.blobParaDataURL(fotosLocal[i + k].blob);
-          pdf.setFillColor(...CINZA); pdf.rect(x, y, cw, ch, 'F'); await imagemCaixa(url, x, y, cw, ch);
+          const x = M + k * (cw + 6); let url = null;
+          try { url = await G.D.blobParaDataURL(fotosLocal[i + k].blob); } catch (e) { url = null; }
+          pdf.setFillColor(...CINZA); pdf.rect(x, y, cw, ch, 'F'); if (url) await imagemCaixa(url, x, y, cw, ch);
           if (fotosLocal[i + k].legenda) { fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize(fotosLocal[i + k].legenda, cw), x, y + ch + 4); }
         }
         y += ch + 9;

@@ -15,7 +15,7 @@
       document.head.appendChild(s);
     }));
   }
-  const dimensoes = (url) => new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([4, 3]); i.src = url; });
+  const dimensoes = (url) => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0 ? [i.naturalWidth, i.naturalHeight] : null); i.onerror = () => ok(null); i.src = url; });
 
   async function gerar(v) {
     const { jsPDF } = await carregarJsPDF();
@@ -27,7 +27,8 @@
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tz = G.est.tz;
     const Hz = S.montarHorizonte(v);
     const fotos = await G.D.Fotos.daVisita(v.id);
-    const fotosURL = []; for (const f of fotos) fotosURL.push({ url: await G.D.blobParaDataURL(f.blob), legenda: f.legenda || '' });
+    const fotosURL = []; for (const f of fotos) { try { fotosURL.push({ url: await G.D.blobParaDataURL(f.blob), legenda: f.legenda || '' }); } catch (e) { /* foto que não abre fica de fora */ } }
+    { const boas = []; for (const f of fotosURL) if (await dimensoes(f.url)) boas.push(f); fotosURL.length = 0; fotosURL.push(...boas); }
     const tVis = v.dataVisita ? A.localParaUTC(+v.dataVisita.slice(0, 4), +v.dataVisita.slice(5, 7), +v.dataVisita.slice(8, 10), 12, 0, tz) : Date.now();
     const ano = A.partes(tVis, tz).year, est = A.estacoes(ano), sul = lat < 0;
     const tel = v.telhado || {};
@@ -99,9 +100,10 @@
       y += 5;
     };
     const imagemCaixa = async (url, x, yy, w, h) => {
-      const [iw, ih] = await dimensoes(url);
-      const e = Math.min(w / iw, h / ih), dw = iw * e, dh = ih * e;
-      pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - dw) / 2, yy + (h - dh) / 2, dw, dh, undefined, 'FAST');
+      const dim = await dimensoes(url);
+      if (!dim) return 0; // foto estragada fica de fora e o relatório sai normal
+      const [iw, ih] = dim, e = Math.min(w / iw, h / ih), dw = iw * e, dh = ih * e;
+      try { pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - dw) / 2, yy + (h - dh) / 2, dw, dh, undefined, 'FAST'); } catch (err) { return 0; }
       return dh;
     };
 

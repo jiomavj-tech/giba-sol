@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.4.1 — 28/12/2026
+- Proposta e relatório: uma foto estragada (arquivo que o celular não abre como imagem) fica de fora em vez de deixar um quadro vazio ou um erro no PDF. Se a foto da capa estiver estragada, entra o desenho do sol.
+
 ## 2.4.0 — 28/12/2026
 - Ficha: campos Aumento previsto (kWh/mês) e Motivo do aumento, para quando o cliente vai instalar ar-condicionado, carro elétrico ou outro aparelho. O aumento entra no número de placas, na proposta (mês a mês e nas premissas) e no resumo do WhatsApp.
 
