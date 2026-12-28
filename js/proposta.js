@@ -370,7 +370,18 @@
       await imagemCaixa(graficoRetorno(f), M, y, LW, 62); y += 66;
       paragrafo('Barras em laranja: o investimento ainda não voltou. Barras em verde: o que o sistema já economizou além do valor investido.', 8.5, SUAVE);
     }
-    paragrafo((cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede que a distribuidora cobra sobre a energia compensada (Lei 14.300/2022, ' + brl(cfg.fioB, 2) + ' por kWh).' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede sobre a energia compensada (Lei 14.300/2022). Por isso a conta com o sistema pode ficar um pouco acima do estimado.') + ' O retorno considera perda de ' + num(cfg.degradacao, 1) + '% ao ano na potência das placas' + (cfg.reajuste > 0 ? ' e reajuste de ' + num(cfg.reajuste, 1) + '% ao ano na tarifa.' : ' e a tarifa de hoje, sem reajuste.'), 8.5, SUAVE);
+    paragrafo(cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede (Fio B) que a distribuidora cobra sobre a energia compensada, pela Lei 14.300/2022. Essa parte sobe até 2029, e o retorno já considera isso.' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede (Fio B) sobre a energia compensada, pela Lei 14.300/2022, e ela sobe até 2029. Esse valor não entrou na conta, então a economia real fica um pouco menor que a mostrada.', 8.5, SUAVE);
+    subtitulo('Premissas do cálculo', 50);
+    tabelaId([
+      ['Consumo', R.consumoPorMes ? 'conta de luz mês a mês informada' : 'média de ' + num(v.consumo, 0) + ' kWh por mês em todos os meses'],
+      ['Tarifa', R.tarifa ? brl(R.tarifa, 2) + ' por kWh, com impostos' : 'não informada'],
+      ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA, no plano do telhado' : num(dim.hsp, 1) + ' horas de sol pleno por dia'],
+      ['Rendimento do sistema', dim.rendimentoMes ? num(Math.min(...dim.rendimentoMes) * 100, 0) + '% a ' + num(Math.max(...dim.rendimentoMes) * 100, 0) + '%, conforme o calor de cada mês' : '78% (perdas no inversor, cabos, sujeira e calor)'],
+      ['Sombra', !visitaFeita ? 'a medir na visita técnica' : R.est.perdaAnual >= 0.5 ? 'perda de ' + num(R.est.perdaAnual, 1) + '% no ano, já descontada' : 'sem perda relevante pelos obstáculos medidos'],
+      ['Perda das placas', num(cfg.degradacao, 1) + '% ao ano'],
+      ['Reajuste da tarifa', cfg.reajuste > 0 ? num(cfg.reajuste, 1) + '% ao ano' : 'sem reajuste (tarifa de hoje)'],
+      ['Uso da rede (Fio B)', cfg.fioB > 0 ? brl(cfg.fioB, 2) + ' por kWh compensado hoje, subindo até 2029' : 'não incluído']
+    ], 52);
     subtitulo('Formas de pagamento', 30);
     paragrafo(cfg.pagamento);
     if (R.investimento) tabelaId([['Pagamento à vista', brl(R.investimento), true]].concat(f.parcela ? [['Simulação de financiamento', f.mesesFin + ' parcelas de cerca de ' + brl(f.parcela) + ' (juros de ' + num(f.taxaFin, 2) + '% ao mês; a condição final depende da análise do banco)']] : []), 78);
@@ -461,7 +472,7 @@
           <label>Perda das placas (% ao ano)<input type="number" step="0.1" id="dpDeg" value="${P.degradacao}"></label>
           <label>Financiamento: juros (% ao mês)<input type="number" step="0.01" id="dpTaxa" value="${P.taxaFin == null ? '' : P.taxaFin}" placeholder="Vazio = sem simulação"></label>
           <label>Financiamento: meses<input type="number" id="dpMeses" value="${P.mesesFin == null ? '' : P.mesesFin}"></label>
-          <label>Uso da rede / Fio B (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
+          <label>Uso da rede / Fio B deste ano (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
           <label>CO₂ evitado (kg por kWh)<input type="number" step="0.001" id="dpCO2" value="${P.fatorCO2}"></label>
         </div>
         <p class="nota">Fio B: em 2026, quem ligou o sistema depois de jan/2023 paga 60% do Fio B sobre a energia compensada. Em outra distribuidora isso deu cerca de R$ 0,12 por kWh; confira o valor da Celesc numa conta de cliente. CO₂: 0,03 kg por kWh é a média recente do sistema elétrico brasileiro (MCTI, 2025). Reajuste 0 deixa o retorno pela conta simples.</p>

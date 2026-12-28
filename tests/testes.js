@@ -102,5 +102,10 @@ const fin2 = O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, ge
 perto('sem crédito, paga o que a geração não cobre', fin2.contaCom, 12 * 200, 0.01);
 const fin3 = O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: null, cfg: { fioB: 0.1 } });
 perto('Fio B entra na conta com o sistema', fin3.contaCom, 1200 + 4800 * 0.1, 0.01);
+// Fio B que sobe até 2029: o retorno fica mais longo do que com o Fio B parado
+const finA = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 0.9, investimento: 15000, cfg: { fioB: 0.12, degradacao: 0, reajuste: 0 } });
+const finB = O.financeiro({ ano: 2029, consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 0.9, investimento: 15000, cfg: { fioB: 0.12, degradacao: 0, reajuste: 0 } });
+total++; if (finA.retornoAnos > finB.retornoAnos) console.log('ok    Fio B subindo (2026→2029) alonga o retorno'); else { falhas++; console.log('FALHA Fio B', finA.retornoAnos, finB.retornoAnos); }
+perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

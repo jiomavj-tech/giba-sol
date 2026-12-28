@@ -253,6 +253,9 @@
     return Object.assign({}, PROPOSTA_PADRAO, salvo);
   }
 
+  // Parte do Fio B paga sobre a energia compensada (Lei 14.300/2022, sistemas ligados depois de 7/1/2023)
+  function pctFioB(ano) { return ano <= 2022 ? 0 : ano >= 2029 ? 100 : { 2023: 15, 2024: 30, 2025: 45, 2026: 60, 2027: 75, 2028: 90 }[ano]; }
+
   // f = { consumoMes[12] (kWh total do mês), minimo, geracaoMes[12], tarifa, investimento, cfg }
   function financeiro(f) {
     const cfg = Object.assign({}, PROPOSTA_PADRAO, f.cfg || {});
@@ -274,13 +277,15 @@
       r.contaSem = semAno * f.tarifa; r.contaCom = comAno * f.tarifa + r.fioBAno; r.economiaAno = r.contaSem - r.contaCom;
     }
     // 25 anos com perda de potência das placas e reajuste da tarifa
-    const deg = cfg.degradacao / 100, reaj = cfg.reajuste / 100;
+    const deg = cfg.degradacao / 100, reaj = cfg.reajuste / 100, anoBase = f.ano || new Date().getFullYear();
     let ger25 = 0, eco = 0, retorno = null; const fluxo = []; // saldo acumulado ano a ano (economia menos investimento)
     for (let a = 0; a < 25; a++) {
       const fator = Math.pow(1 - deg, a);
       ger25 += gerAno * fator;
       if (r.economiaAno != null && f.investimento > 0) {
-        const ecoAno = r.economiaAno * fator * Math.pow(1 + reaj, a);
+        // Fio B sobe ano a ano pela Lei 14.300 (60% em 2026, 75% em 2027, 90% em 2028, 100% depois): o valor digitado vale para este ano
+        const escalaFioB = pctFioB(anoBase + a) / pctFioB(anoBase);
+        const ecoAno = ((r.economiaAno + (r.fioBAno || 0)) - (r.fioBAno || 0) * escalaFioB) * fator * Math.pow(1 + reaj, a);
         if (retorno == null && eco + ecoAno >= f.investimento) retorno = a + (f.investimento - eco) / ecoAno;
         eco += ecoAno; fluxo.push(eco - f.investimento);
       }
@@ -299,5 +304,5 @@
     return r;
   }
 
-  window.Orcamento = { PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  window.Orcamento = { pctFioB, PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();
