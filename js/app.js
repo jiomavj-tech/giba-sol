@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.4.0';
+  const VERSAO = '1.5.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -112,6 +112,7 @@
     document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
     document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('sel', b.dataset.t === tela));
     document.body.dataset.tela = tela;
+    if (tela === 'visitas' && G.mostrarMapasGuardados) G.mostrarMapasGuardados();
     if (antes !== tela) G.ouvintes.forEach(f => { try { f('tela'); } catch (e) { console.error(e); } });
     window.scrollTo(0, 0);
   }
@@ -552,6 +553,18 @@
   else setTimeout(iniciar, 0);
 
   /* ---------- App instalável e versão nova ---------- */
+  // Quanto de mapa está guardado para usar sem internet (só os quadros já vistos)
+  async function mostrarMapasGuardados() {
+    const e = $('mapasGuardados'); if (!e || !window.caches) return;
+    try {
+      const n = (await (await caches.open('gibasol-mapas')).keys()).length;
+      e.innerHTML = n ? 'Mapa sem internet: ' + n + ' pedaços de mapa já vistos estão guardados no celular. <button type="button" class="btn sec" id="btnLimparMapas">Apagar mapas guardados</button>' : 'Os pedaços de mapa que você abrir ficam guardados para ver sem internet.';
+      const bt = $('btnLimparMapas');
+      if (bt) bt.onclick = async () => { await caches.delete('gibasol-mapas'); G.aviso('Mapas guardados apagados. Visitas e clientes continuam.'); mostrarMapasGuardados(); };
+    } catch (err) { /* sem acesso ao cache */ }
+  }
+  G.mostrarMapasGuardados = mostrarMapasGuardados;
+  setTimeout(mostrarMapasGuardados, 2000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then(reg => {
       const avisar = (w) => { $('avisoVersao').hidden = false; $('btnAtualizar').onclick = () => w.postMessage('pular'); };

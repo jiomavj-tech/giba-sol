@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 1.5.0 — 28/12/2026
+- Mapa sem internet: os pedaços de mapa que você já abriu ficam guardados no celular (até cerca de 1.500) e aparecem mesmo sem sinal, por exemplo no mapa de um cliente que você já viu. Em Clientes > Sobre dá para ver quantos estão guardados e apagar só os mapas.
+- Se o servidor do mapa não deixar guardar, o mapa volta ao modo normal sozinho, sem ficar em branco.
+- Contas de sombra mais rápidas: o app guarda o resultado e não refaz a conta a cada campo mudado na ficha.
+- Planilha de clientes ganhou a coluna Situação.
+
 ## 1.4.0 — 28/12/2026
 - Sol médio do local buscado na NASA POWER (média de mais de 20 anos, mês a mês). A ficha calcula a geração de cada mês no plano do telhado, já com a inclinação, a direção e a sombra medidas, e mostra um gráfico com a linha do que o cliente precisa compensar. Fica guardado na ficha para usar sem internet; botão Atualizar sol do local.
 - O relatório em PDF ganhou a tabela de geração por mês e o total do ano.

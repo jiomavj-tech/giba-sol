@@ -7,3 +7,8 @@
 - Bússola: `alpha` corrigido por `declinação + acerto no sol` em `camera.js`. Testar sempre com o caso de Florianópolis (-27,5822, -48,5402).
 - Relatório: layout do "Relatório 01" da Giba (capa com foto, seções numeradas, tabelas, fotos em grade, assinatura). Telefone (48) 98476-2698.
 - Código de terceiros só com licença MIT, BSD ou Apache, com o crédito no README e a licença em `vendor/licencas`.
+- Preços padrão da mão de obra são do Jio (cerâmica R$ 400, fibrocimento R$ 300 por placa; inversor R$ 800 acima de 10 m do quadro): não mudar `PRECOS_PADRAO` sem ele pedir. O que ele muda no app fica em `localStorage` (`gibasol.precos`).
+- Antes de publicar: `node tests/testes.js` (o GitHub roda sozinho a cada envio). Os testes conferem o sol com o Sun Locator Pro e os preços padrão.
+- Sol médio do local: `js/clima.js` (NASA POWER, guardado em `visita.solLocal` e em `gibasol.sol.*`). Sem ele, o orçamento usa `visita.hsp`.
+- Mapa sem internet: o `sw.js` guarda os quadros já vistos em `gibasol-mapas` (até 1500). Não baixar mapa em lote (regras do OpenStreetMap e da Esri). O nome não começa com `giba-sol` para não ser apagado a cada versão.
+- Nunca apagar visitas, clientes ou fotos guardados no celular em uma atualização.

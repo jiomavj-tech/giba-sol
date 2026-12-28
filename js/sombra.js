@@ -91,8 +91,16 @@
   }
 
   // Estimativa anual. Devolve perda por sombra (anual e por mês) e aproveitamento da orientação
+  const memoria = new Map(); // guarda as últimas contas (cada uma leva um tempinho no celular)
   function estimativa(H, lat, lon, incl, azPlaca, ano) {
     ano = ano || new Date().getFullYear();
+    const chave = [lat.toFixed(5), lon.toFixed(5), incl, azPlaca, ano, Array.from(H.h, x => x.toFixed(1)).join(',')].join('|');
+    if (memoria.has(chave)) return memoria.get(chave);
+    const res = calcularEstimativa(H, lat, lon, incl, azPlaca, ano);
+    memoria.set(chave, res); if (memoria.size > 8) memoria.delete(memoria.keys().next().value);
+    return res;
+  }
+  function calcularEstimativa(H, lat, lon, incl, azPlaca, ano) {
     const bloq = ceuBloqueado(H);
     const meses = Array.from({ length: 12 }, () => ({ livre: 0, sombra: 0, bHor: 0, bPlano: 0, bSol: 0 }));
     const sul = lat < 0, azIdeal = sul ? 0 : 180;

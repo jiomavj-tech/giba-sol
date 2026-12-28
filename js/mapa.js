@@ -5,8 +5,18 @@
 
   function iniciar() {
     if (mapa || !window.L) return;
-    const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagem © Esri, Maxar, Earthstar' });
-    const ruas = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
+    const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, crossOrigin: true, attribution: 'Imagem © Esri, Maxar, Earthstar' });
+    const ruas = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, crossOrigin: true, attribution: '© OpenStreetMap' });
+    // Os quadros do mapa vêm com permissão para o app guardar os já vistos e mostrar sem internet.
+    // Se o servidor recusar esse modo, volta ao modo normal (sem guardar) para o mapa nunca ficar em branco.
+    [sat, ruas].forEach(cam => {
+      let ok = 0, erro = 0;
+      cam.on('tileload', () => { ok++; });
+      cam.on('tileerror', () => {
+        erro++;
+        if (cam.options.crossOrigin && ok === 0 && erro >= 6 && navigator.onLine !== false) { cam.options.crossOrigin = false; cam.redraw(); }
+      });
+    });
     mapa = L.map('mapa', { zoomControl: true, attributionControl: true, layers: [G.D.ler('camadaMapa', 'sat') === 'ruas' ? ruas : sat] }).setView([G.est.lat, G.est.lon], 19);
 
     mapa.on('baselayerchange', e => G.D.gravar('camadaMapa', e.name === 'Ruas' ? 'ruas' : 'sat'));

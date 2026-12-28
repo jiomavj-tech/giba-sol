@@ -93,8 +93,8 @@
   /* ---------- Planilha ---------- */
   $('btnCSV').onclick = async () => {
     const l = await D.Visitas.todas();
-    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Obstáculos', 'Observações', 'Mapa'];
-    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), v.telhado.tipo, v.telhado.incl, v.telhado.az, v.telhado.area, v.consumo, v.kwp, (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '']);
+    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Obstáculos', 'Observações', 'Mapa'];
+    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), SIT[v.situacao || 'orcar'] || v.situacao || '', v.telhado.tipo, v.telhado.incl, v.telhado.az, v.telhado.area, v.consumo, v.kwp, (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '']);
     const csv = '\ufeff' + [cab, ...linhas].map(r => r.map(x => { const s = x == null ? '' : String(x).replace('.', /^-?\d+\.\d+$/.test(String(x)) ? ',' : '.'); return '"' + s.replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
     const p = A.partes(Date.now(), G.est.tz);
     await compartilharOuBaixar(new Blob([csv], { type: 'text/csv' }), `giba-sol-clientes-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.csv`, 'Clientes do Giba Sol');
