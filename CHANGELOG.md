@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.26.1 — 28/12/2026
+- Busca de clientes sem precisar de acento (procurar "jose" acha José, "sao joao" acha São João). Telefone e UC são achados só pelos números, do jeito que forem digitados.
+
 ## 2.26.0 — 28/12/2026
 - Tela do Sol, horários do dia: nova linha **Sol útil para gerar**, o horário em que o sol fica acima de 15° (quando as placas geram de verdade) e quanto tempo dura. Hoje em Florianópolis, por exemplo, das 6h37 às 17h54; no inverno, das 8h28 às 16h04.
 

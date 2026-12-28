@@ -79,7 +79,11 @@
       b.textContent = b.dataset.nome + (n ? ' ' + n : '');
     });
     const q = ($('buscaVisita').value || '').toLowerCase().trim();
-    let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (filtroSit === 'abaixo' ? gerAbaixo(v) : (v.situacao || 'orcar') === filtroSit)));
+    // busca sem acento e, para números, só pelos dígitos (telefone ou UC digitados de qualquer jeito)
+    const semAc = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const qa = semAc(q), qd = q.replace(/\D/g, '');
+    const acha = (v) => semAc([v.cliente, v.endereco, v.telefone, v.observacoes, v.uc].join(' ')).includes(qa) || (qd.length >= 4 && (String(v.telefone || '').replace(/\D/g, '').includes(qd) || String(v.uc || '').replace(/\D/g, '').includes(qd)));
+    let f = lista.filter(v => (!q || acha(v)) && (!filtroSit || (filtroSit === 'abaixo' ? gerAbaixo(v) : (v.situacao || 'orcar') === filtroSit)));
     if (filtroSit === 'abaixo' && ordem === 'recentes') {
       // quem mais precisa primeiro: geração mais baixa, depois a limpeza mais antiga
       const pct = (v) => { const c = gerComp(v); return c ? c.pct : 100; }, meses = (v) => (window.Desempenho && window.Desempenho.mesesDesde(v.ultimaLimpeza || v.instaladoEm)) || 0;
