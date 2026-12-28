@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.8.2';
+  const VERSAO = '1.9.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -45,11 +45,26 @@
   /* ---------- Avisos e diálogos ---------- */
   let toastT = null;
   G.aviso = (txt, ms) => { const t = $('toast'); t.textContent = txt; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 3200); };
+  /* ---------- Botão Voltar do Android ----------
+     Com uma janela, a folha de data ou a ficha aberta, o Voltar fecha só ela em vez de sair do app. */
+  const aoVoltar = []; // funções que fecham algo aberto; devolvem true se fecharam
+  G.aoVoltar = (fn) => aoVoltar.push(fn);
+  G.armarVoltar = () => { if (!(history.state && history.state.gibasol)) history.pushState({ gibasol: 1 }, ''); };
+  window.addEventListener('popstate', () => {
+    for (const fn of aoVoltar) { try { if (fn()) break; } catch (e) { console.error(e); } }
+    // se ainda ficou algo aberto (ex.: a ficha depois de fechar uma janela), arma de novo
+    if (!$('dialogo').hidden || !$('folha').hidden || (window.Visitas && window.Visitas.fichaAberta && window.Visitas.fichaAberta())) G.armarVoltar();
+  });
+  let fecharDialogoAtual = null;
+  G.aoVoltar(() => { if (!$('dialogo').hidden && fecharDialogoAtual) { fecharDialogoAtual(null); return true; } return false; });
+  G.aoVoltar(() => { if (!$('folha').hidden) { $('folha').hidden = true; return true; } return false; });
+
   G.dialogo = ({ titulo, html, botoes }) => {
     $('dlgTitulo').textContent = titulo || ''; $('dlgCorpo').innerHTML = html || '';
     const bx = $('dlgBotoes'); bx.innerHTML = '';
     return new Promise(ok => {
-      const fechar = (v) => { $('dialogo').hidden = true; ok(v); };
+      const fechar = (v) => { $('dialogo').hidden = true; fecharDialogoAtual = null; ok(v); };
+      fecharDialogoAtual = fechar; G.armarVoltar();
       (botoes || [{ txt: 'Fechar', v: null }]).forEach(b => {
         const e = document.createElement('button'); e.type = 'button'; e.className = 'btn' + (b.sec ? ' sec' : '') + (b.perigo ? ' perigo' : ''); e.textContent = b.txt;
         e.onclick = () => fechar(typeof b.v === 'function' ? b.v() : b.v); bx.appendChild(e);
@@ -110,7 +125,7 @@
   function mostrar(tela) {
     const antes = G.tela; G.tela = tela;
     document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
-    document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('sel', b.dataset.t === tela));
+    document.querySelectorAll('#abas button').forEach(b => { b.classList.toggle('sel', b.dataset.t === tela); if (b.dataset.t === tela) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.body.dataset.tela = tela;
     if (tela === 'visitas' && G.mostrarMapasGuardados) G.mostrarMapasGuardados();
     if (antes !== tela) G.ouvintes.forEach(f => { try { f('tela'); } catch (e) { console.error(e); } });
@@ -331,7 +346,7 @@
     $('fData').value = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
     $('fHora').value = String(p.hour).padStart(2, '0') + ':' + String(p.minute).padStart(2, '0');
     preencherFusos(); listarLocais();
-    $('folha').hidden = false;
+    $('folha').hidden = false; G.armarVoltar();
   }
   G.abrirFolha = abrirFolha;
   $('chipLocal').onclick = abrirFolha;

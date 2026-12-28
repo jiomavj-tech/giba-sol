@@ -349,7 +349,7 @@
 </section>
 </main>
 
-<nav id="abas">
+<nav aria-label="Telas do app" id="abas">
   <button type="button" data-t="sol" class="sel"><i class="ic ic-sol"></i>Sol</button>
   <button type="button" data-t="camera"><i class="ic ic-cam"></i>Câmera</button>
   <button type="button" data-t="mapa"><i class="ic ic-mapa"></i>Mapa</button>
@@ -392,7 +392,7 @@
     <div class="botoes" id="dlgBotoes"></div>
   </div>
 </div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/erros.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>

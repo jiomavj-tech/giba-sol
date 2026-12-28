@@ -137,7 +137,9 @@
     if (G.tela !== 'visitas') G.irPara('visitas');
     preencher(); fotos();
     window.scrollTo(0, 0);
+    G.armarVoltar();
   }
+  G.aoVoltar(() => { if (editando && G.tela === 'visitas') { fechar(); return true; } return false; });
   function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
@@ -275,7 +277,8 @@
     const max = Math.max(...kwh, alvo || 0) || 1;
     const barras = kwh.map((k, i) => `<div class="mes${alvo != null && k < alvo ? ' abaixo' : ''}" title="${G.num(k, 0)} kWh"><b>${G.num(k, 0)}</b><span style="height:${Math.round(k / max * 100)}px"></span><i>${nomes[i]}</i></div>`).join('');
     const linha = alvo != null ? `<div class="alvo" style="bottom:${(16 + alvo / max * 100).toFixed(1)}px"></div>` : '';
-    return `<div class="meses">${barras}${linha}</div><p class="nota">Geração por mês (kWh).${alvo != null ? ' A linha é o que o cliente precisa compensar (' + G.num(alvo, 0) + ' kWh). Barras em laranja ficam abaixo dela.' : ''}</p>`;
+    const desc = 'Geração estimada por mês: ' + kwh.map((k, i) => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][i] + ' ' + G.num(k, 0)).join(', ') + ' kWh';
+    return `<div class="meses" role="img" aria-label="${G.esc(desc)}">${barras}${linha}</div><p class="nota">Geração por mês (kWh).${alvo != null ? ' A linha é o que o cliente precisa compensar (' + G.num(alvo, 0) + ' kWh). Barras em laranja ficam abaixo dela.' : ''}</p>`;
   }
   $('edSol').onclick = () => buscarSol(true);
   window.addEventListener('online', () => { if (editando && !editando.solLocal) { solEstado = null; orcamento(); } });
@@ -427,5 +430,5 @@
     if (m === 'tela') { if (editando && G.visitaReal && G.visita.id === editando.id) { preencher(); fotos(); } else fechar(); infoBackup(); }
     else if (editando) preencher();
   });
-  window.Visitas = { editar, criar, guardarFoto, compartilharOuBaixar, baixar, listar };
+  window.Visitas = { fichaAberta: () => !!editando && G.tela === 'visitas', editar, criar, guardarFoto, compartilharOuBaixar, baixar, listar };
 })();
