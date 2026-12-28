@@ -444,6 +444,8 @@
     titulo('Condições', 50);
     subtitulo('Itens não incluídos');
     lista(String(cfg.naoInclusos || '').split('\n').map(x => x.trim()).filter(Boolean));
+    const etapas = String(cfg.etapas || '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (etapas.length) { subtitulo('Etapas até o sistema gerar', 20 + etapas.length * 5); lista(etapas); }
     subtitulo('Prazo');
     paragrafo(cfg.prazo);
     if (v.obsProposta && v.obsProposta.trim()) { subtitulo('Observações'); paragrafo(v.obsProposta.trim()); }
@@ -457,7 +459,8 @@
     paragrafo('As garantias dos equipamentos são as dos fabricantes. A ' + cfg.empresa + ' acompanha o atendimento em caso de defeito.', 8.5, SUAVE);
 
     /* 7. Aceite */
-    titulo('Aceite', 62);
+    const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
+    titulo('Aceite', wa ? 84 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
     paragrafo('Declaro que li e aceito esta proposta.');
     cabe(40); y += 18;
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
@@ -465,9 +468,8 @@
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
     y += 14; pdf.text('Data: ____/____/________', M, y);
     // aceite também pelo WhatsApp da empresa (link que abre a conversa com o número da proposta)
-    const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
     if (wa) {
-      y += 12; cabe(14);
+      y += 12;
       const txt = 'Olá! Quero seguir com a proposta ' + numero + ' de energia solar.';
       const url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(txt);
       pdf.setFillColor(37, 160, 80); pdf.roundedRect(M, y - 6, 92, 10, 2, 2, 'F');
@@ -562,6 +564,7 @@
         <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
         <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
         <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
+        <label>Etapas até o sistema gerar (uma por linha)<textarea id="dpEtapas" rows="5">${e(P.etapas)}</textarea></label>
         <label>Prazo<textarea id="dpPrazo" rows="2">${e(P.prazo)}</textarea></label>
         <label>Garantias (uma por linha, "item: garantia")<textarea id="dpGar" rows="4">${e(P.garantias)}</textarea></label>
         <div class="grade2">
@@ -583,7 +586,7 @@
     if (!ok) return;
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
-      apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
+      apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
       validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
@@ -599,7 +602,7 @@
     if (ev.target && ev.target.id === 'dpPadrao') {
       const P = O.PROPOSTA_PADRAO;
       const set = (id, x) => { if ($(id)) $(id).value = x == null ? '' : x; };
-      set('dpApres', P.apresentacao); set('dpPag', P.pagamento); set('dpNao', P.naoInclusos); set('dpPrazo', P.prazo); set('dpGar', P.garantias);
+      set('dpApres', P.apresentacao); set('dpPag', P.pagamento); set('dpNao', P.naoInclusos); set('dpEtapas', P.etapas); set('dpPrazo', P.prazo); set('dpGar', P.garantias);
       set('dpVal', P.validadeDias); set('dpReaj', P.reajuste); set('dpDeg', P.degradacao); set('dpCO2', P.fatorCO2);
     }
   });

@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.5.2 — 28/12/2026
+- Proposta: nova parte Etapas até o sistema gerar (aceite, projeto e pedido na Celesc, equipamentos, instalação, vistoria e troca do medidor, sistema ligado). O texto pode ser mudado em Dados da proposta.
+- Proposta: o aceite, as assinaturas e o botão do WhatsApp ficam sempre juntos na mesma página.
+
 ## 2.5.1 — 28/12/2026
 - Proposta e relatório: quando uma tabela continua na página seguinte, o cabeçalho dela aparece de novo no topo, e o cabeçalho não fica mais sozinho no pé da página. Conferido com 45 obstáculos no relatório.
 

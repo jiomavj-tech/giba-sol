@@ -250,6 +250,7 @@
     pagamento: 'À vista, no cartão de crédito ou por financiamento bancário, conforme combinado entre as partes. O valor total inclui equipamentos e mão de obra.',
     naoInclusos: 'Reforço de telhado ou de estrutura\nAdequação do padrão de entrada ou do quadro, se a distribuidora exigir\nObras de alvenaria ou sapatas de concreto\nTaxas da distribuidora e de órgãos públicos\nManutenção e limpeza periódica das placas',
     prazo: 'Instalação em até 30 dias após a chegada dos equipamentos. A ligação do sistema depende da vistoria e da troca do medidor pela distribuidora.',
+    etapas: 'Aceite da proposta e pagamento combinado\nProjeto e pedido de ligação na distribuidora (Celesc)\nCompra e entrega dos equipamentos\nInstalação no telhado e no quadro\nVistoria e troca do medidor pela distribuidora\nSistema ligado e acompanhamento configurado no celular',
     validadeDias: 15,
     garantias: 'Placas: 12 anos contra defeito de fabricação e 25 anos de desempenho (80% da potência)\nInversor: 10 anos contra defeito de fabricação\nEstrutura de fixação: conforme o fabricante\nInstalação: 1 ano',
     fatorCO2: 0.03,       // kg de CO2 por kWh evitado (média recente do sistema elétrico brasileiro, MCTI)
