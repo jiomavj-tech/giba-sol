@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.26.2';
+  const VERSAO = '2.27.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -44,7 +44,16 @@
 
   /* ---------- Avisos e diálogos ---------- */
   let toastT = null;
-  G.aviso = (txt, ms) => { const t = $('toast'); t.textContent = txt; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 3200); };
+  // acao opcional: { rotulo, fn } vira um botão no aviso (ex.: Desfazer)
+  G.aviso = (txt, ms, acao) => {
+    const t = $('toast'); t.textContent = txt; t.hidden = false; clearTimeout(toastT);
+    if (acao && acao.rotulo) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-acao'; b.textContent = acao.rotulo;
+      b.onclick = () => { clearTimeout(toastT); t.hidden = true; acao.fn(); };
+      t.appendChild(b);
+    }
+    toastT = setTimeout(() => { t.hidden = true; }, ms || (acao ? 8000 : 3200));
+  };
   /* ---------- Botão Voltar do Android ----------
      Com uma janela, a folha de data ou a ficha aberta, o Voltar fecha só ela em vez de sair do app. */
   const aoVoltar = []; // funções que fecham algo aberto; devolvem true se fecharam

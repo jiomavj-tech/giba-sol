@@ -614,8 +614,14 @@
     await editar(c.id); G.aviso('Cópia criada: ' + nome);
   };
   $('edApagar').onclick = async () => {
-    if (!(await G.confirmar('Apagar ficha', 'Apagar a ficha de ' + (editando.cliente || 'sem nome') + ' e todas as fotos dela? Não dá para desfazer.', 'Apagar'))) return;
-    await D.Visitas.apagar(editando.id); G.fecharVisita(); fechar(); G.aviso('Ficha apagada.');
+    if (!(await G.confirmar('Apagar ficha', 'Apagar a ficha de ' + (editando.cliente || 'sem nome') + ' e todas as fotos dela? Logo depois aparece o botão Desfazer, por alguns segundos.', 'Apagar'))) return;
+    // guarda a ficha e as fotos na memória para o Desfazer
+    const guardada = JSON.parse(JSON.stringify(editando)), fotosGuardadas = await D.Fotos.daVisita(editando.id).catch(() => []);
+    await D.Visitas.apagar(editando.id); G.fecharVisita(); fechar();
+    G.aviso('Ficha de ' + (guardada.cliente || 'sem nome') + ' apagada.', 9000, { rotulo: 'Desfazer', fn: async () => {
+      await D.Visitas.repor(guardada); for (const f of fotosGuardadas) await D.Fotos.repor(f).catch(() => {});
+      listar(); G.aviso('Ficha de ' + (guardada.cliente || 'sem nome') + ' de volta.');
+    } });
   };
 
   /* ---------- Fotos ---------- */

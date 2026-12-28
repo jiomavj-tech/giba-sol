@@ -183,6 +183,7 @@ body.cam-on #tela-camera{padding:0}
 .folha[hidden]{display:none}
 .folha-caixa{background:#fff;width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .fechar{border:0;background:var(--fundo);border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer}
+.toast-acao{margin-left:12px;background:#fff;color:var(--azul);border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:15px;min-height:36px}
 .toast{position:fixed;z-index:2000;left:12px;right:12px;bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom));background:var(--azul);color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:15px;max-width:600px;margin:0 auto}
 [hidden]{display:none!important}
 @media(min-width:700px){.numeros b{font-size:34px}}

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.27.0 — 28/12/2026
+- **Desfazer ao apagar ficha**: depois de apagar a ficha de um cliente, aparece o botão Desfazer por alguns segundos. Ele traz a ficha de volta com todas as fotos.
+
 ## 2.26.2 — 28/12/2026
 - Restaurar cópia ficou mais seguro: se uma ficha foi mexida no celular depois da cópia, ela fica como está, em vez de voltar para a versão antiga. O aviso no fim diz quantas ficaram assim. Ninguém é apagado.
 

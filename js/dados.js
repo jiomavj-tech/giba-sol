@@ -33,6 +33,7 @@
     todas: () => tx('visitas', 'readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => (b.atualizadaEm || 0) - (a.atualizadaEm || 0))),
     pegar: (i) => tx('visitas', 'readonly', s => s.get(i)),
     salvar: (v) => { v.atualizadaEm = Date.now(); return tx('visitas', 'readwrite', s => s.put(v)).then(() => v); },
+    repor: (v) => tx('visitas', 'readwrite', s => s.put(v)),
     apagar: (i) => Fotos.daVisita(i).then(fs => Promise.all(fs.map(f => Fotos.apagar(f.id)))).then(() => tx('visitas', 'readwrite', s => s.delete(i))),
     nova: (base) => Object.assign({
       id: id(), criadaEm: Date.now(), atualizadaEm: Date.now(), cliente: '', telefone: '', endereco: '',
@@ -45,6 +46,7 @@
   const Fotos = {
     salvar: (f) => { f.id = f.id || id(); f.criadaEm = f.criadaEm || Date.now(); return tx('fotos', 'readwrite', s => s.put(f)).then(() => f); },
     pegar: (i) => tx('fotos', 'readonly', s => s.get(i)),
+    repor: (f) => tx('fotos', 'readwrite', s => s.put(f)),
     apagar: (i) => tx('fotos', 'readwrite', s => s.delete(i)),
     daVisita: (vid) => tx('fotos', 'readonly', s => s.index('visita').getAll(vid)).then(l => (l || []).sort((a, b) => a.criadaEm - b.criadaEm)),
     todas: () => tx('fotos', 'readonly', s => s.getAll())
