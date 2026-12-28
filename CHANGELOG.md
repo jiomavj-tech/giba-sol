@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.2.7 — 28/12/2026
+- Proposta e ficha: quando a economia não paga o investimento em 25 anos, mostra "mais de 25 anos" e avisa na ficha para conferir o consumo.
+- Ficha: aviso acima de 75 kW (minigeração tem outras regras).
+- Textos: "1 placa" no singular.
+
 ## 2.2.6 — 28/12/2026
 - Ficha: Calcular a tarifa pela conta de luz. Você digita o total da conta, a iluminação pública, outros itens que não são energia e o consumo em kWh, e o app preenche a tarifa com impostos.
 - Correção: o aviso depois de Marcar como orçamento enviado não aparecia.

@@ -232,7 +232,7 @@
     const n = (x, c) => G.num(x, c);
     const L = [];
     if (r.kwpNecessario != null) {
-      L.push(`<p class="grande">${r.placasNecessarias} placas de ${n(r.placaW, 0)} W = ${n(r.kwpProposto, 2)} kWp</p>`);
+      L.push(`<p class="grande">${r.placasNecessarias} ${r.placasNecessarias === 1 ? 'placa' : 'placas'} de ${n(r.placaW, 0)} W = ${n(r.kwpProposto, 2)} kWp</p>`);
       L.push(`<p>Para compensar ${n(r.compensar, 0)} kWh/mês (consumo de ${n(v.consumo, 0)} menos o mínimo de ${r.minimo} kWh da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]}).</p>`);
       L.push(`<p>Precisa de cerca de ${n(r.areaNecessaria, 0)} m² de telhado.</p>`);
     } else if (r.abaixoDoMinimo) L.push(`<p class="aviso">O consumo de ${n(v.consumo, 0)} kWh não passa do mínimo da ligação (${r.minimo} kWh): a conta não cai com placas. Confira o consumo na conta de luz.</p>`);
@@ -252,7 +252,7 @@
       mo = window.Orcamento.maoDeObra(v, nOrc);
       const brl = x => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
       L.push(`<p class="grande">Mão de obra: ${brl(mo.total)}</p>`);
-      L.push(`<p>${mo.placas} placas × ${brl(mo.porPlaca)} (${G.esc(mo.tipo.toLowerCase())}${mo.add ? ' ' + brl(mo.base) + ' + ' + brl(mo.add) + ' pela altura' : ''}, ${G.esc(mo.faixaAlt)}) = ${brl(mo.totalPlacas)}${mo.invTxt ? '<br>' + G.esc(mo.invTxt.charAt(0).toUpperCase() + mo.invTxt.slice(1)) + ': ' + (mo.inversor ? brl(mo.inversor) : 'incluso') : '<br>Sem a distância do inversor até o quadro.'}</p>`);
+      L.push(`<p>${mo.placas} ${mo.placas === 1 ? 'placa' : 'placas'} × ${brl(mo.porPlaca)} (${G.esc(mo.tipo.toLowerCase())}${mo.add ? ' ' + brl(mo.base) + ' + ' + brl(mo.add) + ' pela altura' : ''}, ${G.esc(mo.faixaAlt)}) = ${brl(mo.totalPlacas)}${mo.invTxt ? '<br>' + G.esc(mo.invTxt.charAt(0).toUpperCase() + mo.invTxt.slice(1)) + ': ' + (mo.inversor ? brl(mo.inversor) : 'incluso') : '<br>Sem a distância do inversor até o quadro.'}</p>`);
       if (!(v.telhado || {}).tipo) L.push('<p class="aviso">Escolha o tipo de telhado no item 1: o valor por placa depende dele.</p>');
     }
     if (r.geracaoMes && r.geracaoMeses) {
@@ -281,7 +281,7 @@
       (v.cliente || 'Cliente') + (v.endereco ? ' - ' + v.endereco : ''),
       v.consumo ? 'Consumo médio: ' + n(v.consumo, 0) + ' kWh/mês' : '',
       tel.tipo ? 'Telhado: ' + tel.tipo + (tel.incl != null ? ', ' + n(tel.incl, 0) + '°' : '') + (tel.az != null ? ', voltado para ' + A.pontosCardeais(tel.az) : '') : '',
-      r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + ' placas de ' + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
+      r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + (r.placasNecessarias === 1 ? ' placa de ' : ' placas de ') + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
       r.cabem != null ? 'Cabem no telhado: cerca de ' + r.cabem + ' placas' : '',
       r.inversorKw ? 'Inversor sugerido: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
       r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' + (r.geracaoMeses ? ' (de ' + n(Math.min(...r.geracaoMeses), 0) + ' no inverno a ' + n(Math.max(...r.geracaoMeses), 0) + ' no verão)' : '') : '',
@@ -295,7 +295,7 @@
       'Estudo solar' + (v.endereco ? ' - ' + v.endereco.split(',').slice(0, 2).join(',') : ''),
       '#',
       v.consumo ? 'Seu consumo médio: ' + n(v.consumo, 0) + ' kWh por mês' : '',
-      kwpCli ? 'Sistema sugerido: ' + (nOrc || r.placasNecessarias) + ' placas de ' + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
+      kwpCli ? 'Sistema sugerido: ' + (nOrc || r.placasNecessarias) + ((nOrc || r.placasNecessarias) === 1 ? ' placa de ' : ' placas de ') + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
       r.inversorKw ? 'Inversor: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
       gerCli ? 'Geração estimada: cerca de ' + n(gerCli, 0) + ' kWh por mês na média do ano' + (r.geracaoMeses ? ' (menos no inverno, mais no verão)' : '') : '',
       gerCli && v.consumo ? 'A conta continua com o valor mínimo da ligação (' + r.minimo + ' kWh), por isso a geração fica abaixo do consumo.' : '',

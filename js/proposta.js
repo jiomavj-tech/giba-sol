@@ -42,7 +42,7 @@
     const r = numeros(v), L = [];
     historico(v);
     if (!r.n) { box.innerHTML = '<p>Preencha o consumo médio (item 1) ou as placas no orçamento (item 4) para montar a proposta.</p>'; return; }
-    const lin = [['Sistema', r.n + ' placas de ' + num(r.pl.w, 0) + ' W = ' + num(r.kwp, 2) + ' kWp']];
+    const lin = [['Sistema', r.n + (r.n === 1 ? ' placa de ' : ' placas de ') + num(r.pl.w, 0) + ' W = ' + num(r.kwp, 2) + ' kWp']];
     if (r.fin) {
       lin.push(['Geração estimada', num(r.fin.geracaoAno, 0) + ' kWh por ano']);
       lin.push(['Atende', num(r.fin.atendimento, 0) + '% do consumo compensável']);
@@ -55,9 +55,12 @@
       lin.push(['Economia por ano', brl(r.fin.economiaAno)]);
     }
     if (r.fin && r.fin.retornoAnos != null) lin.push(['Retorno do investimento', 'cerca de ' + num(r.fin.retornoAnos, 1) + ' anos']);
+    else if (r.fin && r.investimento > 0 && r.fin.economiaAno != null) lin.push(['Retorno do investimento', 'mais de 25 anos']);
     if (r.fin && r.fin.tir != null && r.fin.tir < 200) lin.push(['Rendimento', 'cerca de ' + num(r.fin.tirMes, 1) + '% ao mês']);
     L.push('<table class="prop-tab">' + lin.map(([a, b]) => '<tr><td>' + G.esc(a) + '</td><td>' + G.esc(b) + '</td></tr>').join('') + '</table>');
     L.push('<div class="botoes"><button type="button" class="btn sec" data-placas="-1">− 1 placa</button><button type="button" class="btn sec" data-placas="1">+ 1 placa</button>' + (v.placasOrc > 0 ? '<button type="button" class="btn sec" data-placas="0">Voltar às sugeridas</button>' : '') + '</div>');
+    if (r.fin && r.investimento > 0 && r.fin.retornoAnos == null && r.fin.economiaAno != null) L.push('<p class="aviso">Com este consumo, a economia não paga o investimento em 25 anos. Confira o consumo na conta de luz antes de mandar a proposta.</p>');
+    if (r.kwp > 75) L.push('<p class="aviso">Acima de 75 kW é minigeração: o pedido na distribuidora, o projeto e as regras de compensação são outros. Confira antes de mandar.</p>');
     const falta = [];
     if (!(v.kit > 0)) falta.push('o valor dos equipamentos');
     if (!r.tarifa) falta.push('a tarifa da conta');
@@ -368,6 +371,7 @@
       linhasInv.push(['Investimento total', brl(R.investimento), true]);
       if (f.kwhGerado) linhasInv.push(['Custo de cada kWh gerado', brl(f.kwhGerado, 4) + ' (investimento dividido pela geração de 25 anos)']);
       if (f.retornoAnos != null) linhasInv.push(['Retorno do investimento', 'cerca de ' + num(f.retornoAnos, 1) + ' anos', true]);
+      else if (R.investimento > 0 && f.economiaAno != null) linhasInv.push(['Retorno do investimento', 'mais de 25 anos', true]);
       if (f.economia25 != null) linhasInv.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);
       if (f.tir != null && f.tir < 200) linhasInv.push(['Rendimento do investimento', 'cerca de ' + num(f.tirMes, 1) + '% ao mês (' + num(f.tir, 0) + '% ao ano), pela economia na conta em 25 anos']);
     }
