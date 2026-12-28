@@ -686,8 +686,8 @@
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      if (!(await G.confirmar('Restaurar cópia', 'Trazer ' + (Array.isArray(obj.visitas) ? obj.visitas.filter(v => v && typeof v === 'object' && v.id != null && v.id !== '').length : 0) + ' cliente(s) desta cópia? Quem já estiver no celular com a mesma ficha fica com a versão da cópia; os outros continuam.', 'Restaurar'))) return;
-      const r = await D.importar(obj); G.aviso('Restaurado: ' + r.nv + ' cliente(s) e ' + r.nf + ' foto(s).'); listar();
+      if (!(await G.confirmar('Restaurar cópia', 'Trazer ' + (Array.isArray(obj.visitas) ? obj.visitas.filter(v => v && typeof v === 'object' && v.id != null && v.id !== '').length : 0) + ' cliente(s) desta cópia? Quem já estiver no celular fica com a versão mais nova (a da cópia ou a do celular); ninguém é apagado.', 'Restaurar'))) return;
+      const r = await D.importar(obj); G.aviso('Restaurado: ' + r.nv + ' cliente(s) e ' + r.nf + ' foto(s).' + (r.nm ? ' ' + r.nm + ' ficaram como estavam, porque a ficha no celular é mais nova.' : '')); listar();
     } catch (e) { G.aviso(e.message || 'Arquivo inválido.'); }
   };
   $('btnCopiaAgora').onclick = () => $('btnBackup').click();

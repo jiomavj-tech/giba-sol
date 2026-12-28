@@ -86,11 +86,16 @@
   }
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
-    let nv = 0, nf = 0;
+    let nv = 0, nf = 0, nm = 0;
     // ficha estragada na cópia (sem id ou que não é ficha) fica de fora; as outras entram
     for (const v of Array.isArray(obj.visitas) ? obj.visitas : []) {
       if (!v || typeof v !== 'object' || (typeof v.id !== 'string' && typeof v.id !== 'number') || v.id === '') continue;
-      try { await tx('visitas', 'readwrite', s => s.put(v)); nv++; } catch (e) { /* segue com as outras */ }
+      try {
+        // uma cópia antiga não pode apagar o que foi feito depois no celular: fica a versão mais nova
+        const atual = await tx('visitas', 'readonly', s => s.get(v.id));
+        if (atual && (atual.atualizadaEm || 0) > (v.atualizadaEm || 0)) { nm++; continue; }
+        await tx('visitas', 'readwrite', s => s.put(v)); nv++;
+      } catch (e) { /* segue com as outras */ }
     }
     for (const f of Array.isArray(obj.fotos) ? obj.fotos : []) {
       if (!f || (typeof f.id !== 'string' && typeof f.id !== 'number') || typeof f.dados !== 'string') continue;
@@ -112,7 +117,7 @@
       gravar('modelos', m);
     }
     if (obj.propostaSeq) { const a = ler('propostaSeq', null); if (!a || a.ano < obj.propostaSeq.ano || (a.ano === obj.propostaSeq.ano && a.n < obj.propostaSeq.n)) gravar('propostaSeq', obj.propostaSeq); }
-    return { nv, nf };
+    return { nv, nf, nm };
   }
 
   window.Dados = { ler, gravar, Visitas, Fotos, reduzirFoto, blobParaDataURL, exportar, importar, novoId: id };

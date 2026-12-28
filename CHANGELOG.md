@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.26.2 — 28/12/2026
+- Restaurar cópia ficou mais seguro: se uma ficha foi mexida no celular depois da cópia, ela fica como está, em vez de voltar para a versão antiga. O aviso no fim diz quantas ficaram assim. Ninguém é apagado.
+
 ## 2.26.1 — 28/12/2026
 - Busca de clientes sem precisar de acento (procurar "jose" acha José, "sao joao" acha São João). Telefone e UC são achados só pelos números, do jeito que forem digitados.
 
