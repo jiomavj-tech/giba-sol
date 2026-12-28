@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.11.2 — 28/12/2026
+- Lista de clientes: quem já tem a geração anotada mostra o percentual do previsto, em vermelho com "oferecer limpeza" quando está abaixo.
+- Ao voltar para a lista logo depois de digitar, o que foi digitado já aparece salvo na lista.
+
 ## 2.11.1 — 28/12/2026
 - Geração depois de instalado: botão para copiar a mensagem ao cliente (acompanhamento quando está bom, oferta de limpeza quando está abaixo), sem o nome colado. Com menos de 3 meses, o app lembra que um mês nublado pesa muito.
 

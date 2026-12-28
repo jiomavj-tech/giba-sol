@@ -18,6 +18,14 @@
   }
   async function contar() { try { const n = (await D.Visitas.todas()).length; $('nLocais').textContent = n ? '(' + n + ')' : ''; } catch (e) { } }
   G.contarLocais = contar;
+  // geração real x prevista na lista (só para quem já tem meses anotados)
+  function gerTxt(v) {
+    if (!v.geracaoReal || !Object.keys(v.geracaoReal).length || !window.Desempenho || !window.Proposta) return '';
+    try {
+      const c = window.Desempenho.comparar(v.geracaoReal, window.Proposta.numeros(v).geracaoMes); if (!c) return '';
+      return '<small class="' + (c.situacao === 'bom' ? 'ger-ok' : 'ger-baixa') + '">Geração: ' + G.num(c.pct, 0) + '% do previsto' + (c.situacao === 'bom' ? '' : ' · oferecer limpeza') + '</small>';
+    } catch (e) { return ''; }
+  }
   async function listar() {
     lista = await D.Visitas.todas();
     contar();
@@ -46,7 +54,7 @@
       <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
-      ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}</button>
+      ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}</button>
       ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
     }).join('');
   }
@@ -155,7 +163,7 @@
     G.armarVoltar();
   }
   G.aoVoltar(() => { if (editando && G.tela === 'visitas') { fechar(); return true; } return false; });
-  function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
+  async function fechar() { if (editando && G.visitaReal && G.visita === editando) { try { await G.salvarVisita(true); } catch (e) { /* segue */ } } editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
   const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo', edObsProp: 'obsProposta', edConsExtraMotivo: 'consumoExtraMotivo', edUC: 'uc' };

@@ -260,3 +260,4 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 #visitaEditor .bloco{scroll-margin-top:calc(var(--topo) + var(--faixa) + 64px + env(safe-area-inset-top))}
 .orc .aviso-leve{color:#9a5b00;font-weight:700;font-size:18px}
 .ger-real::placeholder{color:#a9b4c0;font-style:italic}
+.ger-ok{color:var(--ok)!important;font-weight:600}.ger-baixa{color:var(--perigo)!important;font-weight:600}
