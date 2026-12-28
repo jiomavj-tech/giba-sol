@@ -276,3 +276,10 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .tela-cliente .tc-card.tc-ruim b{color:#ff9d8a}.tela-cliente .tc-card.tc-bom b{color:#7ee2a0}
 .tela-cliente .tc-graf{width:100%;border-radius:10px;margin-top:12px;background:#fff}
 .tela-cliente .tc-nota{font-size:.8em;opacity:.75;margin-top:10px}
+.ger-sub{margin:16px 0 6px;font-size:.95em;color:var(--azul)}
+.ger-serv{list-style:none;padding:0;margin:0 0 8px}
+.ger-serv li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--linha)}
+.ger-serv li small{display:block;color:var(--suave)}
+.ger-novo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.ger-novo .larga,.ger-novo button{grid-column:1/-1}
+.ger-novo input,.ger-novo select{width:100%}

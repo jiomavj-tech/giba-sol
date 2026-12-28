@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.17.0 — 28/12/2026
+- **Serviços feitos depois da instalação**: no item 8 da ficha (agora "Depois de instalado", e "Pós-venda" no índice), anote cada limpeza, revisão ou manutenção com a data, o valor cobrado e uma observação. Anotar uma limpeza já atualiza a data da última limpeza.
+- Planilha dos clientes ganhou o número de serviços feitos e o valor somado.
+- Duplicar opção não leva os serviços para a cópia.
+
 ## 2.16.5 — 28/12/2026
 - Mostrar ao cliente na tela: abre sempre do topo, e ao fechar volta para o botão de onde saiu.
 

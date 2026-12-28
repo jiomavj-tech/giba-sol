@@ -80,13 +80,40 @@
         (ml == null ? '' : '<p class="' + (ml >= LIMPEZA_MESES ? 'aviso-leve' : 'nota') + '">' + (ml < 1 ? 'Limpas há menos de um mês.' : 'Limpas há ' + Math.floor(ml) + (Math.floor(ml) === 1 ? ' mês' : ' meses') + '.') + (ml >= LIMPEZA_MESES ? ' Já dá para oferecer uma nova limpeza.' : '') + '</p>');
       if (!c && ml != null && ml >= LIMPEZA_MESES) txt += '<div class="botoes"><button type="button" class="btn sec" id="gerMsg">Copiar mensagem para o cliente</button></div>';
       const limpAgenda = ml != null ? '<div class="botoes"><button type="button" class="btn sec" id="gerAgenda">Pôr a próxima limpeza na agenda (' + G.esc(diaLembrete(v.ultimaLimpeza).split('-').reverse().join('/')) + ')</button></div>' : '';
-      const html = limp + limpAgenda + campos + txt;
+      const TIPOS = { limpeza: 'Limpeza das placas', revisao: 'Revisão', manutencao: 'Manutenção', outro: 'Outro serviço' };
+      const sv = (v.servicos || []).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
+      const servicos = '<h4 class="ger-sub">Serviços feitos depois da instalação</h4>' +
+        (sv.length ? '<ul class="ger-serv">' + sv.map(x => '<li><span><b>' + G.esc(String(x.data || '').split('-').reverse().join('/')) + '</b> · ' + G.esc(TIPOS[x.tipo] || x.tipo || '') + (x.valor > 0 ? ' · ' + G.esc(x.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) : '') + (x.obs ? '<small>' + G.esc(x.obs) + '</small>' : '') + '</span><button type="button" class="link" data-tirar-serv="' + G.esc(x.id) + '" aria-label="Tirar este serviço">Tirar</button></li>').join('') + '</ul>' : '<p class="nota">Nenhum serviço anotado ainda.</p>') +
+        '<div class="ger-novo"><label>Data (vazio = hoje)<input type="date" id="svData"></label><label>Serviço<select id="svTipo">' + Object.keys(TIPOS).map(k => '<option value="' + k + '">' + TIPOS[k] + '</option>').join('') + '</select></label>' +
+        '<label>Valor cobrado (R$)<input type="number" inputmode="decimal" step="0.01" id="svValor" placeholder="Opcional"></label><label class="larga">Observação<input id="svObs" placeholder="Opcional"></label>' +
+        '<button type="button" class="btn sec" id="svAnotar">Anotar serviço</button></div>';
+      const html = limp + limpAgenda + campos + txt + servicos;
       if (html === ultimoHtml) return;
       const ae = document.activeElement, foco = ae && ae.classList && ae.classList.contains('ger-real') ? ae.dataset.m : null;
       ultimoHtml = html; $('edGeracao').innerHTML = html;
       if (foco) { const f = $('edGeracao').querySelector('.ger-real[data-m="' + foco + '"]'); if (f) f.focus(); }
     }
     $('edGeracao').addEventListener('click', async (ev) => {
+      if (ev.target && ev.target.id === 'svAnotar') {
+        const v = atual(); if (!v) return;
+        const hoje = new Date(), hIso = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+        const data = /^\d{4}-\d{2}-\d{2}$/.test($('svData').value) ? $('svData').value : hIso;
+        const valor = G.lerNum($('svValor').value), tipo = $('svTipo').value || 'outro', obs = $('svObs').value.trim().slice(0, 200);
+        v.servicos = (v.servicos || []).concat([{ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data, tipo, valor: valor > 0 ? valor : null, obs }]);
+        if (tipo === 'limpeza' && (!v.ultimaLimpeza || data > v.ultimaLimpeza)) v.ultimaLimpeza = data;
+        await G.salvarVisita(true); mostrar(); G.aviso('Serviço anotado.'); return;
+      }
+      if (ev.target && ev.target.dataset && ev.target.dataset.tirarServ) {
+        const v = atual(); if (!v) return;
+        if (!(await G.confirmar('Tirar serviço', 'Tirar este serviço da lista?', 'Tirar'))) return;
+        const tirado = (v.servicos || []).find(x => x.id === ev.target.dataset.tirarServ);
+        v.servicos = (v.servicos || []).filter(x => x.id !== ev.target.dataset.tirarServ);
+        if (tirado && tirado.tipo === 'limpeza' && v.ultimaLimpeza === tirado.data) {
+          const outra = v.servicos.filter(x => x.tipo === 'limpeza').map(x => x.data).sort().pop();
+          if (outra) v.ultimaLimpeza = outra; else delete v.ultimaLimpeza;
+        }
+        await G.salvarVisita(true); mostrar(); return;
+      }
       if (ev.target && ev.target.id === 'gerAgenda') {
         const v = atual(); if (!v || !v.ultimaLimpeza) return;
         const nome = 'limpeza-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
