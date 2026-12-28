@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.35.1 — 28/12/2026
+- "Como usar", passo Agenda: inclui o botão "Já visitei" e a rota do dia.
+
 ## 2.35.0 — 28/12/2026
 - **Já visitei**: na lista, a visita marcada para hoje (ou que já passou) tem o botão "Já visitei", que muda o cliente para Fazer orçamento com um toque. Tem Desfazer.
 
