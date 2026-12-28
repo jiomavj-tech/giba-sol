@@ -27,16 +27,18 @@
   const rotaURL = (v) => 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lon;
   // rota do dia: visitas marcadas para hoje, na ordem da mais perto para a seguinte (a partir do GPS, se houver)
   function rotaDoDia(vs, origem) {
-    const resto = vs.filter(v => v.lat != null && v.lon != null).slice(0, 9), ordem = [];
+    // o Google Maps no celular aceita no máximo 3 paradas no meio do caminho: a rota leva as 4 mais perto
+    const resto = vs.filter(v => v.lat != null && v.lon != null), ordem = [];
     let at = origem && origem.lat != null ? origem : null;
     while (resto.length) {
       let k = 0;
       if (at) { let mel = Infinity; resto.forEach((v, i) => { const d = A.distancia(at.lat, at.lon, v.lat, v.lon); if (d < mel) { mel = d; k = i; } }); }
       const v = resto.splice(k, 1)[0]; ordem.push(v); at = v;
+      if (ordem.length === 4) break;
     }
     if (ordem.length < 2) return null;
     const p = (v) => v.lat + ',' + v.lon, ult = ordem[ordem.length - 1];
-    return { ordem, url: 'https://www.google.com/maps/dir/?api=1&destination=' + p(ult) + '&waypoints=' + encodeURIComponent(ordem.slice(0, -1).map(p).join('|')) + '&travelmode=driving' };
+    return { ordem, sobra: resto.length, url: 'https://www.google.com/maps/dir/?api=1&destination=' + p(ult) + '&waypoints=' + encodeURIComponent(ordem.slice(0, -1).map(p).join('|')) + '&travelmode=driving' };
   }
   const mapaURL = (v) => 'https://maps.google.com/?q=' + v.lat + ',' + v.lon;
   function distTxt(v) {
@@ -138,7 +140,7 @@
     {
       const h = hojeISO(), r = rotaDoDia(lista.filter(v => (v.situacao || 'orcar') === 'visitar' && v.dataVisita === h), G.ultimoGPS);
       $('rotaDiaBox').hidden = !r;
-      if (r) { $('rotaDia').href = r.url; $('rotaDia').textContent = 'Rota com as ' + r.ordem.length + ' visitas de hoje'; $('rotaDiaOrdem').textContent = 'Ordem: ' + r.ordem.map(v => v.cliente || 'Sem nome').join(' → ') + (G.ultimoGPS ? ' (a partir de onde você está)' : ''); }
+      if (r) { $('rotaDia').href = r.url; $('rotaDia').textContent = r.sobra ? 'Rota com ' + r.ordem.length + ' das ' + (r.ordem.length + r.sobra) + ' visitas de hoje' : 'Rota com as ' + r.ordem.length + ' visitas de hoje'; $('rotaDiaOrdem').textContent = 'Ordem: ' + r.ordem.map(v => v.cliente || 'Sem nome').join(' → ') + (G.ultimoGPS ? ' (a partir de onde você está)' : '') + (r.sobra ? '. Mais ' + r.sobra + ' visita(s) depois: marque "Já visitei" e a rota se refaz.' : ''); }
     }
     {
       // soma das propostas do filtro (valor da última proposta gerada de cada cliente)

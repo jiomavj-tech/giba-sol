@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.35.2 — 28/12/2026
+- Rota do dia: leva no máximo 4 visitas por vez, porque o Google Maps no celular só aceita 3 paradas no meio do caminho. Com mais visitas, o botão diz quantas ficaram para depois; ao marcar "Já visitei", a rota se refaz com as próximas.
+
 ## 2.35.1 — 28/12/2026
 - "Como usar", passo Agenda: inclui o botão "Já visitei" e a rota do dia.
 
