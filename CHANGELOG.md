@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.34.3 — 28/12/2026
+- O PDF do relatório de serviço agora tem o título certo nas propriedades do arquivo (antes aparecia como termo de entrega ao abrir em alguns leitores).
+
 ## 2.34.2 — 28/12/2026
 - Novidades: quando são muitas de uma vez, os nomes aparecem em texto corrido, separados por ponto, e cabem numa tela só. Os detalhes continuam em "Ver tudo com os detalhes".
 

@@ -12,7 +12,9 @@
     const R = window.Proposta.numeros(v), cfg = O.dadosProposta(), dim = R.dim;
     if (!R.n && !sv) throw new Error(window.Proposta.semNumeros(v, R));
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-    pdf.setProperties({ title: 'Termo de entrega – energia solar – ' + (v.cliente || 'cliente'), subject: 'Entrega da instalação do sistema de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
+    pdf.setProperties(sv
+      ? { title: 'Relatório de serviço – energia solar – ' + (v.cliente || 'cliente'), subject: 'Serviço feito no sistema de energia solar', author: cfg.empresa, creator: 'Giba Sol' }
+      : { title: 'Termo de entrega – energia solar – ' + (v.cliente || 'cliente'), subject: 'Entrega da instalação do sistema de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
     try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga do gerador */ }
     const W = 210, H = 297, M = 16, LW = W - 2 * M;
     let y = 0, secao = 0;
