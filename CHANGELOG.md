@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.11 — 28/12/2026
+- **Ensaios no dia da instalação** (NBR 16274): além da tensão de cada string, anote a resistência de isolamento do arranjo (o app aprova acima de 1 MΩ) e marque polaridade e continuidade do aterramento. Tudo sai no termo de entrega.
+
 ## 2.10.10 — 28/12/2026
 - Dados da proposta: a explicação do Fio B traz a TUSD residencial da Celesc em vigor (R$ 0,41404 por kWh sem impostos, de 22/08/2026 a 21/08/2027) e lembra que o Fio B é só uma parte dela.
 

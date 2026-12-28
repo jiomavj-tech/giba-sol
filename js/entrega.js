@@ -112,7 +112,7 @@
       let el = null; try { const x = window.Eletrico.entrada(v); el = window.Eletrico.calcular(x); el.x = x; } catch (e) { el = null; }
       const voc = el && el.x.e && el.x.e.voc, coef = el && el.x.e && el.x.e.coefVoc != null ? -Math.abs(el.x.e.coefVoc) : -0.30;
       if (el && el.arranjo && voc > 0) {
-        titulo('Tensão das strings (medir com a chave CC aberta)', 50);
+        titulo('Ensaios antes de ligar (chave CC aberta, NBR 16274)', 50);
         const vT = (n, t) => n * voc * (1 + coef / 100 * (t - 25));
         const med = Array.isArray(el.x.e.medido) ? el.x.e.medido : [];
         tabelaId(el.arranjo.entradas.map((en, i) => {
@@ -120,6 +120,11 @@
           return ['Entrada ' + (i + 1) + ' · ' + en.strings + (en.strings === 1 ? ' string' : ' strings') + ' de ' + en.placas,
             'Esperado ' + num(vT(en.placas, 25), 0) + ' V a 25 °C (de ' + num(vT(en.placas, 60), 0) + ' a ' + num(vT(en.placas, 10), 0) + ' V conforme o calor). ' + (c ? 'Medido: ' + num(med[i], 0) + ' V, ' + (c.ok ? 'dentro do esperado.' : 'fora do esperado.') : 'Medido: ________ V')];
         }), 62);
+        const ens = [];
+        if (el.x.e.riso > 0) ens.push(['Isolamento do arranjo', num(el.x.e.riso, 1) + ' megaohms (megômetro, 1 minuto): ' + (el.x.e.riso >= 1 ? 'aprovado, acima de 1 megaohm' : 'abaixo de 1 megaohm, a corrigir')]);
+        ens.push(['Polaridade das strings', el.x.e.polaridade ? 'conferida' : '________']);
+        ens.push(['Continuidade do aterramento', el.x.e.continuidade ? 'conferida' : '________']);
+        tabelaId(ens, 62);
         paragrafo('Tensão em circuito aberto (Voc) de cada string, com o multímetro em CC, antes de ligar o inversor. Diferença de mais de 5% entre strings iguais ou polaridade invertida: conferir conectores e placas antes de energizar.', 9);
       }
     }
