@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.11.3 — 28/12/2026
+- Dados da proposta: campo **Serviços opcionais** (um por linha, como limpeza das placas a cada 6 meses ou revisão anual). Preenchido, sai na proposta em Condições; vazio, não aparece.
+
 ## 2.11.2 — 28/12/2026
 - Lista de clientes: quem já tem a geração anotada mostra o percentual do previsto, em vermelho com "oferecer limpeza" quando está abaixo.
 - Ao voltar para a lista logo depois de digitar, o que foi digitado já aparece salvo na lista.
