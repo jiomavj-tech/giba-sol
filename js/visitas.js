@@ -209,6 +209,7 @@
     } else if (r.geracaoMes) {
       L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
       if (solEstado === 'buscando') L.push('<p class="nota">Buscando o sol médio do local na NASA…</p>');
+      else if (navigator.onLine === false && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) L.push('<p class="nota">Sem internet agora: usei as horas de sol pleno do campo acima. Quando abrir a ficha com internet, o app busca o sol médio do local.</p>');
       else if (solEstado === 'falhou' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) L.push('<p class="nota">Não consegui buscar o sol médio do local agora. Usei as horas de sol pleno do campo acima. Tente de novo com internet.</p>');
     }
     L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
@@ -273,6 +274,7 @@
     return `<div class="meses">${barras}${linha}</div><p class="nota">Geração por mês (kWh).${alvo != null ? ' A linha é o que o cliente precisa compensar (' + G.num(alvo, 0) + ' kWh). Barras em laranja ficam abaixo dela.' : ''}</p>`;
   }
   $('edSol').onclick = () => buscarSol(true);
+  window.addEventListener('online', () => { if (editando && !editando.solLocal) { solEstado = null; orcamento(); } });
   $('edEnviarCli').onclick = async () => {
     orcamento();
     if (navigator.share) { try { await navigator.share({ text: resumoCliente }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

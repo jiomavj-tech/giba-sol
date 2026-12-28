@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.7.4 — 28/12/2026
+- Sem internet, a ficha avisa que usou as horas de sol pleno do campo; quando a internet volta com a ficha aberta, busca o sol médio do local sozinha.
+- Conferido: o app abre, salva cliente, calcula e gera o PDF sem internet.
+
 ## 1.7.3 — 28/12/2026
 - Registro de erros: se algo der errado, o app anota no próprio celular (os últimos 20). Em Clientes > Sobre aparece o botão Copiar registro de erros, para mandar na conversa e o defeito ser achado mais rápido. Nada sai do celular sem você copiar.
 
