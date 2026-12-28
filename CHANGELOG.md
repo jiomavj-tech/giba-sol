@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.16.2 — 28/12/2026
+- PDFs (proposta, resumo, termo de entrega e relatório): nome de cliente muito comprido é encurtado no rodapé, cortando na palavra, para não passar por cima do número da página.
+
 ## 2.16.1 — 28/12/2026
 - Mostrar ao cliente na tela: com juros e prazos de financiamento em Dados da proposta, aparecem também as parcelas ao lado da economia por mês.
 

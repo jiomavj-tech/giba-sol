@@ -208,7 +208,7 @@
     const fonte = (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
     const rodape = () => {
       pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
-      fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Proposta ' + numero + ' · ' + (v.cliente || ''), M, H - 9);
+      fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Proposta ' + numero + ' · ' + G.curto(v.cliente), M, H - 9);
     };
     const cabecalhoInterno = () => {
       pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 10, 'F');
@@ -746,7 +746,7 @@
       try { const qrf = await carregarQR(); if (qrf) { const q = qrf(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), lado = 24, c = lado / n, qx = W - M - lado; pdf.setFillColor(0, 0, 0); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) pdf.rect(qx + k * c, y - 6 + r * c, c + 0.02, c + 0.02, 'F'); pdf.link(qx, y - 6, lado, lado, { url }); } } catch (e) { /* sem QR */ }
     }
     pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
-    fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Resumo da proposta · ' + (v.cliente || ''), M, H - 9);
+    fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Resumo da proposta · ' + G.curto(v.cliente), M, H - 9);
     return pdf;
   }
   $('edResumoProp').onclick = async () => {

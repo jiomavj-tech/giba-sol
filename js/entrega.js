@@ -173,7 +173,7 @@
     for (let i = 1; i <= n; i++) {
       pdf.setPage(i);
       pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
-      fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Termo de entrega · ' + (v.cliente || ''), M, H - 9);
+      fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Termo de entrega · ' + G.curto(v.cliente), M, H - 9);
       if (i > 1) pdf.text(i + ' / ' + n, W - M, H - 9, { align: 'right' });
     }
     return pdf;

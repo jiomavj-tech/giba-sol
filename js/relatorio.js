@@ -39,7 +39,7 @@
     const fonte = (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
     const rodape = () => {
       pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
-      fonte(8, 'normal', SUAVE); pdf.text('Giba Soluções · ' + TEL + ' · Relatório de visita técnica · ' + (v.cliente || ''), M, H - 9);
+      fonte(8, 'normal', SUAVE); pdf.text('Giba Soluções · ' + TEL + ' · Relatório de visita técnica · ' + G.curto(v.cliente), M, H - 9);
     };
     const novaPagina = () => { pdf.addPage(); y = 20; cabecalhoInterno(); };
     const cabecalhoInterno = () => {
