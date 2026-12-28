@@ -416,6 +416,18 @@
       ['Proteções', protecoes(v, dim)],
       ['Serviço', 'Projeto, pedido de ligação na distribuidora, instalação e configuração do acompanhamento pela equipe da ' + cfg.empresa + '.']
     ], 46);
+    // Dados técnicos, quando a folha da placa ou do inversor foi preenchida no projeto elétrico
+    {
+      const e = v.eletrico || {}, linhas = [];
+      let el = null; try { el = window.Eletrico ? window.Eletrico.calcular(window.Eletrico.entrada(v)) : null; } catch (err) { el = null; }
+      if (e.voc || e.isc) {
+        const ef = R.pl.w / (R.pl.comp * R.pl.larg * 1000) * 100;
+        linhas.push(['Placa', [num(R.pl.w, 0) + ' W', num(R.pl.comp, 2) + ' × ' + num(R.pl.larg, 2) + ' m', 'eficiência de cerca de ' + num(ef, 1) + '%', e.voc ? 'Voc ' + num(e.voc, 1) + ' V' : null, e.isc ? 'Isc ' + num(e.isc, 1) + ' A' : null].filter(Boolean).join(' · ')]);
+      }
+      if (!dim.micro && (e.invVmax || e.mpptMin)) linhas.push(['Inversor', [el && el.pCA ? num(el.pCA, 1) + ' kW' : null, e.nMppt ? e.nMppt + (e.nMppt === 1 ? ' entrada MPPT' : ' entradas MPPT') : null, e.mpptMin && e.mpptMax ? 'faixa de ' + num(e.mpptMin, 0) + ' a ' + num(e.mpptMax, 0) + ' V' : null, e.invVmax ? 'até ' + num(e.invVmax, 0) + ' V CC' : null, el ? (el.fases === 'tri' ? 'saída trifásica 380 V' : 'saída monofásica 220 V') : null].filter(Boolean).join(' · ')]);
+      if (el && el.arranjo) linhas.push(['Ligação das placas', el.arranjo.entradas.map((en, i) => 'entrada ' + (i + 1) + ': ' + (en.strings > 1 ? en.strings + ' × ' : '') + en.placas + ' placas em série').join('; ') + '.']);
+      if (linhas.length) { subtitulo('Dados técnicos', 40); tabelaId(linhas, 46); }
+    }
 
     /* 4. Investimento */
     titulo('Investimento e economia', 80);

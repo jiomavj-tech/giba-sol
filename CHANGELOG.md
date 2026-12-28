@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.10.3 — 28/12/2026
+- Proposta: com a folha da placa ou do inversor preenchida, sai o item **Dados técnicos** (potência, medidas e eficiência da placa; potência, entradas e faixa de tensão do inversor; como as placas vão ligadas em cada entrada).
+- Projeto elétrico conferido com a folha pública de um inversor comum de 6 kW com 2 entradas.
+
 ## 2.10.2 — 28/12/2026
 - **Índice da ficha**: uma faixa no topo da ficha com Cliente, Telhado, Sombras, Fotos, Orçamento, Proposta, Elétrico, Roteiro e PDFs. Um toque leva direto à parte, e a faixa marca onde você está enquanto rola.
 

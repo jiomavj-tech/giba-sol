@@ -152,6 +152,12 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
     perto('Duas águas: cada água na sua entrada', r2.arranjo.entradas.map(q => q.agua + ':' + q.placas).join() === '1:6,2:6' ? 1 : 0, 1, 0);
     const r3 = E.calcular({ n: 12, placaW: 610, inversorKw: 6, lig: 'bi', distQuadro: 10, e: Object.assign({}, folha, { nMppt: 1 }), n2: 6 });
     perto('Duas águas em inversor de 1 entrada avisa', r3.avisos.some(a => /duas águas/.test(a)) ? 1 : 0, 1, 0); }
+  { // Growatt MIN 6000TL-X pela folha pública: 550 V, MPPT 80–550 V, 2 entradas, 13,5 A e curto de 16,9 A por entrada
+    const g6 = E.calcular({ n: 12, placaW: 610, inversorKw: 6, lig: 'bi', distQuadro: 10, e: Object.assign({}, folha, { invVmax: 550, mpptMin: 80, mpptMax: 550, nMppt: 2, imax: 13.5, iscMax: 16.9, invIca: 27.2 }) });
+    perto('MIN 6000TL-X: 1 string por entrada (curto de 15,6 A cabe em 16,9 A)', g6.porMppt, 1, 0);
+    perto('MIN 6000TL-X: 12 placas em 2 strings de 6', g6.arranjo.entradas.map(q => q.placas).join() === '6,6' ? 1 : 0, 1, 0);
+    perto('MIN 6000TL-X: avisa que a corrente da placa passa de 13,5 A', g6.arranjo.entradas.some(q => /corrente acima/.test(q.aviso || '')) ? 1 : 0, 1, 0);
+    perto('MIN 6000TL-X: disjuntor de 40 A para 27,2 A de saída', g6.disjuntor, 40, 0); }
   perto('Placa que não combina com o inversor avisa', r.avisos.length > 0 ? 1 : 0, 1, 0);
 }
 // Duas águas: metade das placas para o leste e metade para o oeste gera menos que tudo para o norte
