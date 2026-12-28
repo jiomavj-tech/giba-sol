@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.8.1 — 28/12/2026
+- Ficha: o bloco do relatório se chama Relatório e entrega, porque agora tem também o termo de entrega.
+
 ## 2.8.0 — 28/12/2026
 - Novo: Resumo em 1 página (botão abaixo da proposta). PDF de uma folha para mandar rápido no WhatsApp: logo, números principais, conta de luz por mês sem e com o sistema, gráfico do ano, investimento, financiamento, economia em 25 anos, equipamentos, validade, botão e QR code do WhatsApp. Não muda o número nem a versão da proposta.
 
