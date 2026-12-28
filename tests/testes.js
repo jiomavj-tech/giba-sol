@@ -32,6 +32,11 @@ perto('solstício de dezembro (min)', min(e.dezembro), 17 * 60 + 50.5, 2);
 perto('equinócio de março (min)', min(e.marco), 11 * 60 + 46.5, 2);
 perto('equinócio de setembro (min)', min(e.setembro), 21 * 60 + 5.5, 2);
 perto('dia de inverno (h)', A.diaSolar(e.junho, lat, lon, tz).duracao / 3.6e6, 10 + 23.5 / 60, 0.02);
+{ // sol útil (acima de 15°): dentro do dia e mais curto no inverno
+  const dv = A.diaSolar(t, lat, lon, tz), di = A.diaSolar(e.junho, lat, lon, tz);
+  perto('Sol útil começa depois do nascer e acaba antes do pôr', dv.util.sobe > dv.nascer && dv.util.desce < dv.por ? 1 : 0, 1, 0);
+  perto('Sol útil no inverno é mais curto que no dia de hoje', (di.util.desce - di.util.sobe) < (dv.util.desce - dv.util.sobe) ? 1 : 0, 1, 0);
+}
 // Sombra: sem obstáculo não há perda; árvore a nordeste faz sombra no inverno de manhã
 let H = S.montarHorizonte({ obstaculos: [] });
 let r = S.estimativa(H, lat, lon, 20, 0, 2026);
