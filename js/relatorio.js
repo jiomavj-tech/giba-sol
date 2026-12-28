@@ -190,6 +190,10 @@
         cabe(30);
         fonte(9.5, 'bold', AZUL); pdf.text('Geração estimada por mês (kWh)', M, y); y += 3;
         tabela(G.MESES.map(m => m), [dim.geracaoMeses.map(x => G.num(x, 0))], new Array(12).fill(1));
+        const alvoG = dim.compensar != null ? dim.compensar : null;
+        cabe(52);
+        await imagemCaixa(window.Orcamento.graficoGeracao(dim.geracaoMeses, alvoG, 1000, 340), M, y, LW, 50); y += 55;
+        if (alvoG != null) { fonte(8.5, 'normal', SUAVE); pdf.text('A linha tracejada é o que precisa ser compensado por mês (' + G.num(alvoG, 0) + ' kWh). Meses em laranja ficam abaixo dela.', M, y, { maxWidth: LW }); y += 6; }
         const menor = Math.min(...dim.geracaoMeses), maior = Math.max(...dim.geracaoMeses);
         paragrafo('Total no ano: cerca de ' + G.num(dim.geracaoMeses.reduce((a, b) => a + b, 0), 0) + ' kWh. A geração varia de ' + G.num(menor, 0) + ' kWh em ' + G.MESES[dim.geracaoMeses.indexOf(menor)] + ' a ' + G.num(maior, 0) + ' kWh em ' + G.MESES[dim.geracaoMeses.indexOf(maior)] + '. Os créditos dos meses de sobra compensam os meses de falta.', 8.5);
       }

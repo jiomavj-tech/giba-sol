@@ -195,5 +195,29 @@
     return r;
   }
 
-  window.Orcamento = { maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  // Gráfico de barras da geração por mês (para o PDF), com a linha do que o cliente precisa compensar
+  function graficoGeracao(kwh, alvo, W, H) {
+    W = W || 1000; H = H || 380;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const m = { e: 20, d: 20, t: 34, b: 40 }, aw = W - m.e - m.d, ah = H - m.t - m.b;
+    const max = Math.max(...kwh, alvo || 0) * 1.08 || 1, bw = aw / 12;
+    const pos = kwh.map((k, i) => { const h = k / max * ah; return { k, x: m.e + i * bw + bw * 0.12, y: m.t + ah - h, h }; });
+    pos.forEach(p => { g.fillStyle = alvo != null && p.k < alvo ? '#f08a24' : '#ffc21a'; g.fillRect(p.x, p.y, bw * 0.76, p.h); });
+    g.strokeStyle = '#c8d0da'; g.lineWidth = 2; g.beginPath(); g.moveTo(m.e, m.t + ah); g.lineTo(W - m.d, m.t + ah); g.stroke();
+    if (alvo != null) {
+      const y = m.t + ah - alvo / max * ah;
+      g.strokeStyle = '#0e2a47'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(m.e, y); g.lineTo(W - m.d, y); g.stroke(); g.setLineDash([]);
+    }
+    g.textAlign = 'center'; g.lineJoin = 'round';
+    pos.forEach((p, i) => {
+      g.font = '600 22px sans-serif'; g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeText(String(Math.round(p.k)), p.x + bw * 0.38, p.y - 8);
+      g.fillStyle = '#0e2a47'; g.fillText(String(Math.round(p.k)), p.x + bw * 0.38, p.y - 8);
+      g.font = '22px sans-serif'; g.fillStyle = '#555'; g.fillText(nomes[i], p.x + bw * 0.38, H - 12);
+    });
+    return c.toDataURL('image/png');
+  }
+
+  window.Orcamento = { graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.7.2 — 28/12/2026
+- Relatório em PDF: gráfico de barras da geração por mês, com a linha do que precisa ser compensado, abaixo da tabela.
+
 ## 1.7.1 — 28/12/2026
 - Clientes com orçamento já enviado, fechado, instalado ou que não fecharam não buscam o sol médio da NASA sozinhos, para os números já passados ao cliente não mudarem. Dá para buscar pelo botão Atualizar sol do local.
 
