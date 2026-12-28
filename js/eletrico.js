@@ -84,6 +84,8 @@
     r.aterramento = 'Estrutura e molduras ligadas ao terra com cabo de cobre de no mínimo 6 mm² (16 mm² se a casa tiver para-raios)';
     if (x.micro) {
       r.notas.push('Microinversores: cada um recebe até ' + (x.micro.porMicro || 4) + ' placas. Confira na folha quantos podem ficar no mesmo circuito.');
+      if (x.micro.qtd > 1 && x.lig !== 'mono') r.notas.push('Ligação ' + (x.lig === 'tri' ? 'trifásica' : 'bifásica') + ': distribua os microinversores entre as fases, para não sobrecarregar uma só.');
+      if (r.iCA > 40) r.avisos.push('Corrente total de ' + Math.round(r.iCA) + ' A: divida os microinversores em mais de um circuito, cada um com o seu disjuntor, pelo limite do fabricante.');
       return r;
     }
     // ---------- lado CC (inversor central) ----------
@@ -109,7 +111,11 @@
     else r.notas.push('Sem a corrente máxima por entrada do inversor: considerei 1 string por entrada.');
     r.porMppt = porMppt; r.nMppt = nMppt;
     r.arranjo = r.n ? arranjar(r.n, r.nMin, Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt)), nMppt, porMppt) || arranjar(r.n, r.nMin, r.nMax, nMppt, porMppt) : null;
-    if (r.n && !r.arranjo) { r.avisos.push('Não consegui dividir ' + r.n + ' placas neste inversor: mude o número de placas ou o inversor.'); return r; }
+    if (r.n && !r.arranjo) {
+      if (r.n < r.nMin) r.avisos.push('Com ' + r.n + (r.n === 1 ? ' placa' : ' placas') + ', a tensão fica abaixo do mínimo do inversor: são precisas pelo menos ' + r.nMin + ' placas na string. Use microinversor ou mais placas.');
+      else r.avisos.push('Não consegui dividir ' + r.n + ' placas neste inversor (máximo de ' + nMppt * porMppt + (nMppt * porMppt === 1 ? ' string' : ' strings') + ' de ' + r.nMax + '): mude o número de placas ou o inversor.');
+      return r;
+    }
     if (!r.arranjo) return r;
     // outra forma: uma string em cada entrada (bom quando as placas ficam em águas diferentes do telhado)
     if (r.arranjo.entradas.length < nMppt) {
@@ -466,6 +472,7 @@
       let x, r;
       try { x = entrada(v); r = calcular(x); } catch (err) { $('edEle').innerHTML = '<p class="nota">Preencha o orçamento rápido para ver o projeto elétrico.</p>'; return; }
       const micro = r.micro, L = [];
+      $('elInvP').placeholder = x.inversorKw && !micro ? 'Sugerida: ' + n(x.inversorKw, Number.isInteger(x.inversorKw) ? 0 : 1) : 'Sugerida';
       $('elFolhaPlaca').hidden = micro; $('elFolhaInv').querySelectorAll('#elInvVmax,#elNMppt,#elMpptMin,#elMpptMax,#elImax,#elIscMax').forEach(i => { i.closest('label').hidden = micro; });
       $('elDistCC').closest('label').hidden = micro;
       if (!r.n) { $('edEle').innerHTML = '<p class="nota">Preencha o consumo ou as placas no orçamento para montar o projeto elétrico.</p>'; return; }

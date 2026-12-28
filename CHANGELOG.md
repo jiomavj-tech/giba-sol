@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.9.5 — 28/12/2026
+- Projeto elétrico: aviso claro quando há poucas placas para o inversor (a tensão não chega ao mínimo) e quando são placas demais para as entradas dele.
+- Microinversores: lembrete de dividir entre as fases na ligação bifásica ou trifásica, e aviso para separar em mais de um circuito quando a corrente total passa de 40 A.
+- A potência CA mostra a sugerida do app no campo vazio.
+
 ## 2.9.4 — 28/12/2026
 - "O que mandar para a Celesc no pedido de ligação": lista do que vai no sistema PEP (ART, diagrama unifilar, memorial dispensado, registro do inversor no INMETRO, rateio de créditos, placa de advertência e vistoria), pela instrução I-432.0004. A mesma lista sai na memória de cálculo.
 
