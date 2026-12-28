@@ -110,7 +110,23 @@
     if (isc && (iscMax || imax)) porMppt = Math.max(1, Math.floor((iscMax ? iscMax / isc : imax / (imp || isc)) + 1e-9));
     else r.notas.push('Sem a corrente máxima por entrada do inversor: considerei 1 string por entrada.');
     r.porMppt = porMppt; r.nMppt = nMppt;
-    r.arranjo = r.n ? arranjar(r.n, r.nMin, Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt)), nMppt, porMppt) || arranjar(r.n, r.nMin, r.nMax, nMppt, porMppt) : null;
+    const nTopo = Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt));
+    const n2 = x.n2 > 0 ? Math.min(Math.round(x.n2), r.n) : 0;
+    if (n2 > 0 && n2 < r.n) {
+      // duas águas: cada água em entradas próprias (direções diferentes não podem dividir a mesma entrada)
+      r.duasAguas = true;
+      if (nMppt < 2) r.avisos.push('Placas em duas águas num inversor de 1 entrada: a água mais fraca puxa a outra para baixo. Use inversor com 2 entradas (MPPT) ou microinversores.');
+      else {
+        for (let m1 = nMppt - 1; m1 >= 1 && !r.arranjo; m1--) {
+          const a1 = arranjar(r.n - n2, r.nMin, nTopo, m1, porMppt) || arranjar(r.n - n2, r.nMin, r.nMax, m1, porMppt);
+          const b2 = arranjar(n2, r.nMin, nTopo, nMppt - m1, porMppt) || arranjar(n2, r.nMin, r.nMax, nMppt - m1, porMppt);
+          if (a1 && b2) r.arranjo = { strings: a1.strings + b2.strings, entradas: a1.entradas.map(e => Object.assign(e, { agua: 1 })).concat(b2.entradas.map(e => Object.assign(e, { agua: 2 }))) };
+        }
+        if (!r.arranjo) r.avisos.push('Não deu para separar as duas águas nas entradas do inversor (cada água precisa de pelo menos ' + r.nMin + ' placas na string): ajuste as placas de cada lado ou use microinversores.');
+      }
+    }
+    if (!r.arranjo && !(r.duasAguas && nMppt >= 2)) r.arranjo = r.n ? arranjar(r.n, r.nMin, nTopo, nMppt, porMppt) || arranjar(r.n, r.nMin, r.nMax, nMppt, porMppt) : null;
+    if (r.n && !r.arranjo && r.duasAguas) return r;
     if (r.n && !r.arranjo) {
       if (r.n < r.nMin) r.avisos.push('Com ' + r.n + (r.n === 1 ? ' placa' : ' placas') + ', a tensão fica abaixo do mínimo do inversor: são precisas pelo menos ' + r.nMin + ' placas na string. Use microinversor ou mais placas.');
       else r.avisos.push('Não consegui dividir ' + r.n + ' placas neste inversor (máximo de ' + nMppt * porMppt + (nMppt * porMppt === 1 ? ' string' : ' strings') + ' de ' + r.nMax + '): mude o número de placas ou o inversor.');
@@ -118,7 +134,7 @@
     }
     if (!r.arranjo) return r;
     // outra forma: uma string em cada entrada (bom quando as placas ficam em águas diferentes do telhado)
-    if (r.arranjo.entradas.length < nMppt) {
+    if (!r.duasAguas && r.arranjo.entradas.length < nMppt) {
       const alt = arranjar(r.n, r.nMin, Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt)), nMppt, porMppt, nMppt);
       if (alt && alt.entradas.length === nMppt) r.alternativa = alt;
     }
@@ -210,7 +226,7 @@
   // ---------- dados da ficha ----------
   function entrada(v) {
     const R = window.Proposta.numeros(v), d = R.dim;
-    return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, telhado: (v.telhado || {}).tipo || '', modulo: v.modulo || '', inversor: v.inversorModelo || '', R };
+    return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, telhado: (v.telhado || {}).tipo || '', modulo: v.modulo || '', inversor: v.inversorModelo || '', n2: d.agua2 ? d.agua2.placas : 0, R };
   }
 
 
@@ -350,7 +366,7 @@
         ['Máximo por string', r.nMax + ' placas (tensão máxima do inversor ÷ Voc no frio)'],
         ['Mínimo por string', r.nMin + ' placas (MPPT mínimo ÷ Vmp no calor)'],
         ['Folga no frio', nf(r.folgaV || 0, 1) + '% abaixo da tensão máxima']]);
-      if (r.arranjo) tabela(r.arranjo.entradas.map((en, i) => ['Entrada ' + (i + 1), en.strings + ' × ' + en.placas + ' placas · Voc ' + nf(en.voc, 0) + ' V no frio · Vmp ' + nf(en.vmp, 0) + ' V' + (en.isc ? ' · Isc ' + nf(en.isc, 1) + ' A' : '') + (en.aviso ? ' · ' + en.aviso : '')]));
+      if (r.arranjo) tabela(r.arranjo.entradas.map((en, i) => ['Entrada ' + (i + 1) + (en.agua ? ' · água ' + en.agua : ''), en.strings + ' × ' + en.placas + ' placas · Voc ' + nf(en.voc, 0) + ' V no frio · Vmp ' + nf(en.vmp, 0) + ' V' + (en.isc ? ' · Isc ' + nf(en.isc, 1) + ' A' : '') + (en.aviso ? ' · ' + en.aviso : '')]));
       titulo('Lado CC');
       const l = [];
       if (r.fusivelTxt) l.push(['Fusível de string', r.fusivelTxt + (r.correnteReversa > 0 ? ' (corrente reversa possível ' + nf(r.correnteReversa, 1) + ' A)' : '')]);
@@ -478,7 +494,7 @@
       if (!r.n) { $('edEle').innerHTML = '<p class="nota">Preencha o consumo ou as placas no orçamento para montar o projeto elétrico.</p>'; return; }
       if (!micro && r.arranjo) {
         L.push('<p class="grande">' + (r.arranjo.strings === 1 ? '1 string' : r.arranjo.strings + ' strings') + ' com ' + r.n + ' placas</p>');
-        L.push('<table class="tab-ele"><tr><th>Entrada</th><th>Placas</th><th>Strings</th><th>Voc no frio</th><th>Vmp</th></tr>' + r.arranjo.entradas.map((en, i) => '<tr><td>' + (i + 1) + '</td><td>' + en.placas + '</td><td>' + en.strings + '</td><td>' + n(en.voc, 0) + ' V</td><td>' + n(en.vmp, 0) + ' V</td></tr>' + (en.aviso ? '<tr><td colspan="5" class="nota">Entrada ' + (i + 1) + ': ' + G.esc(en.aviso) + '</td></tr>' : '')).join('') + '</table>');
+        L.push('<table class="tab-ele"><tr><th>Entrada</th><th>Placas</th><th>Strings</th><th>Voc no frio</th><th>Vmp</th></tr>' + r.arranjo.entradas.map((en, i) => '<tr><td>' + (i + 1) + (en.agua ? ' (água ' + en.agua + ')' : '') + '</td><td>' + en.placas + '</td><td>' + en.strings + '</td><td>' + n(en.voc, 0) + ' V</td><td>' + n(en.vmp, 0) + ' V</td></tr>' + (en.aviso ? '<tr><td colspan="5" class="nota">Entrada ' + (i + 1) + ': ' + G.esc(en.aviso) + '</td></tr>' : '')).join('') + '</table>');
         L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b> (' + n(r.vocFrio, 1) + ' V por placa a ' + n(r.tmin, 0) + ' °C; ' + n(r.vmpQuente, 1) + ' V no calor). Folga até o limite do inversor: ' + n(r.folgaV, 0) + '%.</p>');
         if (r.alternativa) L.push('<p class="nota">Se as placas ficarem em duas águas do telhado: ' + r.alternativa.entradas.map((en, i) => 'entrada ' + (i + 1) + ' com ' + en.strings + ' × ' + en.placas + ' placas').join(', ') + '.</p>');
       } else if (!micro && r.nMax) L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b>.</p>');

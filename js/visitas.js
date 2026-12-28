@@ -182,8 +182,22 @@
     const n = (v.obstaculos || []).length;
     const r = G.ultimaEstimativa;
     $('edResumoSombra').textContent = (n ? n + ' obstáculo(s) marcado(s)' : 'Nenhum obstáculo marcado') + (v.terreno ? ', relevo calculado' : '') + '.' + (r && n ? ' Perda estimada por sombra: ' + G.num(r.perdaAnual, 1) + '% no ano.' : '');
+    const a2 = v.agua2 || {};
+    for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) if (document.activeElement !== $(i)) $(i).value = a2[k] == null ? '' : a2[k];
+    if (fichaAgua2 !== v.id) { fichaAgua2 = v.id; $('edAgua2Box').open = !!(a2.placas > 0); }
     if (window.Eletrico) window.Eletrico.preencher();
   }
+  let fichaAgua2 = null;
+  for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) $(i).addEventListener('change', () => {
+    if (!editando) return;
+    const a2 = Object.assign({}, editando.agua2 || {}); let val = G.lerNum($(i).value);
+    if (k === 'az' && val != null) val = A.mod(val, 360);
+    if (k === 'placas' && val != null) val = Math.max(0, Math.round(val));
+    a2[k] = val;
+    editando.agua2 = (a2.placas > 0 || a2.incl != null || a2.az != null) ? a2 : null;
+    if (editando.agua2 && editando.agua2.placas > 0 && editando.agua2.incl == null) { editando.agua2.incl = editando.telhado.incl != null ? editando.telhado.incl : null; if (editando.agua2.incl != null) $('edA2Incl').value = editando.agua2.incl; }
+    G.salvarVisita(); orcamento();
+  });
   let tResumo = null; // o resumo da proposta acompanha o que é digitado (com um pequeno atraso)
   const resumoDepois = () => { clearTimeout(tResumo); tResumo = setTimeout(() => { if (editando) orcamento(); }, 600); };
   for (const [i, k] of Object.entries(campos)) $(i).addEventListener('input', () => { if (!editando) return; editando[k] = $(i).value; G.salvarVisita(); if (['cliente', 'endereco', 'modulo', 'inversorModelo'].includes(k)) resumoDepois(); if (k === 'cliente') { $('faixaNome').textContent = editando.cliente || 'sem nome'; G.est.nome = editando.cliente || 'Visita'; $('chipNome').textContent = G.est.nome; } });
@@ -245,6 +259,10 @@
       L.push(`<p>Precisa de cerca de ${n(r.areaNecessaria, 0)} m² de telhado.</p>`);
     } else if (r.abaixoDoMinimo) L.push(`<p class="aviso">O consumo de ${n(v.consumo, 0)} kWh não passa do mínimo da ligação (${r.minimo} kWh): a conta não cai com placas. Confira o consumo na conta de luz.</p>`);
     else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
+    if (r.agua2) {
+      const nTot = (v.placasOrc > 0 ? Math.round(v.placasOrc) : r.placasNecessarias) || 0, n2 = Math.min(r.agua2.placas, nTot);
+      L.push(`<p>Duas águas: ${nTot - n2} ${nTot - n2 === 1 ? 'placa' : 'placas'} voltadas para o ${window.Proposta ? window.Proposta.direcao(tel.az != null ? tel.az : 0) : A.pontosCardeais(tel.az || 0)} e ${n2} para o ${window.Proposta ? window.Proposta.direcao(r.agua2.az) : A.pontosCardeais(r.agua2.az)} (a segunda água rende ${n(r.agua2.porKwp / r.agua1.porKwp * 100, 0)}% da primeira).</p>`);
+    }
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
     if (r.micro) L.push(`<p>Microinversores: <b>${r.micro.qtd} de ${n(r.micro.w, 0)} W</b> (até ${r.micro.porMicro} placas em cada; placas ${r.micro.sobrecarga >= 0 ? n(r.micro.sobrecarga, 0) + '% acima' : n(-r.micro.sobrecarga, 0) + '% abaixo'} da potência deles). Confira a potência máxima de placa na folha do micro.</p>`);

@@ -297,6 +297,14 @@
         <label>Aumento previsto (kWh/mês)<input type="number" id="edConsExtra" inputmode="decimal" step="1" placeholder="Ex.: 150"></label>
         <label>Motivo do aumento<input id="edConsExtraMotivo" autocomplete="off" placeholder="Ex.: ar-condicionado novo"></label>
       </div>
+      <details class="ele-grupo" id="edAgua2Box"><summary>Segunda água do telhado (placas em outra direção)</summary>
+        <p class="nota">Para telhado de duas águas com placas nos dois lados (por exemplo, leste e oeste). A primeira água é a dos campos acima.</p>
+        <div class="grade2">
+          <label>Inclinação (graus)<input type="number" id="edA2Incl" inputmode="decimal" step="0.5"></label>
+          <label>Voltado para (azimute)<input type="number" id="edA2Az" inputmode="decimal" step="1" placeholder="Ex.: 270 (oeste)"></label>
+          <label class="larga">Placas nesta água<input type="number" id="edA2Placas" inputmode="numeric" step="1" placeholder="Vazio = todas na primeira água"></label>
+        </div>
+      </details>
       <p class="nota" id="edTelhadoInfo"></p>
       <div class="botoes">
         <button type="button" class="btn sec" id="edMedirCam">Medir com o celular</button>

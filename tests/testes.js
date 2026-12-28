@@ -148,7 +148,27 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
     perto('Lista de material: 13 módulos', lm[0][0], 13, 0);
     perto('Lista de material: 2 pares de MC4 por string', lm.find(l => /MC4/.test(l[2]))[0], 4, 0);
     perto('Lista de material sem repetir "Inversor"', /Inversor Inversor/.test(lm.map(l => l[2]).join()) ? 1 : 0, 0, 0); }
+  { const r2 = E.calcular({ n: 12, placaW: 610, inversorKw: 6, lig: 'bi', distQuadro: 10, e: folha, n2: 6 });
+    perto('Duas águas: cada água na sua entrada', r2.arranjo.entradas.map(q => q.agua + ':' + q.placas).join() === '1:6,2:6' ? 1 : 0, 1, 0);
+    const r3 = E.calcular({ n: 12, placaW: 610, inversorKw: 6, lig: 'bi', distQuadro: 10, e: Object.assign({}, folha, { nMppt: 1 }), n2: 6 });
+    perto('Duas águas em inversor de 1 entrada avisa', r3.avisos.some(a => /duas águas/.test(a)) ? 1 : 0, 1, 0); }
   perto('Placa que não combina com o inversor avisa', r.avisos.length > 0 ? 1 : 0, 1, 0);
+}
+// Duas águas: metade das placas para o leste e metade para o oeste gera menos que tudo para o norte
+{
+  const H0 = S.montarHorizonte({ obstaculos: [] });
+  const eN = S.estimativa(H0, lat, lon, 20, 0, 2026), eL = S.estimativa(H0, lat, lon, 20, 90, 2026);
+  const base = { lat, lon, consumo: 600, ligacao: 'bi', telhado: { incl: 20, az: 90 } };
+  const so = O.dimensionar(base, eL);
+  const duas = O.dimensionar(Object.assign({}, base, { agua2: { incl: 20, az: 270, placas: 6 } }), eL);
+  perto('Duas águas leste/oeste: geração por kWp parecida com só leste', duas.porKwp / so.porKwp, 1, 0.05);
+  const nort = O.dimensionar(Object.assign({}, base, { telhado: { incl: 20, az: 0 }, agua2: { incl: 20, az: 0, placas: 6 } }), eN);
+  perto('Segunda água igual à primeira não muda a conta', nort.porKwp / O.dimensionar(Object.assign({}, base, { telhado: { incl: 20, az: 0 } }), eN).porKwp, 1, 1e-9);
+  { const soN = O.dimensionar(Object.assign({}, base, { telhado: { incl: 20, az: 0 } }), eN);
+    const mix = O.dimensionar(Object.assign({}, base, { telhado: { incl: 20, az: 0 }, agua2: { incl: 20, az: 270, placas: 5 } }), eN);
+    perto('Norte + oeste fica entre só norte e só oeste', mix.porKwp < soN.porKwp && mix.porKwp > so.porKwp ? 1 : 0, 1, 0);
+    perto('Com parte para o oeste precisa de mais placas', mix.placasNecessarias >= soN.placasNecessarias ? 1 : 0, 1, 0); }
+  perto('Parte da segunda água entre 0 e 1', duas.fracaoAgua2 > 0 && duas.fracaoAgua2 <= 1 ? 1 : 0, 1, 0);
 }
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

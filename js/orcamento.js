@@ -89,31 +89,59 @@
     const hsp = v.hsp > 0 && v.hsp < 12 ? v.hsp : PADRAO.hsp;
     const lig = v.ligacao || 'bi';
     const minimo = DISPONIBILIDADE[lig] || 50;
-    const fator = (1 - ((est && est.perdaAnual) || 0) / 100) * (((est && est.aproveitamento) || 100) / 100);
-    let porKwp = hsp * 30 * PADRAO.rendimento * fator; // kWh por mês para cada kWp
-    const r = { hsp, minimo, lig, placaW: pl.w, porKwp, fator };
-    // Com o sol médio do local (NASA), calcula mês a mês no plano do telhado, já com sombra e orientação
-    const sol = v.solLocal;
-    if (sol && Array.isArray(sol.ghi) && sol.ghi.length === 12 && est && est.rb && window.Sombra && window.Sombra.planoMensal) {
-      const dias = (window.Clima && window.Clima.DIAS) || [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      const plano = window.Sombra.planoMensal(est, sol.ghi, sol.dif);
-      // Rendimento de cada mês: com a temperatura da NASA, a placa rende menos no calor
-      // (0,86 sem calor; −0,35% por grau da célula acima de 25 °C; célula ≈ ar + 26 °C de dia). Dá perto de 0,78 no ano.
-      const rend = sol.t2m ? sol.t2m.map(t => 0.86 * (1 - 0.0035 * (t + 26 - 25))) : null;
-      const porKwpMes = plano.map((h, m) => h * dias[m] * (rend ? rend[m] : PADRAO.rendimento));
-      if (rend) r.rendimentoMes = rend;
-      porKwp = porKwpMes.reduce((a, b) => a + b, 0) / 12;
-      r.porKwp = porKwp; r.porKwpMes = porKwpMes; r.planoMes = plano;
-      r.hspPlano = plano.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
-      r.hspChao = sol.ghi.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
-      r.fonteSol = sol.fonte || 'NASA POWER';
+    // geração por kWp num plano do telhado (com sombra e orientação; mês a mês com o sol da NASA)
+    const plano = (e) => {
+      const fator = (1 - ((e && e.perdaAnual) || 0) / 100) * (((e && e.aproveitamento) || 100) / 100);
+      const p = { fator, porKwp: hsp * 30 * PADRAO.rendimento * fator };
+      const sol = v.solLocal;
+      if (sol && Array.isArray(sol.ghi) && sol.ghi.length === 12 && e && e.rb && window.Sombra && window.Sombra.planoMensal) {
+        const dias = (window.Clima && window.Clima.DIAS) || [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        const pm = window.Sombra.planoMensal(e, sol.ghi, sol.dif);
+        // Rendimento de cada mês: com a temperatura da NASA, a placa rende menos no calor
+        // (0,86 sem calor; −0,35% por grau da célula acima de 25 °C; célula ≈ ar + 26 °C de dia). Dá perto de 0,78 no ano.
+        const rend = sol.t2m ? sol.t2m.map(t => 0.86 * (1 - 0.0035 * (t + 26 - 25))) : null;
+        p.porKwpMes = pm.map((h, m) => h * dias[m] * (rend ? rend[m] : PADRAO.rendimento));
+        if (rend) p.rendimentoMes = rend;
+        p.porKwp = p.porKwpMes.reduce((a, b) => a + b, 0) / 12;
+        p.planoMes = pm;
+        p.hspPlano = pm.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
+        p.hspChao = sol.ghi.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
+        p.fonteSol = sol.fonte || 'NASA POWER';
+      }
+      return p;
+    };
+    const p1 = plano(est);
+    let porKwp = p1.porKwp; // kWh por mês para cada kWp
+    const r = { hsp, minimo, lig, placaW: pl.w, porKwp, fator: p1.fator };
+    for (const k of ['porKwpMes', 'rendimentoMes', 'planoMes', 'hspPlano', 'hspChao', 'fonteSol']) if (p1[k] != null) r[k] = p1[k];
+    // segunda água do telhado (ex.: metade para leste e metade para oeste)
+    const a2 = v.agua2, lat0 = v.lat != null ? v.lat : (window.G && window.G.est ? window.G.est.lat : null), lon0 = v.lon != null ? v.lon : (window.G && window.G.est ? window.G.est.lon : null);
+    let p2 = null;
+    if (a2 && a2.placas > 0 && a2.incl != null && a2.az != null && lat0 != null && window.Sombra && window.Sombra.estimativa) {
+      const est2 = window.Sombra.estimativa(window.Sombra.montarHorizonte(v), lat0, lon0, a2.incl, ((a2.az % 360) + 360) % 360);
+      p2 = plano(est2); p2.est = est2; r.agua2 = { placas: Math.round(a2.placas), incl: a2.incl, az: a2.az, porKwp: p2.porKwp, aproveitamento: est2.aproveitamento, perdaAnual: est2.perdaAnual };
+      r.agua1 = { porKwp: p1.porKwp };
     }
+    // mistura as duas águas pela parte das placas em cada uma
+    const misturar = (nTotal) => {
+      if (!p2 || !(nTotal > 0)) return;
+      const f2 = Math.min(r.agua2.placas, nTotal) / nTotal;
+      r.fracaoAgua2 = f2;
+      porKwp = p1.porKwp * (1 - f2) + p2.porKwp * f2; r.porKwp = porKwp;
+      if (p1.porKwpMes && p2.porKwpMes) r.porKwpMes = p1.porKwpMes.map((x, m) => x * (1 - f2) + p2.porKwpMes[m] * f2);
+      if (p1.hspPlano != null && p2.hspPlano != null) r.hspPlano = p1.hspPlano * (1 - f2) + p2.hspPlano * f2;
+      if (p1.planoMes && p2.planoMes) r.planoMes = p1.planoMes.map((x, m) => x * (1 - f2) + p2.planoMes[m] * f2);
+    };
     // consumo que vai aumentar (ar-condicionado novo, carro elétrico...) entra no dimensionamento
     const extra = v.consumo > 0 && v.consumoExtra > 0 ? v.consumoExtra : 0, cons = v.consumo > 0 ? v.consumo + extra : v.consumo;
     if (extra) r.consumoExtra = extra;
     if (cons != null && cons > 0 && cons <= minimo) r.abaixoDoMinimo = true;
     if (cons != null && cons > minimo) {
       r.compensar = Math.max(0, cons - minimo);
+      if (p2) { // duas passadas: a parte de cada água depende do total de placas
+        const n0 = v.placasOrc > 0 ? Math.round(v.placasOrc) : Math.ceil(r.compensar / p1.porKwp * 1000 / pl.w);
+        misturar(n0); if (!(v.placasOrc > 0)) misturar(Math.ceil(r.compensar / porKwp * 1000 / pl.w));
+      }
       r.kwpNecessario = r.compensar / porKwp;
       r.placasNecessarias = Math.ceil(r.kwpNecessario * 1000 / pl.w);
       r.kwpProposto = r.placasNecessarias * pl.w / 1000;
@@ -123,6 +151,8 @@
     if (cabe) { r.cabem = cabe.n; r.areaReal = cabe.areaReal; r.posicao = cabe.posicao; }
     else if (v.telhado && v.telhado.area) r.cabem = Math.floor(v.telhado.area / (pl.comp * pl.larg * 1.15));
     if (r.cabem != null) r.kwpMaximo = r.cabem * pl.w / 1000;
+    if (p2 && r.fracaoAgua2 == null) misturar(v.placasOrc > 0 ? Math.round(v.placasOrc) : (v.kwp ? Math.round(v.kwp * 1000 / pl.w) : 0));
+    if (p2 && v.placasOrc > 0) misturar(Math.round(v.placasOrc));
     const kwp = r.kwpProposto || v.kwp || null;
     if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; if (r.porKwpMes) r.geracaoMeses = r.porKwpMes.map(x => x * kwp); }
     if (r.placasNecessarias != null && r.cabem != null) r.cabeTudo = r.cabem >= r.placasNecessarias;

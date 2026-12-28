@@ -350,8 +350,9 @@
       ['Telhado', [tel.tipo, tel.incl != null ? num(tel.incl, 0) + '° de inclinação' : null, tel.az != null ? 'voltado para o ' + direcao(tel.az) : null].filter(Boolean).join(', ') || 'a confirmar'],
       ['Sombra no ano', !visitaFeita ? 'a medir na visita técnica' : est.perdaAnual >= 0.5 ? 'cerca de ' + num(est.perdaAnual, 1) + '% de perda (obstáculos medidos na visita)' : 'sem perda relevante pelos obstáculos medidos'],
       ['Aproveitamento da posição', tel.incl != null && tel.az != null ? num(est.aproveitamento, 0) + '% da melhor posição para este local' : 'calculado com o telhado voltado para o ' + (R.lat < 0 ? 'norte' : 'sul') + ' e ' + num(R.incl, 0) + '° de inclinação; confirmar na visita'],
+      dim.agua2 && R.n ? ['Duas águas', (R.n - Math.min(dim.agua2.placas, R.n)) + ' placas voltadas para o ' + direcao(R.az) + ' e ' + Math.min(dim.agua2.placas, R.n) + ' para o ' + direcao(dim.agua2.az) + ' (' + num(dim.agua2.incl, 0) + '°), com ' + num(dim.agua2.aproveitamento, 0) + '% da melhor posição. A geração já soma as duas.'] : null,
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA (' + num(dim.hspChao, 2) + ' kWh/m² por dia no chão; ' + num(dim.hspPlano, 2) + ' no plano do telhado)' : num(dim.hsp, 1) + ' horas de sol pleno por dia (média)']
-    ]);
+    ].filter(Boolean));
     // fotos do local (até 4, depois da capa)
     const fotosLocal = fotos.slice(fotos.length > 1 ? 1 : 0, 5);
     if (fotosLocal.length) {

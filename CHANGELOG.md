@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.10.0 — 28/12/2026
+- **Telhado de duas águas**: no item 1, "Segunda água do telhado" recebe a inclinação, a direção e quantas placas vão nela (por exemplo, 6 para o leste e 6 para o oeste). A geração, o número de placas, a proposta e o relatório somam as duas águas, cada uma com o seu sol e a sua sombra.
+- No projeto elétrico, cada água vai numa entrada (MPPT) própria do inversor, e o app avisa quando o inversor tem uma entrada só.
+- A janela de novidades mostra os destaques em negrito, sem os asteriscos.
+
 ## 2.9.5 — 28/12/2026
 - Projeto elétrico: aviso claro quando há poucas placas para o inversor (a tensão não chega ao mínimo) e quando são placas demais para as entradas dele.
 - Microinversores: lembrete de dividir entre as fases na ligação bifásica ou trifásica, e aviso para separar em mais de um circuito quando a corrente total passa de 40 A.

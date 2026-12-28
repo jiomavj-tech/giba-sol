@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.9.5';
+  const VERSAO = '2.10.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -578,7 +578,7 @@
       }
       if (!itens.length) return;
       const mostrar = itens.slice(0, 8);
-      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>' + (itens.length > mostrar.length ? '<p class="nota">E mais ' + (itens.length - mostrar.length) + ' melhorias.</p>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
+      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(i => '<li>' + esc(i).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</li>').join('') + '</ul>' + (itens.length > mostrar.length ? '<p class="nota">E mais ' + (itens.length - mostrar.length) + ' melhorias.</p>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
     }).catch(() => { });
   })();
 

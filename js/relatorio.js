@@ -142,6 +142,7 @@
     tabelaId([
       ['Tipo de telhado', tel.tipo], ['Inclinação', tel.incl != null ? G.graus(tel.incl, 1) : 'não medida'],
       ['Voltado para', tel.az != null ? A.pontosCardeais(tel.az) + ' (azimute ' + G.graus(tel.az, 0) + ', a partir do norte)' : 'não medida'],
+      ...(v.agua2 && v.agua2.placas > 0 && v.agua2.az != null ? [['Segunda água', v.agua2.placas + ' placas voltadas para ' + A.pontosCardeais(v.agua2.az) + ' (azimute ' + G.graus(v.agua2.az, 0) + (v.agua2.incl != null ? ', ' + G.graus(v.agua2.incl, 1) + ' de inclinação' : '') + ')']] : []),
       ['Área livre', tel.area != null ? G.num(tel.area, 1) + ' m²' : ''], ['Altura do telhado', tel.altura != null ? G.num(tel.altura, 1) + ' m' : ''],
       ['Potência pensada', v.kwp != null ? G.num(v.kwp, 2) + ' kWp' : ''], ['Consumo médio', v.consumo != null ? G.num(v.consumo, 0) + ' kWh/mês' : '']
     ]);
