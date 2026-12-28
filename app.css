@@ -284,3 +284,4 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .ger-novo .larga,.ger-novo button{grid-column:1/-1}
 .ger-novo input,.ger-novo select{width:100%}
 .ger-serv-acoes{display:flex;gap:12px;flex-shrink:0}
+.passos{padding-left:1.2em;margin:0;display:flex;flex-direction:column;gap:8px}.passos li{line-height:1.4}

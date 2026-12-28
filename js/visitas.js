@@ -175,6 +175,19 @@
     G.armarVoltar();
   }
   G.aoVoltar(() => { if (editando && G.tela === 'visitas') { fechar(); return true; } return false; });
+  // passo a passo do app inteiro (o app cresceu: um mapa do caminho de cada cliente)
+  const PASSOS = [
+    ['Na rua', 'Toque em "Salvar local do cliente" na tela do Sol: guarda o GPS, o nome, o telefone e o consumo.'],
+    ['Na visita', 'Na ficha: telhado (tipo, inclinação e direção), sombras pela câmera ("Marcar obstáculo"), fotos, o roteiro da visita e a conferência antes de subir no telhado.'],
+    ['Orçamento', 'Item 4: placas e mão de obra pelos seus preços; digite o valor do kit e a tarifa da conta.'],
+    ['Proposta', 'Gere a proposta em PDF, mostre os números na tela para o cliente e copie a mensagem para mandar no WhatsApp. Para dar opções, use "Duplicar ficha" e "Comparar as opções".'],
+    ['Fechou', '"Cliente aceitou: assinar na tela" e depois gere a proposta de novo, que sai assinada. Marque como fechado.'],
+    ['Projeto', 'Item 6: folhas da placa e do inversor (salve como modelo), diagrama unifilar, memória de cálculo, lista de material e o que mandar para a Celesc.'],
+    ['Instalação', 'Antes de ligar, anote a tensão de cada string, o isolamento, a polaridade e o aterramento. Gere o termo de entrega com a assinatura do cliente e marque como instalado.'],
+    ['Depois', 'Item 8: geração de cada mês, data da última limpeza e serviços feitos, com relatório em PDF. O filtro "Oferecer limpeza" mostra quem precisa.'],
+    ['Cópia de segurança', 'Os clientes ficam só neste celular. Faça a cópia de vez em quando e guarde no Drive ou mande para você mesmo.']
+  ];
+  if ($('btnComoUsar')) $('btnComoUsar').onclick = () => G.dialogo({ titulo: 'Como usar o Giba Sol', html: '<ol class="passos">' + PASSOS.map(([t, d]) => '<li><b>' + G.esc(t) + ':</b> ' + G.esc(d) + '</li>').join('') + '</ol>', botoes: [{ txt: 'Entendi', v: true }] });
   async function fechar() { if (editando && G.visitaReal && G.visita === editando) { try { await G.salvarVisita(true); } catch (e) { /* segue */ } } editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.21.0 — 28/12/2026
+- **Como usar, do começo ao fim**: na tela Clientes, um passo a passo em 9 itens do caminho de cada cliente no app (na rua, visita, orçamento, proposta, fechamento, projeto, instalação, depois e cópia de segurança).
+
 ## 2.20.1 — 28/12/2026
 - Os atalhos "Marcar como orçamento enviado" e "Marcar como fechado" que aparecem depois da proposta ficaram com cara de botão, mais fáceis de tocar.
 
