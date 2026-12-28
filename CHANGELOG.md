@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.6 — 28/12/2026
+- O exemplo no campo Nome do cliente agora é um nome genérico (antes era o nome de um cliente de verdade).
+
 ## 2.3.5 — 28/12/2026
 - Proposta e relatório em PDF: título, assunto e autor (Giba Soluções) gravados no arquivo, e idioma português. É o nome que aparece no leitor de PDF do cliente.
 

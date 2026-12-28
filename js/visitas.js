@@ -76,7 +76,7 @@
   async function salvarLocalRapido() {
     const r = await G.dialogo({
       titulo: 'Salvar local do cliente',
-      html: `<label>Nome do cliente<input id="qNome" autocomplete="off" placeholder="Ex.: Hamilton"></label>
+      html: `<label>Nome do cliente<input id="qNome" autocomplete="off" placeholder="Ex.: Maria da Silva"></label>
       <label>Telefone<input id="qTel" inputmode="tel" autocomplete="off"></label>
       <label>O que o cliente quer<textarea id="qObs" rows="3" placeholder="Ex.: 6 placas no telhado da garagem, conta de 450 kWh"></textarea></label>
       <label>Consumo médio (kWh/mês, se souber)<input id="qCons" inputmode="decimal"></label>
