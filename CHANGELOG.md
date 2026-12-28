@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.9.4 — 28/12/2026
+- "O que mandar para a Celesc no pedido de ligação": lista do que vai no sistema PEP (ART, diagrama unifilar, memorial dispensado, registro do inversor no INMETRO, rateio de créditos, placa de advertência e vistoria), pela instrução I-432.0004. A mesma lista sai na memória de cálculo.
+
 ## 2.9.3 — 28/12/2026
 - Termo de entrega: com a folha da placa preenchida, sai a **tensão esperada de cada string** (a 25 °C e a faixa conforme o calor) com espaço para anotar o que foi medido no multímetro antes de ligar o inversor.
 - Proposta: a linha de proteções usa o projeto elétrico (disjuntor do sistema e fusíveis quando houver).

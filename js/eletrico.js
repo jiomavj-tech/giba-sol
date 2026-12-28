@@ -186,6 +186,21 @@
     return L;
   }
 
+  // ---------- pedido de ligação na Celesc (I-432.0004) ----------
+  function celesc(r) {
+    const abaixo10 = r.pCA && r.pCA < 10;
+    return [
+      ['Onde pedir', 'No sistema PEP da Celesc, menu GD. O responsável técnico preenche o formulário de solicitação de acesso; depois de enviado, os dados não podem ser alterados (item 5.2.1).'],
+      ['ART, TRT ou RRT', 'Do projeto, com geração solar, instalação elétrica em baixa tensão e aterramento. Arquivo com o nome ART.pdf (ou TRT.pdf, RRT.pdf), em PDF de 300 dpi ou mais (item 5.2.2).'],
+      ['Diagrama unifilar', 'O diagrama simplificado deste app, sem seção de cabos (item 5.2.3).'],
+      ['Memorial descritivo', 'Dispensado para inversor que só funciona ligado à rede e sem transformador (item 5.2.4.1).'],
+      ['Certificado do inversor', abaixo10 ? 'Dispensado: inversor abaixo de 10 kW com registro no INMETRO (item 5.2.5.1). Confira o registro antes de comprar.' : 'Inversor de 10 kW ou mais: anexar certificados de anti-ilhamento (IEC 62116), interface com a rede (IEC 61727), harmônicos e cintilação, de laboratório acreditado (item 5.2.5.2), se não tiver registro no INMETRO.'],
+      ['Outras unidades', 'Se o crédito for dividido com outras unidades, informar quais e o percentual de cada uma no pedido (item 5.2.1.2).'],
+      ['Placa de advertência', 'Fixar junto ao padrão de entrada antes da vistoria: "CUIDADO – RISCO DE CHOQUE ELÉTRICO – GERAÇÃO PRÓPRIA", em PVC de 1 mm, sem adesivo (item 7.2).'],
+      ['Vistoria', 'A ART precisa cobrir também a verificação final da instalação (NBR 5410, seção 7). Depois da vistoria a Celesc troca o medidor pelo bidirecional (item 5.3.1).']
+    ];
+  }
+
   // ---------- dados da ficha ----------
   function entrada(v) {
     const R = window.Proposta.numeros(v), d = R.dim;
@@ -354,6 +369,7 @@
     }
     const lista = material(x, r);
     if (lista.length) { titulo('Lista de material'); tabela(lista.map(l => [l[0] + ' ' + l[1], l[2]])); par('Quantidades de cabo com 10% de sobra. A estrutura vai como kit pelo número de placas: confira com o fornecedor o tamanho dos trilhos para o desenho do telhado.', 8.5, SUAVE); }
+    titulo('Pedido de ligação na Celesc'); tabela(celesc(r)); par('Conforme a Celesc I-432.0004 na versão de outubro de 2020 publicada no site da Celesc; confira se saiu revisão mais nova.', 8.5, SUAVE);
     titulo('Referências');
     par('ABNT NBR 16690:2019 (instalações elétricas de arranjos fotovoltaicos); ABNT NBR 5410:2004 (instalações elétricas de baixa tensão); Celesc I-432.0004 (conexão de micro e minigeração). Os valores são uma conferência de projeto feita a partir das folhas dos equipamentos: o responsável técnico confere antes de assinar a ART.', 8.5, SUAVE);
     const n = pdf.getNumberOfPages();
@@ -488,6 +504,11 @@
       try { await navigator.clipboard.writeText(txt); G.aviso('Lista de material copiada. Cole no WhatsApp do fornecedor.'); }
       catch (err) { await G.dialogo({ titulo: 'Lista de material', html: '<textarea rows="12" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
     };
+    $('elCelesc').onclick = async (ev) => {
+      ev.preventDefault(); const v = atual(); if (!v) return;
+      let r = {}; try { r = calcular(entrada(v)); } catch (err) { r = {}; }
+      await G.dialogo({ titulo: 'O que mandar para a Celesc', html: '<ul class="lista-ele">' + celesc(r).map(l => '<li><b>' + G.esc(l[0]) + ':</b> ' + G.esc(l[1]) + '</li>').join('') + '</ul><p class="nota">Conforme a instrução I-432.0004 da Celesc (conexão de micro e minigeração), na versão de outubro de 2020 publicada no site da Celesc. Confira se saiu revisão mais nova. A lista também sai na memória de cálculo.</p>', botoes: [{ txt: 'Fechar', v: true }] });
+    };
     $('edUnifilar').onclick = () => gerarPDF('unifilar');
     $('edMemoria').onclick = () => gerarPDF('memoria');
     async function gerarPDF(tipo) {
@@ -509,6 +530,6 @@
     window.Eletrico.preencher = preencher; window.Eletrico.mostrar = mostrar;
   }
 
-  window.Eletrico = { calcular, arranjar, material, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
+  window.Eletrico = { calcular, arranjar, material, celesc, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciarTela();
 })();
