@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.6 — 28/12/2026
+- Duas águas: a geração da proposta usa exatamente o número de placas sugerido, para os números da ficha e da proposta baterem.
+
 ## 2.10.5 — 28/12/2026
 - **Duplicar ficha**: cria "Cliente (opção B)", "(opção C)"… com o mesmo telhado, sombras, fotos, consumo e projeto, para montar outra opção (outro inversor, mais placas, micro ou central) sem mexer na original. A proposta da cópia ganha número próprio.
 

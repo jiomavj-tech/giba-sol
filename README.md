@@ -16,6 +16,8 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - **Sombras:** carta solar (diagrama polar) com os obstáculos e o relevo em volta, horários de sombra no inverno, equinócio e verão, perda estimada por sombra no ano e mês a mês, quanto a orientação do telhado aproveita do ideal, e os dados prontos para o **PVGIS** (inclusive o horizonte em 36 valores).
 - **Clientes:** salvar o local do cliente com um toque (GPS, nome, telefone, pedido e consumo; endereço automático), lista com busca, distância, rota e envio da localização, clientes no mapa e planilha.
 - **Orçamento rápido:** contorno do telhado no satélite, placas que cabem, placas e kWp para o consumo (descontando o mínimo da ligação) e geração estimada.
+- **Na visita:** roteiro com 11 pontos para conferir no local (sai no relatório), índice no topo da ficha para pular entre as partes, e duplicar a ficha para montar outra opção para o mesmo cliente.
+- **Instalação:** tensão em aberto esperada de cada string, com a medida anotada no dia e conferida, no termo de entrega.
 - **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura).
 
 ## Precisão

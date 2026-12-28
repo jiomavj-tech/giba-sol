@@ -153,6 +153,7 @@
     if (r.cabem != null) r.kwpMaximo = r.cabem * pl.w / 1000;
     if (p2 && r.fracaoAgua2 == null) misturar(v.placasOrc > 0 ? Math.round(v.placasOrc) : (v.kwp ? Math.round(v.kwp * 1000 / pl.w) : 0));
     if (p2 && v.placasOrc > 0) misturar(Math.round(v.placasOrc));
+    else if (p2 && r.placasNecessarias) misturar(r.placasNecessarias); // a geração bate com as placas que vão na proposta
     const kwp = r.kwpProposto || v.kwp || null;
     if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; if (r.porKwpMes) r.geracaoMeses = r.porKwpMes.map(x => x * kwp); }
     if (r.placasNecessarias != null && r.cabem != null) r.cabeTudo = r.cabem >= r.placasNecessarias;
