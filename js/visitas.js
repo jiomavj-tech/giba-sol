@@ -170,9 +170,10 @@
       <label>Telefone<input id="qTel" inputmode="tel" autocomplete="off"></label>
       <label>O que o cliente quer<textarea id="qObs" rows="3" placeholder="Ex.: 6 placas no telhado da garagem, conta de 450 kWh"></textarea></label>
       <label>Consumo médio (kWh/mês, se souber)<input id="qCons" inputmode="decimal"></label>
+      <label>Marcar a visita para (opcional)<input type="date" id="qData"></label>
       <label class="check"><input type="checkbox" id="qGPS" checked> Pegar o GPS agora (estou no cliente)</label>
       <p class="nota">Sem GPS, salva o local que está no app: ${G.esc(G.est.nome || '')} (${G.num(G.est.lat, 4)}, ${G.num(G.est.lon, 4)}).</p>`,
-      botoes: [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar', v: () => ({ nome: $('qNome').value.trim(), tel: $('qTel').value.trim(), obs: $('qObs').value.trim(), cons: G.lerNum($('qCons').value), gps: $('qGPS').checked }) }]
+      botoes: [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar', v: () => ({ nome: $('qNome').value.trim(), tel: $('qTel').value.trim(), obs: $('qObs').value.trim(), cons: G.lerNum($('qCons').value), data: $('qData').value || '', gps: $('qGPS').checked }) }]
     });
     if (!r) return null;
     let lat = G.est.lat, lon = G.est.lon, prec = null;
@@ -180,7 +181,8 @@
       try { const c = await G.pegarGPS(); lat = +c.latitude.toFixed(6); lon = +c.longitude.toFixed(6); prec = Math.round(c.accuracy); G.ultimoGPS = { lat, lon }; }
       catch (e) { G.aviso(e.message + ' Salvei o local que estava no app.', 6000); }
     }
-    const v = await criar({ cliente: r.nome, telefone: r.tel, observacoes: r.obs, consumo: r.cons, lat, lon, precisaoGPS: prec });
+    // com data marcada, o cliente entra como Visitar naquele dia (aparece em Hoje/Amanhã e no número da aba)
+    const v = await criar(Object.assign({ cliente: r.nome, telefone: r.tel, observacoes: r.obs, consumo: r.cons, lat, lon, precisaoGPS: prec }, r.data ? { dataVisita: r.data, situacao: 'visitar' } : {}));
     G.setLocal(lat, lon, r.nome || 'Cliente');
     G.aviso('Local de ' + (r.nome || 'cliente') + ' salvo' + (prec ? ' (GPS ±' + prec + ' m)' : '') + '.');
     // endereço pelo GPS, sem travar

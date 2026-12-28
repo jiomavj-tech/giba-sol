@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.32.0 — 28/12/2026
+- **Marcar a visita ao salvar o local**: a janela "Salvar local do cliente" tem o campo "Marcar a visita para". Com a data, o cliente já entra como Visitar naquele dia.
+
 ## 2.31.2 — 28/12/2026
 - O número de visitas de hoje na aba Clientes se refaz quando você volta para o app, mesmo que ele tenha ficado aberto de um dia para o outro.
 
