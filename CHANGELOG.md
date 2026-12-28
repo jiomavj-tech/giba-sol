@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.25.1 — 28/12/2026
+- Planilha dos clientes ganhou a coluna "Instalado em".
+
 ## 2.25.0 — 28/12/2026
 - **Data da instalação**: ao marcar um cliente como "Instalado" (pela situação ou pelo termo de entrega), a ficha guarda a data; no item 8 dá para corrigir, inclusive para clientes antigos. Sem limpeza anotada, a conta dos 6 meses parte da instalação: o cliente entra em "Oferecer limpeza", a mensagem fala da primeira limpeza e o lembrete na agenda funciona.
 
