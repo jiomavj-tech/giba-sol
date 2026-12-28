@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.24.4 — 28/12/2026
+- Termo de entrega: depois das orientações, diz por volta de quando fazer a primeira limpeza das placas (6 meses depois da entrega) e que a Giba Soluções pode fazer.
+
 ## 2.24.3 — 28/12/2026
 - Ao voltar para o app depois de um tempo em segundo plano, ele procura versão nova (no máximo a cada 10 minutos) e mostra o aviso para atualizar, sem precisar fechar e abrir.
 

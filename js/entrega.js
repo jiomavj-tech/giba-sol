@@ -214,6 +214,10 @@
     /* 3. Orientações */
     titulo('Orientações para o dia a dia', 60);
     lista(String(cfg.orientacoes || '').split('\n').map(x => x.trim()).filter(Boolean));
+    if (window.Desempenho) {
+      const h = new Date(), hIso = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+      paragrafo('Primeira limpeza das placas recomendada por volta de ' + window.Desempenho.proximaLimpeza(hIso).split('-').reverse().join('/') + ' (perto do mar, a cada 6 meses). A ' + cfg.empresa + ' pode fazer, é só chamar.', 9.5);
+    }
 
     /* Fotos */
     const grade = recentes.slice(1, 5);
