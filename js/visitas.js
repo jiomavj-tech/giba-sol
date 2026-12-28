@@ -51,6 +51,14 @@
     const p = previsto(v, calcular); if (!p) return null;
     try { return window.Desempenho.comparar(v.geracaoReal, p) || null; } catch (e) { return null; }
   }
+  // proposta enviada e já vencida: bom momento para dar um retorno ao cliente
+  function retornoTxt(v) {
+    if ((v.situacao || 'orcar') !== 'enviado') return '';
+    const ult = (v.propostas || []).slice(-1)[0]; if (!ult || !ult.em) return '';
+    const dias = (window.Orcamento.dadosProposta().validadeDias || 15), vence = ult.em + dias * 864e5;
+    if (Date.now() < vence) return '<small>Proposta vale até ' + G.esc(G.data(vence)) + '</small>';
+    return '<small class="ger-baixa">Proposta venceu em ' + G.esc(G.data(vence)) + ' · vale um retorno</small>';
+  }
   const limpVencida = (v) => !!(window.Desempenho && window.Desempenho.limpezaVencida && window.Desempenho.limpezaVencida(v));
   const gerAbaixo = (v) => { const c = gerComp(v); return (!!c && c.situacao !== 'bom') || limpVencida(v); };
   function gerTxt(v) {
@@ -94,7 +102,7 @@
       <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
-      ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}</button>
+      ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}${retornoTxt(v)}</button>
       ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
     }).join('') || (lista.length ? '<li class="nota">Nenhum cliente ' + (q ? 'com essa busca' : 'neste filtro') + '.</li>' : '');
     completarPrevistos();

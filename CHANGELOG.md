@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.22.0 — 28/12/2026
+- **Retorno das propostas**: na lista de clientes, quem está com "Orçamento enviado" mostra até quando a proposta vale e, depois que ela vence, "Proposta venceu em… · vale um retorno", em vermelho.
+
 ## 2.21.2 — 28/12/2026
 - Planilha dos clientes: o botão mostra "Montando a planilha… X de Y" enquanto calcula, e a tela não trava. Cada cliente é calculado uma vez só (antes eram três), então a planilha também sai mais rápido.
 
