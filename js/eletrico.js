@@ -332,7 +332,7 @@
     const linhas = [
       (v.inversorModelo ? v.inversorModelo + ' · ' : '') + pinst,
       'Saída ' + (r.fases === 'tri' ? 'trifásica 380 V' : 'monofásica 220 V') + ', 60 Hz, sem transformador',
-      'Com registro no INMETRO (NBR 16149 e 16150)',
+      r.pCA >= 10 ? 'Certificados de anti-ilhamento e interface com a rede (IEC 62116 e 61727)' : 'Com registro no INMETRO (NBR 16149 e 16150)',
       'Proteções internas: 27, 59, 81U, 81O, 25 e 78 (anti-ilhamento)'
     ];
     f(7.6, 'normal'); linhas.forEach((t, i) => pdf.text(pdf.splitTextToSize(t, bw - 8)[0], bx + 4, yf + 10.5 + i * 4.3));
@@ -344,15 +344,19 @@
       if (r.fusivel) { pdf.rect(xFV - 1.5, yf + 12, 3, 6); pdf.line(xFV, yf + 12, xFV, yf + 18); f(8, 'normal'); pdf.text('Fusíveis de string ' + r.fusivel + ' A', xFV - 4, yf + 16, { align: 'right' }); pdf.line(xFV, yf, xFV, yf + 12); pdf.line(xFV, yf + 18, xFV, yf + 22); yf += 22; }
       else { pdf.line(xFV, yf, xFV, yf + 16); yf += 16; }
     } else { pdf.line(xFV, yf, xFV, yf + 8); yf += 8; }
-    // arranjo
-    const ah = 27; pdf.setFillColor(255, 255, 255); pdf.rect(bx, yf, bw, ah);
-    f(9, 'bold', AZUL); pdf.text('ARRANJO FOTOVOLTAICO', bx + 4, yf + 6);
+    // arranjo (a caixa cresce com o texto)
     f(7.6, 'normal');
-    pdf.text(r.n + ' módulos de ' + nf(x.placaW, 0) + ' Wp = ' + nf(r.kwp, 2) + ' kWp' + (v.modulo ? ' (' + v.modulo + ')' : ''), bx + 4, yf + 11.5, { maxWidth: bw - 8 });
-    const arr = r.arranjo ? r.arranjo.entradas.map((en, i) => 'MPPT ' + (i + 1) + ': ' + en.strings + ' × ' + en.placas + ' módulos').join(' · ') : (r.micro ? 'Até ' + (x.micro.porMicro || 4) + ' módulos por microinversor' : '');
-    if (arr) pdf.text(pdf.splitTextToSize(arr, bw - 8), bx + 4, yf + 16.5);
-    for (let i = 0; i < Math.min(8, r.n); i++) { pdf.setFillColor(...AZUL); pdf.rect(bx + 4 + i * 9.6, yf + 19.5, 8.4, 5, 'F'); }
-    pdf.setDrawColor(...TEXTO); f(7, 'normal', SUAVE); pdf.text('Estrutura aterrada', bx + bw - 4, yf + 6, { align: 'right' });
+    const tMod = pdf.splitTextToSize(r.n + ' módulos de ' + nf(x.placaW, 0) + ' Wp = ' + nf(r.kwp, 2) + ' kWp' + (v.modulo ? ' (' + v.modulo + ')' : ''), bw - 8);
+    const arr = r.arranjo ? r.arranjo.entradas.map((en, i) => 'MPPT ' + (i + 1) + ': ' + (en.strings > 1 ? en.strings + ' × ' : '') + en.placas + ' módulos' + (en.agua ? ' (água ' + en.agua + ')' : '')).join(' · ') : (r.micro ? 'Até ' + (x.micro.porMicro || 4) + ' módulos por microinversor' : '');
+    const tArr = arr ? pdf.splitTextToSize(arr, bw - 8) : [];
+    const ah = 15 + (tMod.length + tArr.length) * 3.9;
+    pdf.setFillColor(255, 255, 255); pdf.rect(bx, yf, bw, ah);
+    f(9, 'bold', AZUL); pdf.text('ARRANJO FOTOVOLTAICO', bx + 4, yf + 6);
+    f(7, 'normal', SUAVE); pdf.text('Estrutura aterrada', bx + bw - 4, yf + 6, { align: 'right' });
+    f(7.6, 'normal'); let yt = yf + 10.8;
+    for (const l of tMod.concat(tArr)) { pdf.text(l, bx + 4, yt); yt += 3.9; }
+    for (let i = 0; i < Math.min(8, r.n); i++) { pdf.setFillColor(...AZUL); pdf.rect(bx + 4 + i * 9.6, yt - 1.2, 8.4, 4.2, 'F'); }
+    pdf.setDrawColor(...TEXTO);
     yf += ah;
     // potências e notas, na coluna da direita (ao lado da rede e do medidor)
     const cx = 120, cw = W - M - cx; let yn = 34;

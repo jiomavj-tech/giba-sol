@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.10.12 — 28/12/2026
+- Diagrama unifilar: a caixa das placas cresce com o texto (sistemas grandes, duas águas e várias entradas não ficam mais com letras por cima). Inversor de 10 kW ou mais aparece com os certificados de anti-ilhamento e interface com a rede, como a Celesc pede.
+- Conferido com 400 clientes salvos: a lista abre em menos de 1 segundo e a busca responde na hora.
+
 ## 2.10.11 — 28/12/2026
 - **Ensaios no dia da instalação** (NBR 16274): além da tensão de cada string, anote a resistência de isolamento do arranjo (o app aprova acima de 1 MΩ) e marque polaridade e continuidade do aterramento. Tudo sai no termo de entrega.
 
