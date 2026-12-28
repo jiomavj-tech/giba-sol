@@ -164,9 +164,9 @@
     ly += 2; fonte(8.5, 'normal', SUAVE);
     pdf.text(pdf.splitTextToSize('O centro é o sol a pino (90°) e a borda é o horizonte. Norte em cima. As linhas finas mostram as horas do relógio.', W - M - lx), lx, ly);
     y += lado + 6;
-    const linhaDia = (nome, te) => { const d = A.diaSolar(te, lat, lon, tz); return [nome + ' · ' + G.data(te, tz, true), d.nascer ? G.hora(d.nascer) + ' (' + G.graus(d.azNascer, 0) + ')' : '—', G.hora(d.meioDia) + ' (' + G.graus(d.elMeioDia, 0) + ')', d.por ? G.hora(d.por) + ' (' + G.graus(d.azPor, 0) + ')' : '—', G.duracao(d.duracao)]; };
-    tabela(['Dia', 'Nascer (direção)', 'Meio-dia (altura)', 'Pôr (direção)', 'Duração'],
-      [linhaDia(sul ? 'Inverno' : 'Verão', est.junho), linhaDia('Equinócio', est.marco), linhaDia(sul ? 'Verão' : 'Inverno', est.dezembro), linhaDia('Dia da visita', tVis)], [34, 30, 30, 30, 22]);
+    const linhaDia = (nome, te) => { const d = A.diaSolar(te, lat, lon, tz); return [nome + ' · ' + G.data(te, tz, true), d.nascer ? G.hora(d.nascer) + ' (' + G.graus(d.azNascer, 0) + ')' : '—', G.hora(d.meioDia) + ' (' + G.graus(d.elMeioDia, 0) + ')', d.por ? G.hora(d.por) + ' (' + G.graus(d.azPor, 0) + ')' : '—', G.duracao(d.duracao), d.util && d.util.sobe && d.util.desce ? G.hora(d.util.sobe) + ' às ' + G.hora(d.util.desce) : '—']; };
+    tabela(['Dia', 'Nascer (direção)', 'Meio-dia (altura)', 'Pôr (direção)', 'Duração', 'Sol útil (acima de 15°)'],
+      [linhaDia(sul ? 'Inverno' : 'Verão', est.junho), linhaDia('Equinócio', est.marco), linhaDia(sul ? 'Verão' : 'Inverno', est.dezembro), linhaDia('Dia da visita', tVis)], [32, 26, 26, 26, 22, 26]);
 
     /* ---------- 4. Sombreamento ---------- */
     titulo('Sombreamento');

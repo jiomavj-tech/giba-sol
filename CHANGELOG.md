@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.29.1 — 28/12/2026
+- Relatório de visita técnica: a tabela da trajetória do sol ganhou a coluna "Sol útil (acima de 15°)" no inverno, no equinócio, no verão e no dia da visita.
+
 ## 2.29.0 — 28/12/2026
 - **Visita na agenda**: na ficha de quem está como Visitar e já tem data, o botão "Pôr a visita na agenda" gera um lembrete do dia, com endereço, telefone e o ponto no mapa, que abre na agenda do celular.
 
