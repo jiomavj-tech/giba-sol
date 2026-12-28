@@ -195,5 +195,17 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('Lembrete de limpeza recente fica em 6 meses', D2.diaLembrete('2026-12-01', h) === '2027-06-01' ? 1 : 0, 1, 0);
   perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
+// Listas de conferência: chaves únicas (cada caixinha guarda numa chave própria da ficha)
+{
+  const O2 = window.Orcamento;
+  for (const [nome, l] of [['roteiro', O2.ROTEIRO], ['segurança', O2.SEGURANCA]]) {
+    perto('Chaves do ' + nome + ' sem repetir', new Set(l.map(x => x[0])).size, l.length, 0);
+  }
+  // preços que o Jio definiu: não mudar sem ele pedir
+  perto('Preço padrão: cerâmica 400 por placa', O2.PRECOS_PADRAO.porTipo['Cerâmica'], 400, 0);
+  perto('Preço padrão: fibrocimento 300 por placa', O2.PRECOS_PADRAO.porTipo['Fibrocimento'], 300, 0);
+  perto('Preço padrão: inversor 800', O2.PRECOS_PADRAO.inversor.valor, 800, 0);
+  perto('Preço padrão: inversor incluso até 10 m', O2.PRECOS_PADRAO.inversor.incluso, 10, 0);
+}
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);
