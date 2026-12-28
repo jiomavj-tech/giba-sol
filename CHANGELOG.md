@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## 2.8.3 — 28/12/2026
+- Depois de cada atualização, o app mostra uma vez as novidades. Resumo do que chegou nesta noite:
+- Proposta comercial em PDF com a sua logo: geração mês a mês, conta sem e com o sistema, retorno, financiamento, garantias e aceite. Botão na ficha, item 5.
+- Resumo da proposta em 1 página, para mandar rápido no WhatsApp.
+- Termo de entrega da instalação, no bloco Relatório e entrega da ficha.
+- Botão e QR code do WhatsApp nas propostas, com o número da proposta já escrito.
+- Na ficha: tarifa calculada pela conta de luz, central ou microinversores, aviso do disjuntor de entrada e aumento de consumo previsto.
+- Em Clientes > Dados da proposta: logo, CNPJ, textos, financiamento e Fio B. Vale a pena conferir uma vez.
+- A mão de obra continua pelos seus preços (cerâmica R$ 400, fibrocimento R$ 300, inversor R$ 800) e não aparece separada para o cliente.
+
 ## 2.8.2 — 28/12/2026
 - Dados da proposta: campos separados em 4 partes com título (Empresa, Textos da proposta, Termo de entrega, Cálculo, financiamento e Fio B), para achar mais rápido.
 

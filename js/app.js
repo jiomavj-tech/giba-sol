@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.8.2';
+  const VERSAO = '2.8.3';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -562,6 +562,25 @@
   setInterval(() => { if (G.est.agora && !document.hidden) { atualizarTopo(); if (G.tela === 'sol') telaSol(); } }, 30000);
   window.addEventListener('resize', () => { if (G.tela === 'sol') { grafico(); mundo(); } if (G.tela === 'carta') telaCarta(); });
   $('versaoApp').textContent = VERSAO;
+  // Novidades: depois de uma atualização, mostra uma vez o que mudou desde a última versão vista
+  (function novidades() {
+    // quem já usava o app antes desta função (tem estado salvo) vê as novidades mais recentes uma vez
+    const vista = D.ler('versaoVista', null) || (salvo ? '0.0.0' : null);
+    D.gravar('versaoVista', VERSAO);
+    if (!vista || vista === VERSAO) return; // primeira vez no aparelho, ou nada novo
+    const n = (t) => t.split('.').map(Number), maior = (a, b) => { const x = n(a), y = n(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+    fetch('CHANGELOG.md').then(r => r.ok ? r.text() : '').then(txt => {
+      const itens = [];
+      for (const bloco of txt.split(/^## /m).slice(1)) {
+        const ver = bloco.split(/\s/)[0];
+        if (!/^\d+\.\d+\.\d+$/.test(ver) || !maior(ver, vista)) continue;
+        bloco.split('\n').filter(l => l.startsWith('- ')).forEach(l => itens.push(l.slice(2)));
+      }
+      if (!itens.length) return;
+      const mostrar = itens.slice(0, 8);
+      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>' + (itens.length > mostrar.length ? '<p class="nota">E mais ' + (itens.length - mostrar.length) + ' melhorias.</p>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
+    }).catch(() => { });
+  })();
 
   // Volta à visita que estava aberta
   const ativa = D.ler('ativa', null);
