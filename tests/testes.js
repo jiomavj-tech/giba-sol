@@ -108,6 +108,8 @@ const finB = O.financeiro({ ano: 2029, consumoMes: new Array(12).fill(500), mini
 total++; if (finA.retornoAnos > finB.retornoAnos) console.log('ok    Fio B subindo (2026→2029) alonga o retorno'); else { falhas++; console.log('FALHA Fio B', finA.retornoAnos, finB.retornoAnos); }
 perto('Disjuntor 40 A mono libera 8,8 kW', O.dimensionar({ consumo: 400, ligacao: 'mono', disjuntor: 40 }, { perdaAnual: 0 }).limiteRede, 8.8, 0.01);
 perto('Disjuntor 50 A bi libera 22 kW', O.dimensionar({ consumo: 400, ligacao: 'bi', disjuntor: 50 }, { perdaAnual: 0 }).limiteRede, 22, 0.01);
+// TIR: investimento 1000 com 25 anos de 100 por ano dá cerca de 8,8% ao ano
+perto('TIR de 25 anos', O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 0, geracaoMes: new Array(12).fill(500), tarifa: 100 / 6000, investimento: 1000, cfg: { degradacao: 0, reajuste: 0 } }).tir, 8.78, 0.05);
 perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

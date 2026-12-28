@@ -55,6 +55,7 @@
       lin.push(['Economia por ano', brl(r.fin.economiaAno)]);
     }
     if (r.fin && r.fin.retornoAnos != null) lin.push(['Retorno do investimento', 'cerca de ' + num(r.fin.retornoAnos, 1) + ' anos']);
+    if (r.fin && r.fin.tir != null && r.fin.tir < 200) lin.push(['Rendimento', 'cerca de ' + num(r.fin.tirMes, 1) + '% ao mês']);
     L.push('<table class="prop-tab">' + lin.map(([a, b]) => '<tr><td>' + G.esc(a) + '</td><td>' + G.esc(b) + '</td></tr>').join('') + '</table>');
     L.push('<div class="botoes"><button type="button" class="btn sec" data-placas="-1">− 1 placa</button><button type="button" class="btn sec" data-placas="1">+ 1 placa</button>' + (v.placasOrc > 0 ? '<button type="button" class="btn sec" data-placas="0">Voltar às sugeridas</button>' : '') + '</div>');
     const falta = [];
@@ -368,6 +369,7 @@
       if (f.kwhGerado) linhasInv.push(['Custo de cada kWh gerado', brl(f.kwhGerado, 4) + ' (investimento dividido pela geração de 25 anos)']);
       if (f.retornoAnos != null) linhasInv.push(['Retorno do investimento', 'cerca de ' + num(f.retornoAnos, 1) + ' anos', true]);
       if (f.economia25 != null) linhasInv.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);
+      if (f.tir != null && f.tir < 200) linhasInv.push(['Rendimento do investimento', 'cerca de ' + num(f.tirMes, 1) + '% ao mês (' + num(f.tir, 0) + '% ao ano), pela economia na conta em 25 anos']);
     }
     if (linhasInv.length) tabelaId(linhasInv, 78);
     else paragrafo('Investimento e economia a informar.');

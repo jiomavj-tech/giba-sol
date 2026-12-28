@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.2.5 — 28/12/2026
+- Proposta e ficha: Rendimento do investimento (taxa interna de retorno da economia de 25 anos, ao mês e ao ano), para o cliente comparar com uma aplicação.
+- Ficha: nomes da ligação mais curtos (Mono, Bi, Tri), que não cortam mais na tela do celular.
+
 ## 2.2.4 — 28/12/2026
 - Ficha: lista das propostas geradas para o cliente (número, versão, data, kWp e valor), para lembrar o que já foi mandado.
 - Depois de gerar a proposta, botão Marcar como orçamento enviado (a situação só muda se você tocar).

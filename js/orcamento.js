@@ -299,7 +299,13 @@
         eco += ecoAno; fluxo.push(eco - f.investimento);
       }
     }
-    if (fluxo.length) r.fluxo = fluxo;
+    if (fluxo.length) {
+      r.fluxo = fluxo;
+      // taxa interna de retorno: os juros ao ano que o dinheiro investido renderia, pela economia de 25 anos
+      const anual = fluxo.map((x, i) => x - (i ? fluxo[i - 1] : -f.investimento));
+      const vpl = (t) => anual.reduce((s, e, i) => s + e / Math.pow(1 + t, i + 1), -f.investimento);
+      if (vpl(0) > 0) { let lo = 0, hi = 5; for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (vpl(mid) > 0) lo = mid; else hi = mid; } r.tir = (lo + hi) / 2 * 100; r.tirMes = (Math.pow(1 + r.tir / 100, 1 / 12) - 1) * 100; }
+    }
     r.geracao25 = ger25;
     if (f.investimento > 0) {
       r.investimento = f.investimento;
