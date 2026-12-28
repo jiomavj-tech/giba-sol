@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.10.7';
+  const VERSAO = '2.10.8';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 

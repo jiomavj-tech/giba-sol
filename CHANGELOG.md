@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.8 — 28/12/2026
+- **Comparar as opções deste cliente**: com a ficha duplicada (opção B, C…), um botão mostra lado a lado placas, inversor, geração, investimento, economia e retorno de cada opção, e gera um PDF de 1 página para mostrar ao cliente.
+
 ## 2.10.7 — 28/12/2026
 - **Copiar dados para o pedido na Celesc**: titular, UC, endereço, coordenadas, ligação, potência de geração, módulos, inversores, área e geração prevista, prontos para digitar no formulário do PEP. Também saem na memória de cálculo.
 

@@ -185,6 +185,7 @@
     const a2 = v.agua2 || {};
     for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) if (document.activeElement !== $(i)) $(i).value = a2[k] == null ? '' : a2[k];
     if (fichaAgua2 !== v.id) { fichaAgua2 = v.id; $('edAgua2Box').open = !!(a2.placas > 0); }
+    mostrarComparar();
     $('edRoteiro').querySelectorAll('input[data-r]').forEach(i => { i.checked = !!(v.roteiro && v.roteiro[i.dataset.r]); }); contarRoteiro();
     if (window.Eletrico) window.Eletrico.preencher();
   }
@@ -455,6 +456,50 @@
   $('edMedirCam').onclick = () => G.medirTelhado();
   $('edMedirMapa').onclick = () => { G.irPara('mapa'); window.MapaGiba.ferramenta('telhado'); };
   $('edVerSombras').onclick = () => G.irPara('carta');
+  // Comparar as opções (fichas duplicadas) do mesmo cliente
+  const baseNome = (n) => String(n || '').replace(/\s*\(opção [A-Z]\)$/, '').trim();
+  async function opcoesDoCliente(v) {
+    const b = baseNome(v.cliente); if (!b) return [];
+    return (await D.Visitas.todas()).filter(x => baseNome(x.cliente) === b).sort((a, c) => String(a.cliente).localeCompare(String(c.cliente), 'pt-BR'));
+  }
+  async function mostrarComparar() { const v = editando; if (!v) return; $('edComparar').hidden = (await opcoesDoCliente(v)).length < 2; }
+  function linhaOpcao(x) {
+    const R = window.Proposta.numeros(x), f = R.fin || {}, brl = (n) => n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const inv = R.dim && R.dim.micro ? R.dim.micro.qtd + ' micro' : (x.inversorModelo || (R.dim && R.dim.inversorKw ? G.num(R.dim.inversorKw, 1) + ' kW' : '—'));
+    const nome = (x.cliente.match(/\(opção ([A-Z])\)$/) || [, 'A'])[1];
+    return { nome: 'Opção ' + nome, placas: R.n ? R.n + ' × ' + G.num(R.pl.w, 0) + ' W (' + G.num(R.kwp, 2) + ' kWp)' : '—', inv, investimento: brl(R.investimento), economia: brl(f.economiaAno), retorno: f.retornoAnos != null ? G.num(f.retornoAnos, 1).replace(',0', '') + ' anos' : '—', geracao: f.geracaoAno ? G.num(f.geracaoAno / 12, 0) + ' kWh/mês' : '—', e25: brl(f.economia25) };
+  }
+  $('edComparar').onclick = async () => {
+    const v = editando; if (!v) return;
+    const ops = (await opcoesDoCliente(v)).map(linhaOpcao);
+    const lin = [['Placas', 'placas'], ['Inversor', 'inv'], ['Geração média', 'geracao'], ['Investimento', 'investimento'], ['Economia no 1º ano', 'economia'], ['Retorno', 'retorno'], ['Economia em 25 anos', 'e25']];
+    const tab = '<table class="tab-ele"><tr><th></th>' + ops.map(o => '<th>' + G.esc(o.nome) + '</th>').join('') + '</tr>' + lin.map(([t, k]) => '<tr><td><b>' + t + '</b></td>' + ops.map(o => '<td>' + G.esc(o[k]) + '</td>').join('') + '</tr>').join('') + '</table>';
+    const r = await G.dialogo({ titulo: 'Opções de ' + baseNome(v.cliente), html: '<div style="overflow-x:auto">' + tab + '</div><p class="nota">Sem investimento ou tarifa preenchidos, a economia e o retorno ficam em branco.</p>', botoes: [{ txt: 'Fechar', v: false, sec: true }, { txt: 'PDF para o cliente', v: true }] });
+    if (!r) return;
+    try {
+      const { jsPDF } = await window.Relatorio.carregarJsPDF(), cfg = window.Orcamento.dadosProposta();
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: ops.length > 3 ? 'landscape' : 'portrait' });
+      pdf.setProperties({ title: 'Comparação de opções – ' + baseNome(v.cliente), author: cfg.empresa, creator: 'Giba Sol' });
+      const W = pdf.internal.pageSize.getWidth(), M = 16, LW = W - 2 * M;
+      pdf.setFillColor(14, 42, 71); pdf.rect(0, 0, W, 10, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setTextColor(255, 255, 255); pdf.text(cfg.empresa.toUpperCase(), M, 6.6);
+      pdf.setTextColor(14, 42, 71); pdf.setFontSize(15); pdf.text('Opções de sistema de energia solar', M, 22);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(100, 112, 125); pdf.text(baseNome(v.cliente) + ' · ' + G.data(Date.now()), M, 28);
+      const c1 = 44, cw = (LW - c1) / ops.length; let y = 38;
+      pdf.setFillColor(14, 42, 71); pdf.rect(M, y, LW, 9, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setTextColor(255, 255, 255); pdf.setFontSize(10);
+      ops.forEach((o, i) => pdf.text(o.nome, M + c1 + i * cw + 2, y + 6)); y += 9;
+      lin.forEach(([t, k], j) => {
+        const alt = Math.max(...ops.map(o => pdf.splitTextToSize(String(o[k]), cw - 4).length)) * 4.6 + 3.4;
+        pdf.setFillColor(...(j % 2 ? [255, 255, 255] : [238, 241, 245])); pdf.rect(M, y, LW, alt, 'F');
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5); pdf.setTextColor(33, 37, 41); pdf.text(t, M + 2, y + 5.4);
+        pdf.setFont('helvetica', 'normal'); ops.forEach((o, i) => pdf.text(pdf.splitTextToSize(String(o[k]), cw - 4), M + c1 + i * cw + 2, y + 5.4)); y += alt;
+      });
+      y += 8; pdf.setFontSize(9); pdf.setTextColor(100, 112, 125);
+      pdf.text(pdf.splitTextToSize('Valores estimados com o sol médio do local, a tarifa informada e o mesmo consumo para todas as opções. Cada opção tem a sua proposta completa, com as condições e garantias. ' + cfg.empresa + ' · ' + cfg.telefone, LW), M, y);
+      const nome = 'Opcoes-' + baseNome(v.cliente).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf';
+      const res = await compartilharOuBaixar(pdf.output('blob'), nome, 'Comparação de opções');
+      $('edPDFInfo').textContent = res === 'compartilhado' ? 'Comparação enviada.' : res === 'baixado' ? 'Comparação salva em Downloads: ' + nome : '';
+    } catch (e) { console.error(e); $('edPDFInfo').textContent = 'Não consegui gerar a comparação: ' + e.message; }
+  };
   // Duplicar a ficha para montar outra opção (outro inversor, mais placas, micro x central) sem mexer na original
   $('edDuplicar').onclick = async () => {
     if (!editando) return;
