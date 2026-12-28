@@ -55,7 +55,7 @@
 
     const ano = op.ano || new Date().getFullYear();
     const H = op.H;
-    const caminho = (t0, cor, larg, rotulo) => {
+    const caminho = (t0, cor, larg, rotulo, comHoras) => {
       const d = A.diaSolar(t0, op.lat, op.lon, op.tz);
       if (!d.nascer || !d.por) return;
       let dl = '', ds = '', ant = null;
@@ -72,7 +72,9 @@
       if (ds) svg.appendChild(svgEl('path', { d: ds, fill: 'none', stroke: CORES.sombra, 'stroke-width': larg + 1.5, 'stroke-dasharray': '3 3' }));
       if (rotulo) {
         const p = A.posicao(d.meioDia, op.lat, op.lon); const [px, py] = xy(p.az, p.el);
-        const t = svgEl('text', { x: px + 4, y: py - 4, style: fonte + ';font-size:11px;font-weight:600', fill: cor, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' });
+        // no caminho que leva os rótulos das horas, o nome vai do outro lado da linha para não encavalar
+        const pos = comHoras ? { x: px, y: py + (op.lat < 0 ? 15 : -7), 'text-anchor': 'middle' } : { x: px + 4, y: py - 4 };
+        const t = svgEl('text', Object.assign(pos, { style: fonte + ';font-size:11px;font-weight:600', fill: cor, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }));
         t.textContent = rotulo; svg.appendChild(t);
       }
     };
@@ -105,9 +107,9 @@
     // Caminhos dos meses (dia 21)
     for (const mes of [1, 2, 4, 5]) caminho(dataLocal(mes, 21, 12), CORES.mes, 1.1);
     const est = A.estacoes(ano);
-    caminho(est.dezembro, CORES.verao, 2.6, 'Verão 21/12');
+    caminho(est.dezembro, CORES.verao, 2.6, 'Verão 21/12', op.lat >= 0);
     caminho(est.marco, CORES.equinocio, 2.2, 'Equinócio');
-    caminho(est.junho, CORES.inverno, 2.6, 'Inverno 21/06');
+    caminho(est.junho, CORES.inverno, 2.6, 'Inverno 21/06', op.lat < 0);
 
     // Dia escolhido e sol agora
     if (op.t) {

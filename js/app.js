@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.5.0';
+  const VERSAO = '1.6.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -132,7 +132,7 @@
     const p = A.posicao(t, lat, lon);
     $('tituloPos').textContent = (G.est.agora ? 'Sol agora' : 'Sol às ' + hora(t)) + (G.est.agora ? '' : ' de ' + data(t, null, true));
     $('vAz').textContent = graus(p.az); $('vAzNome').textContent = A.pontosCardeais(p.az);
-    $('vEl').textContent = graus(p.el);
+    $('vEl').textContent = graus(p.el); $('vElTxt').textContent = p.el < 0 ? 'abaixo do horizonte' : 'acima do horizonte';
     if (p.el > 0.5) {
       const r = 1 / Math.tan(p.el * A.RAD);
       $('vSombra').textContent = '1 : ' + num(r, 2);
@@ -414,7 +414,7 @@
       G.ultimaEstimativa = r;
       $('perdaAno').textContent = num(r.perdaAnual, 1) + '%';
       let pior = 0; r.perdaMes.forEach((v, i) => { if (v > r.perdaMes[pior]) pior = i; });
-      $('perdaPior').textContent = num(r.perdaMes[pior], 0) + '%'; $('perdaPiorMes').textContent = MESES[pior];
+      if (r.perdaMes[pior] < 0.5) { $('perdaPior').textContent = '—'; $('perdaPiorMes').textContent = 'sem perda'; } else { $('perdaPior').textContent = num(r.perdaMes[pior], 0) + '%'; $('perdaPiorMes').textContent = MESES[pior]; }
       $('aprov').textContent = num(r.aproveitamento, 0) + '%';
       const mx = Math.max(10, ...r.perdaMes);
       $('barrasMes').innerHTML = r.perdaMes.map((v, i) => `<div class="barra"><span style="height:${(v / mx * 100).toFixed(0)}%" title="${num(v, 1)}%"></span><small>${MESES[i][0].toUpperCase()}</small></div>`).join('');

@@ -40,7 +40,7 @@
     </div>
     <div class="numeros">
       <div><small>Azimute</small><b id="vAz">—</b><em id="vAzNome"></em></div>
-      <div><small>Elevação</small><b id="vEl">—</b><em>acima do horizonte</em></div>
+      <div><small>Elevação</small><b id="vEl">—</b><em id="vElTxt">acima do horizonte</em></div>
       <div><small>Sombra</small><b id="vSombra">—</b><em id="vSombraTxt"></em></div>
     </div>
     <label class="linha-hora">
@@ -229,7 +229,7 @@
       <div class="agora-topo"><h2>Clientes e locais salvos</h2></div>
       <div class="botoes"><button type="button" class="btn grande" id="btnNovaVisita">Salvar local do cliente</button></div>
       <input type="search" id="buscaVisita" placeholder="Procurar cliente, endereço ou telefone">
-      <div class="chips" id="filtroSit"><button type="button" data-s="" class="sel">Todos</button><button type="button" data-s="visitar">Visitar</button><button type="button" data-s="orcar">Fazer orçamento</button><button type="button" data-s="enviado">Enviado</button><button type="button" data-s="fechado">Fechado</button><button type="button" data-s="instalado">Instalado</button></div>
+      <div class="chips" id="filtroSit"><button type="button" data-s="" class="sel">Todos</button><button type="button" data-s="visitar">Visitar</button><button type="button" data-s="orcar">Fazer orçamento</button><button type="button" data-s="enviado">Enviado</button><button type="button" data-s="fechado">Fechado</button><button type="button" data-s="instalado">Instalado</button><button type="button" data-s="perdido">Não fechou</button></div>
       <div class="abas" id="ordemVisitas"><button type="button" data-o="recentes" class="sel">Recentes</button><button type="button" data-o="perto">Mais perto</button><button type="button" data-o="nome">Nome</button></div>
       <ul id="listaVisitas" class="lista-visitas"></ul>
       <p class="nota" id="visitasVazio" hidden>Nenhum cliente salvo ainda. No cliente, toque em Salvar local do cliente: o app pega o GPS e o endereço, e depois guarda ali as fotos, o telhado e as sombras.</p>
@@ -312,7 +312,7 @@
         <label>Placa (W)<input type="number" id="edPlacaW" inputmode="decimal" step="5"></label>
         <label>Comprimento da placa (m)<input type="number" id="edPlacaComp" inputmode="decimal" step="0.01"></label>
         <label>Largura da placa (m)<input type="number" id="edPlacaLarg" inputmode="decimal" step="0.01"></label>
-        <label class="larga">Horas de sol pleno por dia (média)<input type="number" id="edHsp" inputmode="decimal" step="0.1"></label>
+        <label class="larga">Horas de sol pleno por dia (usado só sem o sol médio da NASA)<input type="number" id="edHsp" inputmode="decimal" step="0.1"></label>
         <label>Inversor até o quadro (m)<input type="number" id="edDistQuadro" inputmode="decimal" step="1" placeholder="Ex.: 15"></label>
         <label>Placas no orçamento<input type="number" id="edPlacasOrc" inputmode="numeric" step="1" placeholder="Sugeridas"></label>
       </div>

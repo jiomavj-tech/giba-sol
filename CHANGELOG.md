@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## 1.6.0 — 28/12/2026
+- Orçamento rápido sugere o tamanho do inversor (menor tamanho comum com as placas até 35% acima dele); entra no resumo e no PDF como "a confirmar no projeto".
+- Filtro de clientes mostra quantos há em cada situação e ganhou "Não fechou".
+- Carta solar: o nome "Inverno 21/06" não fica mais por cima das horas.
+- Sol agora: com o sol abaixo do horizonte, o texto diz "abaixo do horizonte".
+- Perda por sombra: sem sombra, o pior mês aparece como "sem perda".
+
 ## 1.5.0 — 28/12/2026
 - Mapa sem internet: os pedaços de mapa que você já abriu ficam guardados no celular (até cerca de 1.500) e aparecem mesmo sem sinal, por exemplo no mapa de um cliente que você já viu. Em Clientes > Sobre dá para ver quantos estão guardados e apagar só os mapas.
 - Se o servidor do mapa não deixar guardar, o mapa volta ao modo normal sozinho, sem ficar em branco.

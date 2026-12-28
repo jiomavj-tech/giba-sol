@@ -72,5 +72,6 @@ const e25 = S.estimativa(H, lat, lon, 25, 0, 2026), pl = S.planoMensal(e25, sol.
 total++; if (pl[5] > sol.ghi[5] && pl[11] < sol.ghi[11]) console.log('ok    placa a 25° para o norte ganha no inverno e perde um pouco no verão'); else { falhas++; console.log('FALHA inclinação no inverno/verão', pl[5], pl[11]); }
 const dimN = O.dimensionar({ consumo: 620, ligacao: 'bi', kwp: 1, solLocal: sol }, e25);
 perto('kWh por kWp no ano em Florianópolis (PVGIS dá perto de 1.350)', dimN.porKwpMes.reduce((a, b) => a + b, 0), 1350, 120);
+perto('inversor para 10 placas de 610 W (6,1 kWp)', O.dimensionar({ consumo: 620, ligacao: 'bi' }, { perdaAnual: 0, aproveitamento: 100 }).inversorKw, 5, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

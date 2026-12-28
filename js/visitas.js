@@ -21,6 +21,12 @@
   async function listar() {
     lista = await D.Visitas.todas();
     contar();
+    // quantos clientes em cada situação, no próprio botão do filtro
+    document.querySelectorAll('#filtroSit button').forEach(b => {
+      b.dataset.nome = b.dataset.nome || b.textContent;
+      const n = b.dataset.s ? lista.filter(v => (v.situacao || 'orcar') === b.dataset.s).length : lista.length;
+      b.textContent = b.dataset.nome + (n ? ' ' + n : '');
+    });
     const q = ($('buscaVisita').value || '').toLowerCase().trim();
     let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (v.situacao || 'orcar') === filtroSit));
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
@@ -180,6 +186,7 @@
     } else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
+    if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
     const nOrc = v.placasOrc || r.placasNecessarias || null;
     let mo = null;
     if (nOrc) {
@@ -207,6 +214,7 @@
       tel.tipo ? 'Telhado: ' + tel.tipo + (tel.incl != null ? ', ' + n(tel.incl, 0) + '°' : '') + (tel.az != null ? ', voltado para ' + A.pontosCardeais(tel.az) : '') : '',
       r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + ' placas de ' + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
       r.cabem != null ? 'Cabem no telhado: cerca de ' + r.cabem + ' placas' : '',
+      r.inversorKw ? 'Inversor sugerido: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
       r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' + (r.geracaoMeses ? ' (de ' + n(Math.min(...r.geracaoMeses), 0) + ' no inverno a ' + n(Math.max(...r.geracaoMeses), 0) + ' no verão)' : '') : '',
       mo ? 'Mão de obra da instalação: ' + mo.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' (' + mo.placas + ' placas' + (mo.inversor ? ' + inversor' : '') + ')' : '',
       est.perdaAnual > 0.05 ? 'Perda estimada por sombra: ' + n(est.perdaAnual, 1) + '% no ano' : '',

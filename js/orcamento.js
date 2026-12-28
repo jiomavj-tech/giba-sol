@@ -111,6 +111,13 @@
     const kwp = r.kwpProposto || v.kwp || null;
     if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; if (r.porKwpMes) r.geracaoMeses = r.porKwpMes.map(x => x * kwp); }
     if (r.placasNecessarias != null && r.cabem != null) r.cabeTudo = r.cabem >= r.placasNecessarias;
+    // Inversor sugerido: o menor tamanho comum com as placas até 35% acima dele (sobrecarga usual)
+    const kwpInv = (v.placasOrc ? v.placasOrc * pl.w / 1000 : null) || r.kwpProposto || null;
+    if (kwpInv) {
+      const tam = [2, 3, 3.6, 4, 5, 6, 7.5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75];
+      r.inversorKw = tam.find(k => kwpInv / k <= 1.35) || null;
+      if (r.inversorKw) r.sobrecarga = (kwpInv / r.inversorKw - 1) * 100;
+    }
     return r;
   }
 
