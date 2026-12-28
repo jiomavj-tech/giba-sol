@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.39.3 — 28/12/2026
+- Planilha da lista: duas colunas novas, "Última proposta em" e "Aceite assinado em".
+
 ## 2.39.2 — 28/12/2026
 - "Como usar" ganhou o passo Resumo (resumo do mês e do ano e a soma nos filtros).
 
