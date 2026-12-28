@@ -319,6 +319,8 @@
         const ecoAno = ((ecoBase + fioBBase) - fioBBase * escalaFioB) * fator * Math.pow(1 + reaj, a);
         if (retorno == null && eco + ecoAno >= f.investimento) retorno = a + (f.investimento - eco) / ecoAno;
         eco += ecoAno; fluxo.push(eco - f.investimento);
+        // quanto a família gasta em 25 anos: só conta de luz (sem) ou investimento + contas menores (com)
+        const semA = r.contaSem * Math.pow(1 + reaj, a); r.total25Sem = (r.total25Sem || 0) + semA; r.total25Com = (r.total25Com || f.investimento) + (semA - ecoAno);
       }
     }
     if (fluxo.length) {

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.7.3 — 28/12/2026
+- Proposta: linha Gasto com energia em 25 anos, comparando o que o cliente pagaria só em contas de luz com o que gasta com o sistema, já contando o investimento.
+
 ## 2.7.2 — 28/12/2026
 - Proposta: QR code ao lado do botão do WhatsApp, para quem imprimir a proposta. Apontando a câmera do celular, abre a conversa com a Giba e o número da proposta. Conferido lendo o código do PDF. Gerador de QR code: qrcode-generator (MIT), guardado no celular para funcionar sem internet.
 

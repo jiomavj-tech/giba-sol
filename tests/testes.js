@@ -114,6 +114,9 @@ perto('Aumento previsto entra no consumo a compensar', O.dimensionar({ consumo: 
 // crédito de dezembro usado no ano seguinte: verão sobra, inverno falta
 { const ger = [700,650,600,450,350,300,300,350,450,550,650,700], fin = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(550), minimo: 50, geracaoMes: ger, tarifa: 1, investimento: 20000, cfg: { degradacao: 0, reajuste: 0 } });
   total++; if (fin.economiaAnoSeguinte > fin.economiaAno) console.log('ok    crédito de dezembro aumenta a economia do 2º ano (' + Math.round(fin.economiaAno) + ' → ' + Math.round(fin.economiaAnoSeguinte) + ')'); else { falhas++; console.log('FALHA crédito ano seguinte', fin.economiaAno, fin.economiaAnoSeguinte); } }
+{ const fin = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: 10000, cfg: { degradacao: 0, reajuste: 0 } });
+  perto('Gasto em 25 anos sem o sistema', fin.total25Sem, 6000 * 25, 0.5);
+  perto('Gasto em 25 anos com o sistema = investimento + contas', fin.total25Com, 10000 + 1200 * 25, 0.5); }
 perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

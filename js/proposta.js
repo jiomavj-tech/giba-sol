@@ -434,6 +434,7 @@
       if (f.retornoAnos != null) linhasInv.push(['Retorno do investimento', 'cerca de ' + num(f.retornoAnos, 1) + ' anos', true]);
       else if (R.investimento > 0 && f.economiaAno != null) linhasInv.push(['Retorno do investimento', 'mais de 25 anos', true]);
       if (f.economia25 != null) linhasInv.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);
+      if (f.total25Sem != null && f.total25Com != null) linhasInv.push(['Gasto com energia em 25 anos', 'sem o sistema, cerca de ' + brl(f.total25Sem, 0) + ' em contas de luz; com o sistema, cerca de ' + brl(f.total25Com, 0) + ', já contando o investimento']);
       if (f.tir != null && f.tir < 200) linhasInv.push(['Rendimento do investimento', 'cerca de ' + num(f.tirMes, 1) + '% ao mês (' + num(f.tir, 0) + '% ao ano), pela economia na conta em 25 anos']);
     }
     if (linhasInv.length) tabelaId(linhasInv, 78);
