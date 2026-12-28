@@ -201,25 +201,29 @@
     const b = $('edAssinar'); if (!b) return;
     b.textContent = G.visitaReal && assinaturaOk(G.visita.assinaturaEntrega) ? 'Assinatura do cliente: feita (refazer)' : 'Assinatura do cliente na tela';
   }
-  async function assinar() {
-    const v = G.visita; if (!G.visitaReal) return;
-    const tem = assinaturaOk(v.assinaturaEntrega);
+  // quadro para assinar com o dedo: devolve PNG (data URL), 'apagar', 'vazia' ou null (cancelou)
+  async function pad(titulo, texto, tem) {
+    let riscou = false;
     const pr = G.dialogo({
-      titulo: 'Assinatura do cliente',
-      html: '<p class="nota">Peça para o cliente assinar com o dedo. A assinatura vai no termo de entrega, sobre a linha do cliente.</p>' +
+      titulo,
+      html: '<p class="nota">' + G.esc(texto) + '</p>' +
         '<canvas id="assPad" width="600" height="260" style="width:100%;height:auto;touch-action:none;background:#fff;border:1px solid #b9c3cf;border-radius:8px;display:block"></canvas>' +
         '<p><button type="button" class="link" id="assLimpar">Limpar e assinar de novo</button></p>',
       botoes: [].concat(tem ? [{ txt: 'Apagar assinatura', v: 'apagar', sec: true, perigo: true }] : [], [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar assinatura', v: () => (riscou ? $('assPad').toDataURL('image/png') : 'vazia') }])
     });
     const cv = $('assPad'), ctx = cv.getContext('2d');
     ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#10243e'; ctx.fillStyle = '#10243e';
-    let desenhando = false, riscou = false, ult = null;
+    let desenhando = false, ult = null;
     const ponto = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
     cv.onpointerdown = (e) => { e.preventDefault(); desenhando = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } ult = ponto(e); ctx.beginPath(); ctx.arc(ult[0], ult[1], 2, 0, 2 * Math.PI); ctx.fill(); riscou = true; };
     cv.onpointermove = (e) => { if (!desenhando) return; e.preventDefault(); const p = ponto(e); ctx.beginPath(); ctx.moveTo(ult[0], ult[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ult = p; };
     cv.onpointerup = cv.onpointercancel = () => { desenhando = false; };
     $('assLimpar').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); riscou = false; };
-    const r = await pr;
+    return pr;
+  }
+  async function assinar() {
+    const v = G.visita; if (!G.visitaReal) return;
+    const r = await pad('Assinatura do cliente', 'Peça para o cliente assinar com o dedo. A assinatura vai no termo de entrega, sobre a linha do cliente.', assinaturaOk(v.assinaturaEntrega));
     if (r === 'apagar') { delete v.assinaturaEntrega; delete v.assinaturaEntregaEm; await G.salvarVisita(true); G.aviso('Assinatura apagada.'); }
     else if (r === 'vazia') G.aviso('Nada assinado: a assinatura não foi salva.');
     else if (assinaturaOk(r)) { v.assinaturaEntrega = r; v.assinaturaEntregaEm = Date.now(); await G.salvarVisita(true); G.aviso('Assinatura salva. Ela vai no termo de entrega.'); }
@@ -227,5 +231,5 @@
   }
   if ($('edAssinar')) { $('edAssinar').onclick = assinar; G.aoMudar(() => botaoAssinar()); }
 
-  window.Entrega = { gerar, assinaturaOk, botaoAssinar };
+  window.Entrega = { gerar, assinaturaOk, botaoAssinar, pad };
 })();

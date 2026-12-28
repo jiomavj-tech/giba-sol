@@ -512,11 +512,14 @@
     const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
     titulo('Aceite', wa ? 96 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
     paragrafo('Declaro que li e aceito esta proposta.');
-    cabe(40); y += 18;
+    const ac = aceiteValido(v) ? v.aceite : null;
+    cabe(ac ? 56 : 40); y += ac ? 32 : 18;
+    if (ac) { try { pdf.addImage(ac.png, 'PNG', W - M - 72, y - 29.6, 66, 28.6); } catch (e) { /* imagem estragada: segue sem */ } }
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
     pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (nomeCli ? ' · ' + nomeCli : ''), W - M - 78, y + 5);
-    y += 14; pdf.text('Data: ____/____/________', M, y);
+    if (ac) { fonte(7.5, 'normal', SUAVE); pdf.text('Assinado na tela do celular em ' + G.data(ac.em) + ' ' + G.hora(ac.em), W - M - 78, y + 9); fonte(9, 'normal'); }
+    y += 14; pdf.text(ac ? 'Data: ' + G.data(ac.em) : 'Data: ____/____/________', M, y);
     // aceite também pelo WhatsApp da empresa (link que abre a conversa com o número da proposta)
     if (wa) {
       y += 12;
@@ -593,11 +596,44 @@
         bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.aviso('Situação: orçamento enviado'); };
         $('edPropInfo').append(' ', bt);
       }
-      historico(v);
+      if (v.aceite && !aceiteValido(v)) $('edPropInfo').append(' O aceite assinado era da versão ' + v.aceite.versao + '; esta versão precisa de nova assinatura.');
+      historico(v); botaoAceite();
     } catch (e) { console.error(e); $('edPropInfo').textContent = 'Não consegui gerar a proposta: ' + e.message; }
     b.disabled = false; b.textContent = 'Gerar proposta comercial (PDF)';
   };
 
+  /* ---------- Aceite assinado na tela (vale só para a versão assinada) ---------- */
+  function aceiteValido(v) {
+    const a = v && v.aceite;
+    return !!(a && v.propostaNum && a.num === v.propostaNum && a.versao === (v.propostaVersao || 1) && window.Entrega && window.Entrega.assinaturaOk(a.png));
+  }
+  function botaoAceite() {
+    const b = $('edAceitar'); if (!b) return;
+    const v = G.visita; b.hidden = !(G.visitaReal && v.propostaNum);
+    if (b.hidden) return;
+    b.textContent = aceiteValido(v) ? 'Aceite assinado (refazer)' : 'Cliente aceitou: assinar na tela';
+  }
+  if ($('edAceitar')) {
+    $('edAceitar').onclick = async () => {
+      const v = G.visita; if (!G.visitaReal || !v.propostaNum || !window.Entrega) return;
+      const ver = v.propostaVersao || 1;
+      const r = await window.Entrega.pad('Aceite da proposta', 'Proposta ' + v.propostaNum + ', versão ' + ver + '. Peça para o cliente assinar com o dedo. A assinatura sai no aceite desta versão; se os valores mudarem, a versão nova precisa de nova assinatura.', aceiteValido(v));
+      if (r === 'apagar') { delete v.aceite; await G.salvarVisita(true); G.aviso('Aceite apagado.'); }
+      else if (r === 'vazia') G.aviso('Nada assinado: o aceite não foi salvo.');
+      else if (window.Entrega.assinaturaOk(r)) {
+        v.aceite = { png: r, em: Date.now(), num: v.propostaNum, versao: ver };
+        await G.salvarVisita(true);
+        $('edPropInfo').textContent = 'Aceite assinado. Gere a proposta de novo para sair com a assinatura (o número e a versão continuam os mesmos).';
+        if (v.situacao !== 'fechado' && v.situacao !== 'instalado') {
+          const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sec'; bt.textContent = 'Marcar como fechado';
+          bt.onclick = async () => { v.situacao = 'fechado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'fechado'; bt.remove(); G.aviso('Situação: fechado'); };
+          $('edPropInfo').append(' ', bt);
+        }
+      }
+      botaoAceite();
+    };
+    G.aoMudar(() => botaoAceite());
+  }
   function historico(v) {
     let el = document.getElementById('edPropHist');
     if (!el) { el = document.createElement('p'); el.id = 'edPropHist'; el.className = 'nota'; $('edPropInfo').after(el); }

@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 2.13.0 — 28/12/2026
+- **Aceite da proposta assinado na tela**: depois de gerar a proposta, o botão "Cliente aceitou: assinar na tela" pega a assinatura do cliente. Gerando de novo, a proposta sai com a assinatura e a data no aceite. A assinatura vale só para aquela versão: se o valor mudar, a versão nova pede nova assinatura.
+- Depois de assinar, aparece o atalho "Marcar como fechado".
+- Duplicar opção não leva assinaturas, geração anotada nem data de limpeza para a cópia.
+
 ## 2.12.0 — 28/12/2026
 - **Assinatura do cliente na tela**: no bloco de entrega, o cliente assina com o dedo no celular e a assinatura sai no termo de entrega, sobre a linha do cliente, com a data e a hora. Dá para refazer ou apagar.
 - Orientações padrão do termo de entrega: a de limpeza agora lembra que a Giba Soluções faz a limpeza (perto do mar, a cada 6 meses). Quem já editou as orientações continua com o texto dele.

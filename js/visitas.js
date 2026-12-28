@@ -527,7 +527,7 @@
     await G.salvarVisita(true);
     const c = JSON.parse(JSON.stringify(editando));
     c.id = D.novoId(); c.criadaEm = c.atualizadaEm = Date.now(); c.cliente = nome; c.fotoIds = [];
-    delete c.propostaNum; delete c.propostaVersao; delete c.propostas;
+    delete c.propostaNum; delete c.propostaVersao; delete c.propostas; delete c.aceite; delete c.assinaturaEntrega; delete c.assinaturaEntregaEm; delete c.geracaoReal; delete c.ultimaLimpeza;
     for (const f of await D.Fotos.daVisita(editando.id)) {
       try { const nf = await D.Fotos.salvar({ visitaId: c.id, legenda: f.legenda || '', blob: f.blob, criadaEm: f.criadaEm }); c.fotoIds.push(nf.id); } catch (e) { /* foto estragada fica de fora */ }
     }
