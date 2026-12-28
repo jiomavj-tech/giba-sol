@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.6.1 — 28/12/2026
+- Ficha: o resumo da proposta também mostra a economia do 2º ano em diante, quando ela é maior.
+- Proposta: o aceite precisa de um pouco menos de espaço livre para ficar na mesma página das garantias.
+
 ## 2.6.0 — 28/12/2026
 - Cálculo: do 2º ano em diante, o crédito que sobrou em dezembro é usado nos meses fracos do ano seguinte (o crédito vale 5 anos). Antes o app recomeçava todo ano do zero, o que deixava a economia, o retorno e o rendimento um pouco piores que o real quando sobra energia no verão e falta no inverno. O 1º ano continua igual na proposta.
 - Proposta: a economia por ano mostra o 1º ano e o valor do 2º ano em diante quando eles são diferentes, e as premissas explicam os créditos.

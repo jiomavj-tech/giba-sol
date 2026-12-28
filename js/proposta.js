@@ -62,7 +62,7 @@
     if (r.fin && r.fin.contaSem != null) {
       lin.push(['Conta por ano sem o sistema', brl(r.fin.contaSem)]);
       lin.push(['Conta por ano com o sistema', brl(r.fin.contaCom)]);
-      lin.push(['Economia por ano', brl(r.fin.economiaAno)]);
+      lin.push(['Economia por ano', brl(r.fin.economiaAno) + (r.fin.economiaAnoSeguinte > r.fin.economiaAno * 1.01 ? ' (' + brl(r.fin.economiaAnoSeguinte, 0) + ' do 2º ano em diante)' : '')]);
     }
     if (r.fin && r.fin.retornoAnos != null) lin.push(['Retorno do investimento', 'cerca de ' + num(r.fin.retornoAnos, 1) + ' anos']);
     else if (r.fin && r.investimento > 0 && r.fin.economiaAno != null) lin.push(['Retorno do investimento', 'mais de 25 anos']);
@@ -470,7 +470,7 @@
 
     /* 7. Aceite */
     const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
-    titulo('Aceite', wa ? 84 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
+    titulo('Aceite', wa ? 78 : 62); // aceite, assinaturas e botão do WhatsApp na mesma página
     paragrafo('Declaro que li e aceito esta proposta.');
     cabe(40); y += 18;
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
