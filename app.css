@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* formulários */
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--suave);margin-bottom:10px}
 label.check{flex-direction:row;align-items:center;gap:8px;color:var(--tinta);font-size:15px}
-label.check input{width:22px;height:22px}
+label.check input{width:22px;height:22px;flex-shrink:0}
 input:not([type=checkbox]):not([type=range]):not([type=file]),select,textarea{font-size:16px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);width:100%;min-height:44px}
 textarea{resize:vertical}
 .grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}

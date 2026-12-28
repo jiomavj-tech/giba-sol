@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.20.0 — 28/12/2026
+- **Antes de subir no telhado (NR-35 e NR-10)**: no item 7 da ficha, uma conferência rápida de 9 pontos (tempo, cinto e talabarte duplo, ancoragem, escada amarrada, alguém no chão, tensão das placas com sol, disjuntor desligado e sinalizado, ferramentas presas). Fica só para o seu controle; não sai nos PDFs.
+- As caixinhas de marcar não encolhem mais quando o texto ocupa três linhas.
+
 ## 2.19.1 — 28/12/2026
 - Filtro "Oferecer limpeza": quem mais precisa vem primeiro (geração mais baixa, depois a limpeza mais antiga).
 - Texto do item 8 da ficha explica as três coisas para anotar: geração, última limpeza e serviços.

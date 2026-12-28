@@ -207,6 +207,7 @@
     if (fichaAgua2 !== v.id) { fichaAgua2 = v.id; $('edAgua2Box').open = !!(a2.placas > 0); }
     mostrarComparar();
     $('edRoteiro').querySelectorAll('input[data-r]').forEach(i => { i.checked = !!(v.roteiro && v.roteiro[i.dataset.r]); }); contarRoteiro();
+    $('edSeg').querySelectorAll('input[data-s]').forEach(i => { i.checked = !!(v.seguranca && v.seguranca[i.dataset.s]); }); contarSeg();
     if (window.Eletrico) window.Eletrico.preencher();
   }
   // Roteiro da visita: marca o que já conferiu no local (sai no relatório)
@@ -216,6 +217,16 @@
     editando.roteiro = Object.assign({}, editando.roteiro || {}, { [k]: ev.target.checked });
     G.salvarVisita(); contarRoteiro();
   });
+  $('edSeg').innerHTML = window.Orcamento.SEGURANCA.map(([k, t]) => `<label class="check"><input type="checkbox" data-s="${k}"> ${G.esc(t)}</label>`).join('');
+  $('edSeg').addEventListener('change', (ev) => {
+    const k = ev.target && ev.target.dataset && ev.target.dataset.s; if (!k || !editando) return;
+    editando.seguranca = Object.assign({}, editando.seguranca || {}, { [k]: ev.target.checked });
+    G.salvarVisita(); contarSeg();
+  });
+  function contarSeg() {
+    const v = editando; if (!v) return; const feito = window.Orcamento.SEGURANCA.filter(([k]) => v.seguranca && v.seguranca[k]).length;
+    $('edSegConta').textContent = '(' + feito + ' de ' + window.Orcamento.SEGURANCA.length + ')';
+  }
   function contarRoteiro() {
     const v = editando; if (!v) return; const feito = window.Orcamento.ROTEIRO.filter(([k]) => v.roteiro && v.roteiro[k]).length;
     $('edRoteiroConta').textContent = '(' + feito + ' de ' + window.Orcamento.ROTEIRO.length + ')';
@@ -532,7 +543,7 @@
     await G.salvarVisita(true);
     const c = JSON.parse(JSON.stringify(editando));
     c.id = D.novoId(); c.criadaEm = c.atualizadaEm = Date.now(); c.cliente = nome; c.fotoIds = [];
-    delete c.propostaNum; delete c.propostaVersao; delete c.propostas; delete c.aceite; delete c.assinaturaEntrega; delete c.assinaturaEntregaEm; delete c.geracaoReal; delete c.ultimaLimpeza; delete c.servicos;
+    delete c.propostaNum; delete c.propostaVersao; delete c.propostas; delete c.aceite; delete c.assinaturaEntrega; delete c.assinaturaEntregaEm; delete c.geracaoReal; delete c.ultimaLimpeza; delete c.servicos; delete c.seguranca;
     for (const f of await D.Fotos.daVisita(editando.id)) {
       try { const nf = await D.Fotos.salvar({ visitaId: c.id, legenda: f.legenda || '', blob: f.blob, criadaEm: f.criadaEm }); c.fotoIds.push(nf.id); } catch (e) { /* foto estragada fica de fora */ }
     }

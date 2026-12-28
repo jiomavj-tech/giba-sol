@@ -392,5 +392,17 @@
     ['fotos', 'Fotos do padrão, do quadro, do telhado e do local do inversor'],
     ['conta', 'Conta de luz: consumo dos 12 meses e número da UC']
   ];
-  window.Orcamento = { ROTEIRO, pctFioB, PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  // antes de subir no telhado (NR-35 trabalho em altura e NR-10 eletricidade): conferência rápida, só para controle interno
+  const SEGURANCA = [
+    ['riscos', 'Riscos do local vistos: fios da rede perto do telhado, telhas frágeis, animais'],
+    ['clima', 'Tempo bom: sem chuva, sem vento forte e sem telhado molhado'],
+    ['epi', 'Cinto tipo paraquedista com talabarte duplo, capacete com jugular, luvas e calçado firme'],
+    ['ancoragem', 'Ponto de ancoragem firme ou linha de vida antes de sair da escada'],
+    ['escada', 'Escada amarrada, em chão firme, passando 1 m acima do beiral'],
+    ['solo', 'Alguém no chão sabendo do trabalho (ninguém sobe sozinho)'],
+    ['cc', 'Placas geram tensão com sol: conectores abertos sem carga e luvas isolantes'],
+    ['quadro', 'Disjuntor do circuito desligado e sinalizado antes de mexer no quadro'],
+    ['ferramentas', 'Ferramentas presas ou na bolsa, nada solto no telhado']
+  ];
+  window.Orcamento = { ROTEIRO, SEGURANCA, pctFioB, PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();
