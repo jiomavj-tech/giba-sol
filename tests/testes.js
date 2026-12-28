@@ -73,5 +73,10 @@ total++; if (pl[5] > sol.ghi[5] && pl[11] < sol.ghi[11]) console.log('ok    plac
 const dimN = O.dimensionar({ consumo: 620, ligacao: 'bi', kwp: 1, solLocal: sol }, e25);
 perto('kWh por kWp no ano em Florianópolis (PVGIS dá perto de 1.350)', dimN.porKwpMes.reduce((a, b) => a + b, 0), 1350, 120);
 perto('inversor para 10 placas de 610 W (6,1 kWp)', O.dimensionar({ consumo: 620, ligacao: 'bi' }, { perdaAnual: 0, aproveitamento: 100 }).inversorKw, 5, 0);
+// Com temperatura (valores aproximados de Florianópolis): rende menos no verão, total do ano parecido
+const solT = Object.assign({}, sol, { t2m: [25.0, 25.3, 24.4, 22.4, 19.8, 17.6, 16.9, 17.6, 18.6, 20.4, 22.2, 24.0] });
+const dimT = O.dimensionar({ consumo: 620, ligacao: 'bi', kwp: 1, solLocal: solT }, e25);
+total++; if (dimT.rendimentoMes[0] < dimT.rendimentoMes[6]) console.log('ok    placa rende menos em janeiro (calor) que em julho'); else { falhas++; console.log('FALHA rendimento por temperatura'); }
+perto('kWh por kWp no ano com temperatura', dimT.porKwpMes.reduce((a, b) => a + b, 0), 1350, 120);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

@@ -203,7 +203,7 @@
       if (!(v.telhado || {}).tipo) L.push('<p class="aviso">Escolha o tipo de telhado no item 1: o valor por placa depende dele.</p>');
     }
     if (r.geracaoMes && r.geracaoMeses) {
-      L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> na média do ano com ${n(r.kwpUsado, 2)} kWp (${n(r.hspPlano, 2)} h de sol pleno por dia no plano do telhado, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}).</p>`);
+      L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> na média do ano com ${n(r.kwpUsado, 2)} kWp (${n(r.hspPlano, 2)} h de sol pleno por dia no plano do telhado, rendimento ${r.rendimentoMes ? 'de ' + n(Math.min(...r.rendimentoMes) * 100, 0) + '% no verão a ' + n(Math.max(...r.rendimentoMes) * 100, 0) + '% no inverno, pelo calor' : '78%'}${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}).</p>`);
       L.push(graficoMeses(r.geracaoMeses, v.consumo ? Math.max(0, v.consumo - r.minimo) : null));
       L.push(`<p class="nota">Sol médio do local: ${G.esc(r.fonteSol)} (média de mais de 20 anos, ${n(r.hspChao, 2)} kWh/m² por dia no chão)${v.solLocal && v.solLocal.data ? ', buscado em ' + G.esc(v.solLocal.data.split('-').reverse().join('/')) : ''}. O campo de horas de sol pleno só vale quando não há esse dado.</p>`);
     } else if (r.geracaoMes) {

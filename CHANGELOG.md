@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.8.0 — 28/12/2026
+- Geração mês a mês leva em conta a temperatura média do local (também da NASA): a placa rende menos no calor do verão e um pouco mais no inverno. O total do ano fica parecido; a distribuição entre os meses fica mais próxima da real.
+- Fichas que já tinham o sol da NASA continuam como estavam até você tocar em Atualizar sol do local. Sem internet, o app usa o que já estava guardado.
+
 ## 1.7.7 — 28/12/2026
 - Cópia de segurança mais segura: uma foto estragada não impede mais a cópia dos clientes e das outras fotos (antes a cópia inteira falhava). O aviso diz quantas ficaram de fora. O mesmo vale ao restaurar.
 - Conferido: cópia e restauração de 30 clientes com 90 fotos, situação e preços voltam iguais.

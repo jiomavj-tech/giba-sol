@@ -90,7 +90,11 @@
     if (sol && Array.isArray(sol.ghi) && sol.ghi.length === 12 && est && est.rb && window.Sombra && window.Sombra.planoMensal) {
       const dias = (window.Clima && window.Clima.DIAS) || [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       const plano = window.Sombra.planoMensal(est, sol.ghi, sol.dif);
-      const porKwpMes = plano.map((h, m) => h * dias[m] * PADRAO.rendimento);
+      // Rendimento de cada mês: com a temperatura da NASA, a placa rende menos no calor
+      // (0,86 sem calor; −0,35% por grau da célula acima de 25 °C; célula ≈ ar + 26 °C de dia). Dá perto de 0,78 no ano.
+      const rend = sol.t2m ? sol.t2m.map(t => 0.86 * (1 - 0.0035 * (t + 26 - 25))) : null;
+      const porKwpMes = plano.map((h, m) => h * dias[m] * (rend ? rend[m] : PADRAO.rendimento));
+      if (rend) r.rendimentoMes = rend;
       porKwp = porKwpMes.reduce((a, b) => a + b, 0) / 12;
       r.porKwp = porKwp; r.porKwpMes = porKwpMes; r.planoMes = plano;
       r.hspPlano = plano.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;

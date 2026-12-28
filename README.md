@@ -27,4 +27,4 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - [SuryaCheck](https://github.com/SwastikKaushal1/SuryaCheck) — MIT, ideia da arrumação das placas no telhado (fileiras alinhadas ao telhado, várias posições de partida)
 - [SunCalc](https://github.com/mourner/suncalc) — BSD-2-Clause, usado para a Lua (fase, nascer e pôr) e como conferência nos testes
 - Mapas: © OpenStreetMap e Esri World Imagery. Endereços: Nominatim (OpenStreetMap). Contorno das casas: Overpass API, dados © colaboradores do OpenStreetMap (ODbL).
-- Sol médio do local: NASA POWER (NASA Langley Research Center), climatologia mensal de ALLSKY_SFC_SW_DWN e ALLSKY_SFC_SW_DIFF. Geração no plano do telhado pelo método de Liu e Jordan (céu isotrópico), com a sombra medida na visita.
+- Sol médio do local: NASA POWER (NASA Langley Research Center), climatologia mensal de ALLSKY_SFC_SW_DWN, ALLSKY_SFC_SW_DIFF e T2M (temperatura; rendimento cai 0,35% por grau da célula acima de 25 °C). Geração no plano do telhado pelo método de Liu e Jordan (céu isotrópico), com a sombra medida na visita.
