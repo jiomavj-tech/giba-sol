@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.20.1 — 28/12/2026
+- Os atalhos "Marcar como orçamento enviado" e "Marcar como fechado" que aparecem depois da proposta ficaram com cara de botão, mais fáceis de tocar.
+
 ## 2.20.0 — 28/12/2026
 - **Antes de subir no telhado (NR-35 e NR-10)**: no item 7 da ficha, uma conferência rápida de 9 pontos (tempo, cinto e talabarte duplo, ancoragem, escada amarrada, alguém no chão, tensão das placas com sol, disjuntor desligado e sinalizado, ferramentas presas). Fica só para o seu controle; não sai nos PDFs.
 - As caixinhas de marcar não encolhem mais quando o texto ocupa três linhas.

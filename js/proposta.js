@@ -600,7 +600,7 @@
       const r = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, 'Proposta comercial');
       $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta compartilhada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
       if (r !== 'cancelado' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) {
-        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sec'; bt.textContent = 'Marcar como orçamento enviado';
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sec'; bt.textContent = 'Marcar como orçamento enviado';
         bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.aviso('Situação: orçamento enviado'); };
         $('edPropInfo').append(' ', bt);
       }
@@ -681,7 +681,7 @@
         await G.salvarVisita(true);
         $('edPropInfo').textContent = 'Aceite assinado. Gere a proposta de novo para sair com a assinatura (o número e a versão continuam os mesmos).';
         if (v.situacao !== 'fechado' && v.situacao !== 'instalado') {
-          const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sec'; bt.textContent = 'Marcar como fechado';
+          const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sec'; bt.textContent = 'Marcar como fechado';
           bt.onclick = async () => { v.situacao = 'fechado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'fechado'; bt.remove(); G.aviso('Situação: fechado'); };
           $('edPropInfo').append(' ', bt);
         }
