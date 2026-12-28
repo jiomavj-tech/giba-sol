@@ -246,6 +246,11 @@
       <p class="nota" id="infoBackup"></p>
     </div>
     <div class="bloco">
+      <h3>Dados da proposta comercial</h3>
+      <p class="nota">Apresentação da empresa, formas de pagamento, prazos, garantias e itens não inclusos que saem em toda proposta.</p>
+      <div class="botoes"><button type="button" class="btn sec" id="btnDadosProposta">Ver e mudar os dados da proposta</button></div>
+    </div>
+    <div class="bloco">
       <h3>Preços da mão de obra</h3>
       <p class="nota">Valor da instalação por placa conforme o telhado e a altura, e do inversor conforme a distância até o quadro. Entra no orçamento rápido de cada cliente.</p>
       <div class="botoes"><button type="button" class="btn sec" id="btnPrecos">Ver e mudar os preços</button></div>
@@ -329,7 +334,28 @@
       </div>
     </div>
     <div class="bloco">
-      <h3>5. Observações</h3>
+      <h3>5. Proposta comercial</h3>
+      <p class="nota">Preencha o valor dos equipamentos e a tarifa da conta para gerar a proposta com economia e retorno. A mão de obra vem do item 4.</p>
+      <div class="grade2">
+        <label>Tarifa com impostos (R$/kWh)<input type="number" id="edTarifa" inputmode="decimal" step="0.01" placeholder="Ex.: 0,85"></label>
+        <label>Equipamentos / kit (R$)<input type="number" id="edKit" inputmode="decimal" step="1" placeholder="Ex.: 9000"></label>
+        <label>Outros custos (R$)<input type="number" id="edOutros" inputmode="decimal" step="1" placeholder="Projeto, material elétrico"></label>
+        <label>Mão de obra (R$)<input type="number" id="edMaoObra" inputmode="decimal" step="1" placeholder="Do item 4"></label>
+        <label class="larga">Placa (marca e modelo)<input id="edModulo" autocomplete="off" placeholder="Ex.: 610 W bifacial"></label>
+        <label class="larga">Inversor (marca e modelo)<input id="edInversor" autocomplete="off" placeholder="Ex.: microinversor 2250 W 220 V"></label>
+      </div>
+      <details class="cons-mes"><summary>Consumo mês a mês (opcional, da conta de luz)</summary>
+        <div class="grade-meses" id="edConsMes"></div>
+        <button type="button" class="btn sec" id="edConsMedia">Preencher todos com a média</button>
+      </details>
+      <div id="edProp" class="orc"></div>
+      <div class="botoes">
+        <button type="button" class="btn grande" id="edProposta">Gerar proposta comercial (PDF)</button>
+      </div>
+      <p class="nota" id="edPropInfo"></p>
+    </div>
+    <div class="bloco">
+      <h3>6. Observações</h3>
       <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
     </div>
     <div class="bloco destaque">
@@ -410,5 +436,6 @@
 <script src="js/mapa.js"></script>
 <script src="js/visitas.js"></script>
 <script src="js/relatorio.js"></script>
+<script src="js/proposta.js"></script>
 </body>
 </html>

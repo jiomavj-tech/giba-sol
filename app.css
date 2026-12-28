@@ -228,3 +228,7 @@ body.cam-on #tela-camera{padding:0}
 #tela-camera:has(#camTelhadoPainel:not([hidden])) .cam-legenda{display:none}
 .mapa-painel .cam-legenda.inline{flex-wrap:nowrap;overflow-x:auto}.mapa-painel .cam-legenda.inline .lg{flex:none}
 .mapa-painel #mapaSombraTxt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cons-mes{margin:10px 0}.cons-mes summary{font-weight:600;color:var(--azul);cursor:pointer;padding:6px 0}
+.grade-meses{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.grade-meses label{font-size:12px;margin:0}.grade-meses input{min-height:38px;padding:4px 6px}
+.prop-tab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.prop-tab td{padding:4px 6px;border-bottom:1px solid #e3e8ee}.prop-tab td:last-child{text-align:right;font-weight:600}

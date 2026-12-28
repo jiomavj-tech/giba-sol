@@ -92,5 +92,15 @@ for (const [la, lo] of [[-3.119, -60.022], [-5.79, -35.21], [-30.03, -51.23], [3
   pior = Math.max(pior, Math.abs(pp.el - q.altitude * 180 / Math.PI));
 }
 perto('maior diferença de elevação para o SunCalc em 5 cidades (°)', pior, 0, 0.3);
+// Proposta: conta de luz com créditos (números inventados)
+const fin = O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: [500, 450, 470, 410, 390, 330, 350, 410, 350, 400, 460, 490], tarifa: 0.8, investimento: 16000, cfg: { degradacao: 0, reajuste: 0 } });
+perto('conta sem o sistema', fin.contaSem, 4800, 0.01);
+perto('conta com o sistema fica só no mínimo da ligação', fin.contaCom, 960, 0.01);
+perto('crédito no fim de junho', fin.meses[5].credito, 150, 0.01);
+perto('retorno simples (anos)', fin.retornoAnos, 16000 / 3840, 0.01);
+const fin2 = O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(300), tarifa: 1, investimento: null });
+perto('sem crédito, paga o que a geração não cobre', fin2.contaCom, 12 * 200, 0.01);
+const fin3 = O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: null, cfg: { fioB: 0.1 } });
+perto('Fio B entra na conta com o sistema', fin3.contaCom, 1200 + 4800 * 0.1, 0.01);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

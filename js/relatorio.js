@@ -265,5 +265,5 @@
     } catch (e) { console.error(e); $('edPDFInfo').textContent = 'Não consegui gerar o PDF: ' + e.message; }
     b.disabled = false; b.textContent = 'Gerar relatório em PDF';
   };
-  window.Relatorio = { gerar };
+  window.Relatorio = { gerar, carregarJsPDF };
 })();

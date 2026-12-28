@@ -1,0 +1,399 @@
+/* Giba Sol – proposta comercial em PDF (sistema, geração mês a mês, economia, retorno, pagamento, garantias e aceite),
+   com a identidade da Giba Soluções e no padrão visual do Relatório 01. */
+(function () {
+  const G = window.G, A = G.A, S = G.S, $ = G.$, O = window.Orcamento;
+  const AZUL = [14, 42, 71], AMARELO = [255, 194, 26], CINZA = [238, 241, 245], TEXTO = [33, 37, 41], SUAVE = [100, 112, 125];
+  const DIAS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const brl = (x, c) => x == null || !isFinite(x) ? '—' : x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c });
+  const num = (x, c) => G.num(x, c);
+
+  /* ---------- Números da proposta (os mesmos na ficha e no PDF) ---------- */
+  function numeros(v) {
+    const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
+    const incl = tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), az = tel.az != null ? tel.az : (lat < 0 ? 0 : 180);
+    const est = S.estimativa(S.montarHorizonte(v), lat, lon, incl, az);
+    const dim = O.dimensionar(v, est), cfg = O.dadosProposta(), pl = O.placaOk(v.placa);
+    const n = (v.placasOrc > 0 ? Math.round(v.placasOrc) : null) || dim.placasNecessarias || null;
+    const r = { lat, lon, incl, az, est, dim, cfg, pl, n };
+    if (!n) return r;
+    r.kwp = n * pl.w / 1000;
+    r.area = n * pl.comp * pl.larg * 1.08;
+    r.geracaoMes = dim.porKwpMes ? dim.porKwpMes.map(x => x * r.kwp) : DIAS.map(d => r.kwp * dim.porKwp * d / (365.25 / 12));
+    r.comNASA = !!dim.porKwpMes;
+    const cm = Array.isArray(v.consumoMes) && v.consumoMes.length === 12 && v.consumoMes.every(x => x > 0) ? v.consumoMes : null;
+    r.consumoMes = cm || (v.consumo > 0 ? new Array(12).fill(v.consumo) : null);
+    r.consumoPorMes = !!cm;
+    r.mo = O.maoDeObra(v, n);
+    r.maoObra = v.maoObraManual > 0 ? v.maoObraManual : r.mo.total;
+    r.investimento = v.kit > 0 ? v.kit + (v.outros > 0 ? v.outros : 0) + r.maoObra : null;
+    r.tarifa = v.tarifa > 0 ? v.tarifa : (cfg.tarifa > 0 ? cfg.tarifa : null);
+    if (r.consumoMes) r.fin = O.financeiro({ consumoMes: r.consumoMes, minimo: dim.minimo, geracaoMes: r.geracaoMes, tarifa: r.tarifa, investimento: r.investimento, cfg });
+    return r;
+  }
+
+  /* ---------- Resumo na ficha ---------- */
+  function resumoFicha() {
+    const v = G.visita, box = $('edProp'); if (!box || !G.visitaReal) return;
+    const r = numeros(v), L = [];
+    if (!r.n) { box.innerHTML = '<p>Preencha o consumo médio (item 1) ou as placas no orçamento (item 4) para montar a proposta.</p>'; return; }
+    const lin = [['Sistema', r.n + ' placas de ' + num(r.pl.w, 0) + ' W = ' + num(r.kwp, 2) + ' kWp']];
+    if (r.fin) {
+      lin.push(['Geração estimada', num(r.fin.geracaoAno, 0) + ' kWh por ano']);
+      lin.push(['Atende', num(r.fin.atendimento, 0) + '% do consumo compensável']);
+    }
+    lin.push(['Mão de obra', brl(r.maoObra, 0) + (v.maoObraManual > 0 ? ' (valor digitado)' : ' (do item 4)')]);
+    if (r.investimento) lin.push(['Investimento total', brl(r.investimento, 2)]);
+    if (r.fin && r.fin.contaSem != null) {
+      lin.push(['Conta por ano sem o sistema', brl(r.fin.contaSem)]);
+      lin.push(['Conta por ano com o sistema', brl(r.fin.contaCom)]);
+      lin.push(['Economia por ano', brl(r.fin.economiaAno)]);
+    }
+    if (r.fin && r.fin.retornoAnos != null) lin.push(['Retorno do investimento', 'cerca de ' + num(r.fin.retornoAnos, 1) + ' anos']);
+    L.push('<table class="prop-tab">' + lin.map(([a, b]) => '<tr><td>' + G.esc(a) + '</td><td>' + G.esc(b) + '</td></tr>').join('') + '</table>');
+    const falta = [];
+    if (!(v.kit > 0)) falta.push('o valor dos equipamentos');
+    if (!r.tarifa) falta.push('a tarifa da conta');
+    if (falta.length) L.push('<p class="nota">Para a proposta mostrar investimento, economia e retorno, falta ' + falta.join(' e ') + '.</p>');
+    if (!r.consumoPorMes) L.push('<p class="nota">Sem o consumo mês a mês, a proposta usa a média em todos os meses.</p>');
+    if (!r.comNASA) L.push('<p class="nota">Sem o sol médio do local, a geração por mês usa as horas de sol pleno do item 4.</p>');
+    box.innerHTML = L.join('');
+  }
+
+  /* ---------- Gráfico consumo x geração (canvas para o PDF) ---------- */
+  function grafico(f, W, H) {
+    W = W || 1100; H = H || 460;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const m = { e: 70, d: 70, t: 30, b: 90 }, aw = W - m.e - m.d, ah = H - m.t - m.b, bw = aw / 12;
+    const maxB = Math.max(...f.meses.map(x => Math.max(x.compensavel, x.geracao))) * 1.12 || 1;
+    const maxC = Math.max(...f.meses.map(x => x.credito), 1) * 1.12;
+    g.strokeStyle = '#e3e8ee'; g.lineWidth = 1; g.font = '20px sans-serif'; g.fillStyle = '#667'; g.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) { const y = m.t + ah - ah * i / 4; g.beginPath(); g.moveTo(m.e, y); g.lineTo(W - m.d, y); g.stroke(); g.fillText(Math.round(maxB * i / 4), m.e - 8, y + 6); }
+    f.meses.forEach((x, i) => {
+      const x0 = m.e + i * bw, w = bw * 0.36;
+      const h1 = x.compensavel / maxB * ah, h2 = x.geracao / maxB * ah;
+      g.fillStyle = '#c9d3df'; g.fillRect(x0 + bw * 0.12, m.t + ah - h1, w, h1);
+      g.fillStyle = '#ffc21a'; g.fillRect(x0 + bw * 0.12 + w, m.t + ah - h2, w, h2);
+      g.fillStyle = '#444'; g.textAlign = 'center'; g.font = '20px sans-serif'; g.fillText(MESES[i], x0 + bw / 2, m.t + ah + 26);
+    });
+    // crédito acumulado (linha, escala à direita)
+    g.strokeStyle = '#0e2a47'; g.lineWidth = 3; g.beginPath();
+    f.meses.forEach((x, i) => { const px = m.e + i * bw + bw / 2, py = m.t + ah - x.credito / maxC * ah; i ? g.lineTo(px, py) : g.moveTo(px, py); });
+    g.stroke();
+    f.meses.forEach((x, i) => { const px = m.e + i * bw + bw / 2, py = m.t + ah - x.credito / maxC * ah; g.fillStyle = '#0e2a47'; g.beginPath(); g.arc(px, py, 5, 0, 7); g.fill(); });
+    g.textAlign = 'left'; g.fillStyle = '#0e2a47'; g.font = '18px sans-serif';
+    for (let i = 0; i <= 4; i++) { const y = m.t + ah - ah * i / 4; g.fillText(Math.round(maxC * i / 4), W - m.d + 8, y + 6); }
+    // legenda
+    const ly = H - 26; g.font = '20px sans-serif';
+    const leg = [['#c9d3df', 'Consumo compensável (kWh)'], ['#ffc21a', 'Geração prevista (kWh)'], ['#0e2a47', 'Crédito acumulado (kWh, à direita)']];
+    let lx = m.e; leg.forEach(([cor, t]) => { g.fillStyle = cor; g.fillRect(lx, ly - 14, 18, 18); g.fillStyle = '#333'; g.fillText(t, lx + 26, ly); lx += g.measureText(t).width + 60; });
+    return c.toDataURL('image/png');
+  }
+
+  // Capa desenhada quando não há foto: céu, sol e placas
+  function capaDesenhada(W, H) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, '#0e2a47'); ceu.addColorStop(1, '#2f5f8f');
+    g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffc21a'; g.beginPath(); g.arc(W * 0.78, H * 0.28, H * 0.13, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,194,26,.5)'; g.lineWidth = 6;
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.beginPath(); g.moveTo(W * 0.78 + Math.cos(a) * H * 0.17, H * 0.28 + Math.sin(a) * H * 0.17); g.lineTo(W * 0.78 + Math.cos(a) * H * 0.23, H * 0.28 + Math.sin(a) * H * 0.23); g.stroke(); }
+    // fileiras de placas em perspectiva
+    for (let lin = 0; lin < 3; lin++) for (let col = 0; col < 6; col++) {
+      const y0 = H * (0.55 + lin * 0.14), x0 = W * (0.06 + col * 0.15) + lin * W * 0.02, w = W * 0.135, h = H * 0.12;
+      g.fillStyle = '#16365a'; g.strokeStyle = '#cfd8e3'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x0 + w * 0.1, y0); g.lineTo(x0 + w, y0); g.lineTo(x0 + w * 0.9, y0 + h); g.lineTo(x0, y0 + h); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(207,216,227,.45)'; g.lineWidth = 1.5;
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x0 + w * 0.1 + (w * 0.9) * k / 4, y0); g.lineTo(x0 + (w * 0.9) * k / 4, y0 + h); g.stroke(); }
+      g.beginPath(); g.moveTo(x0 + w * 0.05, y0 + h / 2); g.lineTo(x0 + w * 0.95, y0 + h / 2); g.stroke();
+    }
+    return c.toDataURL('image/jpeg', 0.9);
+  }
+
+  /* ---------- PDF ---------- */
+  async function gerar(v) {
+    const { jsPDF } = await window.Relatorio.carregarJsPDF();
+    const R = numeros(v), cfg = R.cfg, f = R.fin, dim = R.dim, tel = v.telhado || {};
+    if (!R.n) throw new Error('falta o consumo ou as placas no orçamento');
+    if (!f) throw new Error('falta o consumo médio do cliente');
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, H = 297, M = 16, LW = W - 2 * M;
+    let y = 0;
+    const hoje = G.data(Date.now());
+    const validade = G.data(Date.now() + (cfg.validadeDias || 15) * 864e5);
+    const numero = v.propostaNum || '—', versao = v.propostaVersao || 1;
+    const fonte = (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
+    const rodape = () => {
+      pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
+      fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Proposta ' + numero + ' · ' + (v.cliente || ''), M, H - 9);
+    };
+    const cabecalhoInterno = () => {
+      pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 10, 'F');
+      fonte(8.5, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 6.6);
+      fonte(8.5, 'normal', [255, 255, 255]); pdf.text('Proposta comercial · Energia solar', W - M, 6.6, { align: 'right' });
+      y = 20;
+    };
+    const novaPagina = () => { pdf.addPage(); cabecalhoInterno(); };
+    const cabe = (h) => { if (y + h > H - 20) novaPagina(); };
+    let secao = 0, sub = 0;
+    const titulo = (t, minimo) => {
+      cabe(minimo || 24); secao++; sub = 0;
+      pdf.setFillColor(...AZUL); pdf.rect(M, y, LW, 9, 'F'); pdf.setFillColor(...AMARELO); pdf.rect(M, y, 2.5, 9, 'F');
+      fonte(11.5, 'bold', [255, 255, 255]); pdf.text(secao + '. ' + t, M + 6, y + 6.2); y += 14;
+    };
+    const subtitulo = (t, minimo) => { cabe(minimo || 16); sub++; fonte(10.5, 'bold', AZUL); pdf.text(secao + '.' + sub + ' ' + t, M, y); y += 6; };
+    const paragrafo = (t, tam, cor) => {
+      fonte(tam || 10, 'normal', cor); const ls = pdf.splitTextToSize(t, LW);
+      for (const l of ls) { cabe(6); fonte(tam || 10, 'normal', cor); pdf.text(l, M, y); y += (tam || 10) * 0.45; }
+      y += 2;
+    };
+    const lista = (linhas, tam) => {
+      linhas.forEach((t, i) => {
+        fonte(tam || 9.5, 'normal'); const ls = pdf.splitTextToSize(t, LW - 8);
+        cabe(ls.length * 4.6 + 1); fonte(tam || 9.5, 'bold', AZUL); pdf.text((i + 1) + ')', M + 1, y);
+        fonte(tam || 9.5, 'normal'); pdf.text(ls, M + 8, y); y += ls.length * 4.4 + 1.4;
+      });
+      y += 2;
+    };
+    const tabelaId = (linhas, larg1) => {
+      larg1 = larg1 || 70;
+      for (const [a, b, destaque] of linhas) {
+        fonte(9.5, destaque ? 'bold' : 'normal'); const lv = pdf.splitTextToSize(String(b == null || b === '' ? '—' : b), LW - larg1 - 4);
+        const h = Math.max(7.5, lv.length * 4.4 + 3.2); cabe(h);
+        pdf.setFillColor(...(destaque ? AMARELO : CINZA)); pdf.rect(M, y, larg1, h, 'F');
+        pdf.setDrawColor(205, 212, 220); pdf.setLineWidth(0.2); pdf.rect(M, y, LW, h); pdf.line(M + larg1, y, M + larg1, y + h);
+        fonte(9, 'bold', AZUL); pdf.text(pdf.splitTextToSize(a, larg1 - 4), M + 2, y + 5);
+        fonte(9.5, destaque ? 'bold' : 'normal'); pdf.text(lv, M + larg1 + 2, y + 5); y += h;
+      }
+      y += 5;
+    };
+    const tabela = (cab, linhas, largs, ultimaNegrito) => {
+      const total = largs.reduce((a, b) => a + b, 0), k = LW / total, ws = largs.map(x => x * k);
+      const linha = (cel, negrito, fundo, corTxt) => {
+        fonte(8.8, negrito ? 'bold' : 'normal', corTxt || TEXTO);
+        const ls = cel.map((c, i) => pdf.splitTextToSize(String(c == null ? '—' : c), ws[i] - 3));
+        const h = Math.max(6.6, Math.max(...ls.map(l => l.length)) * 4 + 2.8); cabe(h);
+        fonte(8.8, negrito ? 'bold' : 'normal', corTxt || TEXTO);
+        if (fundo) { pdf.setFillColor(...fundo); pdf.rect(M, y, LW, h, 'F'); }
+        pdf.setDrawColor(205, 212, 220); pdf.setLineWidth(0.2);
+        let x = M; ls.forEach((l, i) => { pdf.rect(x, y, ws[i], h); pdf.text(l, x + ws[i] / 2, y + 4.5, { align: 'center' }); x += ws[i]; });
+        y += h;
+      };
+      linha(cab, true, AZUL, [255, 255, 255]);
+      linhas.forEach((l, i) => linha(l, ultimaNegrito && i === linhas.length - 1, ultimaNegrito && i === linhas.length - 1 ? AMARELO : (i % 2 ? CINZA : null)));
+      y += 5;
+    };
+    const imagemCaixa = async (url, x, yy, w, h) => {
+      const [iw, ih] = await new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([4, 3]); i.src = url; });
+      const e = Math.min(w / iw, h / ih), dw = iw * e, dh = ih * e;
+      pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - dw) / 2, yy + (h - dh) / 2, dw, dh, undefined, 'FAST');
+      return dh;
+    };
+
+    /* Capa */
+    pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 44, 'F');
+    pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F');
+    fonte(24, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 21);
+    fonte(10.5, 'normal', [220, 228, 238]); pdf.text('Energia solar · Elétrica · Segurança eletrônica · Refrigeração', M, 29);
+    pdf.text(cfg.telefone + (cfg.email ? ' · ' + cfg.email : ''), M, 35.5);
+    y = 60;
+    fonte(24, 'bold', AZUL); pdf.text('Proposta comercial', M, y); y += 9;
+    fonte(13, 'normal', SUAVE); pdf.text('Sistema de energia solar fotovoltaica de ' + num(R.kwp, 2) + ' kWp', M, y); y += 8;
+    pdf.setFillColor(...AMARELO); pdf.rect(M, y, 30, 1.6, 'F'); y += 8;
+    const fotos = await G.D.Fotos.daVisita(v.id);
+    const capa = fotos.length ? await G.D.blobParaDataURL(fotos[0].blob) : capaDesenhada(1400, 900);
+    pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 104, 'F'); await imagemCaixa(capa, M, y, LW, 104); y += 112;
+    tabelaId([['Cliente', v.cliente], ['Endereço', v.endereco], ['Proposta', numero + ' · versão ' + versao], ['Data', hoje], ['Válida até', validade]], 42);
+    rodape();
+
+    /* Carta ao cliente */
+    novaPagina();
+    fonte(10, 'normal'); pdf.text(cfg.cidade + ', ' + hoje + '.', W - M, y, { align: 'right' }); y += 10;
+    fonte(11, 'bold', AZUL); pdf.text((v.cliente || 'Prezado cliente') + ',', M, y); y += 8;
+    paragrafo('Conforme combinado, apresentamos a proposta para gerar a sua própria energia com placas solares. O sistema foi calculado a partir do seu consumo de energia e da visita técnica ao local' + (v.dataVisita ? ', feita em ' + v.dataVisita.split('-').reverse().join('/') : '') + ', onde medimos o telhado, a direção e as sombras.');
+    paragrafo('Ficamos à disposição para tirar dúvidas e ajustar o que for preciso.');
+    y += 4; fonte(10, 'bold'); pdf.text(cfg.empresa, M, y); y += 5; fonte(10, 'normal'); pdf.text(cfg.telefone, M, y); y += 12;
+    // sumário
+    fonte(12, 'bold', AZUL); pdf.text('O que está nesta proposta', M, y); y += 7;
+    const itens = ['Sobre a ' + cfg.empresa, 'Estudo do local', 'Sistema proposto', 'Investimento e economia', 'Condições', 'Garantias', 'Aceite'];
+    itens.forEach((t, i) => { fonte(10, 'normal'); pdf.text((i + 1) + '. ' + t, M + 4, y); y += 6; });
+    y += 4;
+
+    /* 1. Sobre */
+    titulo('Sobre a ' + cfg.empresa);
+    paragrafo(cfg.apresentacao);
+
+    /* 2. Estudo do local */
+    titulo('Estudo do local', 40);
+    const est = R.est;
+    tabelaId([
+      ['Local', [v.endereco, R.lat.toFixed(5) + ', ' + R.lon.toFixed(5)].filter(Boolean).join(' · ')],
+      ['Telhado', [tel.tipo, tel.incl != null ? num(tel.incl, 0) + '° de inclinação' : null, tel.az != null ? 'voltado para ' + A.pontosCardeais(tel.az) : null].filter(Boolean).join(', ') || 'a confirmar'],
+      ['Sombra no ano', est.perdaAnual >= 0.5 ? 'cerca de ' + num(est.perdaAnual, 1) + '% de perda (obstáculos medidos na visita)' : 'sem perda relevante pelos obstáculos medidos'],
+      ['Aproveitamento da posição', num(est.aproveitamento, 0) + '% da melhor posição para este local'],
+      ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA (' + num(dim.hspChao, 2) + ' kWh/m² por dia no chão; ' + num(dim.hspPlano, 2) + ' no plano do telhado)' : num(dim.hsp, 1) + ' horas de sol pleno por dia (média)']
+    ]);
+    const desenho = window.Orcamento.desenharTelhado(v, 1000);
+    if (desenho) {
+      const sobra = H - 20 - y - 18, altD = sobra >= 62 ? Math.min(80, sobra) : 80;
+      if (sobra < 62) cabe(90);
+      fonte(9.5, 'bold', AZUL); pdf.text('Telhado visto de cima, com as placas que cabem', M, y); y += 3;
+      const h = await imagemCaixa(desenho.url, M, y, LW, altD); y += Math.max(h, 50) + 6;
+    }
+
+    /* 3. Sistema proposto */
+    titulo('Sistema proposto', 70);
+    subtitulo('Informações do sistema', 70);
+    tabelaId([
+      ['Potência instalada', num(R.kwp, 2) + ' kWp', true],
+      ['Quantidade de placas', String(R.n)],
+      ['Potência de cada placa', num(R.pl.w, 0) + ' W' + (v.modulo ? ' · ' + v.modulo : '')],
+      ['Inversor', v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
+      ['Estrutura de fixação', tel.tipo ? 'para telhado ' + tel.tipo.toLowerCase() : 'conforme o telhado'],
+      ['Consumo compensável por ano', num(f.compensavelAno, 0) + ' kWh'],
+      ['Geração prevista por ano', num(f.geracaoAno, 0) + ' kWh', true],
+      ['Atendimento', num(f.atendimento, 0) + '% do consumo compensável'],
+      ['CO2 que deixa de ser emitido', 'cerca de ' + num(f.co2Ano, 0) + ' kg por ano'],
+      ['Área ocupada no telhado', 'cerca de ' + num(R.area, 1) + ' m²']
+    ]);
+    subtitulo('Geração mês a mês', 100);
+    tabela(['Mês', 'Consumo compensável (kWh)', 'Geração prevista (kWh)', 'Atendimento', 'Crédito acumulado (kWh)'],
+      f.meses.map((x, i) => [MESES[i], num(x.compensavel, 0), num(x.geracao, 0), x.atendimento != null ? num(x.atendimento, 0) + '%' : '—', num(x.credito, 0)])
+        .concat([['Ano', num(f.compensavelAno, 0), num(f.geracaoAno, 0), num(f.atendimento, 0) + '%', '']]), [14, 30, 28, 22, 28], true);
+    paragrafo('Consumo compensável é o consumo do mês menos o mínimo que a distribuidora cobra pela ligação (' + dim.minimo + ' kWh na ligação ' + { mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[dim.lig] + '). A energia que sobra num mês vira crédito para os meses seguintes.' + (R.consumoPorMes ? '' : ' O consumo de cada mês foi considerado igual à média informada.'), 8.5, SUAVE);
+    subtitulo('Consumo e geração ao longo do ano', 95);
+    await imagemCaixa(grafico(f), M, y, LW, 80); y += 84;
+    subtitulo('Equipamentos', 40);
+    lista([
+      'Placas solares' + (v.modulo ? ' ' + v.modulo : '') + ' de ' + num(R.pl.w, 0) + ' W, com certificação do Inmetro.',
+      'Inversor' + (v.inversorModelo ? ' ' + v.inversorModelo : '') + ', com acompanhamento da geração pelo celular.',
+      'Estrutura de fixação em alumínio e aço inox própria para o tipo de telhado, cabos solares, proteções elétricas (string box ou disjuntores) e aterramento.',
+      'Projeto, pedido de ligação na distribuidora e instalação pela equipe da ' + cfg.empresa + '.'
+    ]);
+
+    /* 4. Investimento */
+    titulo('Investimento e economia', 80);
+    if (f.contaSem != null) paragrafo('Os valores da conta são estimados com a tarifa de ' + brl(R.tarifa, 2) + ' por kWh (com impostos) e podem mudar com os reajustes da distribuidora.', 9, SUAVE);
+    const linhasInv = [];
+    if (f.contaSem != null) {
+      linhasInv.push(['Conta de luz por ano, sem o sistema', brl(f.contaSem) + ' (média de ' + brl(f.contaSem / 12) + ' por mês)']);
+      linhasInv.push(['Conta de luz por ano, com o sistema', brl(f.contaCom) + ' (média de ' + brl(f.contaCom / 12) + ' por mês)']);
+      linhasInv.push(['Economia por ano', brl(f.economiaAno), true]);
+    }
+    if (R.investimento) {
+      linhasInv.push(['Investimento total', brl(R.investimento), true]);
+      if (f.kwhGerado) linhasInv.push(['Custo de cada kWh gerado', brl(f.kwhGerado, 4) + ' (investimento dividido pela geração de 25 anos)']);
+      if (f.retornoAnos != null) linhasInv.push(['Retorno do investimento', 'cerca de ' + num(f.retornoAnos, 1) + ' anos', true]);
+      if (f.economia25 != null) linhasInv.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);
+    }
+    if (linhasInv.length) tabelaId(linhasInv, 78);
+    else paragrafo('Investimento e economia a informar.');
+    paragrafo((cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede que a distribuidora cobra sobre a energia compensada (Lei 14.300/2022, ' + brl(cfg.fioB, 2) + ' por kWh).' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede sobre a energia compensada (Lei 14.300/2022). Por isso a conta com o sistema pode ficar um pouco acima do estimado.') + ' O retorno considera perda de ' + num(cfg.degradacao, 1) + '% ao ano na potência das placas' + (cfg.reajuste > 0 ? ' e reajuste de ' + num(cfg.reajuste, 1) + '% ao ano na tarifa.' : ' e a tarifa de hoje, sem reajuste.'), 8.5, SUAVE);
+    subtitulo('Formas de pagamento', 30);
+    paragrafo(cfg.pagamento);
+    if (R.investimento) tabelaId([['Pagamento à vista', brl(R.investimento), true]].concat(f.parcela ? [['Simulação de financiamento', f.mesesFin + ' parcelas de cerca de ' + brl(f.parcela) + ' (juros de ' + num(f.taxaFin, 2) + '% ao mês; a condição final depende da análise do banco)']] : []), 78);
+
+    /* 5. Condições */
+    titulo('Condições', 50);
+    subtitulo('Itens não incluídos');
+    lista(String(cfg.naoInclusos || '').split('\n').map(x => x.trim()).filter(Boolean));
+    subtitulo('Prazo');
+    paragrafo(cfg.prazo);
+    subtitulo('Validade');
+    paragrafo('Esta proposta vale até ' + validade + ' (' + cfg.validadeDias + ' dias). Depois disso, os valores podem ser revistos.');
+
+    /* 6. Garantias */
+    titulo('Garantias', 50);
+    const gar = String(cfg.garantias || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf(':'); return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : [x, '']; });
+    if (gar.length) tabelaId(gar, 60);
+    paragrafo('As garantias dos equipamentos são as dos fabricantes. A ' + cfg.empresa + ' acompanha o atendimento em caso de defeito.', 8.5, SUAVE);
+
+    /* 7. Aceite */
+    titulo('Aceite', 62);
+    paragrafo('Declaro que li e aceito esta proposta.');
+    cabe(40); y += 18;
+    pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
+    pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
+    fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
+    y += 14; pdf.text('Data: ____/____/________', M, y);
+
+    const n = pdf.getNumberOfPages();
+    for (let i = 2; i <= n; i++) { pdf.setPage(i); rodape(); fonte(8, 'normal', SUAVE); pdf.text(i + ' / ' + n, W - M, H - 9, { align: 'right' }); }
+    return pdf;
+  }
+
+  /* ---------- Número da proposta ---------- */
+  function numerar(v) {
+    if (!v.propostaNum) {
+      const ano = new Date().getFullYear(), seq = G.D.ler('propostaSeq', { ano, n: 0 });
+      const n = seq.ano === ano ? seq.n + 1 : 1;
+      G.D.gravar('propostaSeq', { ano, n });
+      v.propostaNum = ano + '-' + String(n).padStart(3, '0'); v.propostaVersao = 1;
+    } else v.propostaVersao = (v.propostaVersao || 1) + 1;
+  }
+
+  $('edProposta').onclick = async () => {
+    const b = $('edProposta'), v = G.visita;
+    if (!G.visitaReal) return;
+    b.disabled = true; b.textContent = 'Gerando…'; $('edPropInfo').textContent = '';
+    try {
+      const R = numeros(v);
+      if (!R.n || !R.fin) throw new Error('preencha o consumo médio do cliente no item 1');
+      numerar(v); await G.salvarVisita(true);
+      const pdf = await gerar(v);
+      const nome = 'Proposta-' + v.propostaNum + (v.propostaVersao > 1 ? '-v' + v.propostaVersao : '') + '-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf';
+      const r = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, 'Proposta comercial');
+      $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta enviada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
+    } catch (e) { console.error(e); $('edPropInfo').textContent = 'Não consegui gerar a proposta: ' + e.message; }
+    b.disabled = false; b.textContent = 'Gerar proposta comercial (PDF)';
+  };
+
+  /* ---------- Dados da proposta (valem para todas) ---------- */
+  async function editarDados() {
+    const P = O.dadosProposta(), e = G.esc;
+    const ok = await G.dialogo({
+      titulo: 'Dados da proposta comercial',
+      html: `<div class="grade2">
+        <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
+        <label>CNPJ<input id="dpCnpj" value="${e(P.cnpj)}" placeholder="Opcional"></label><label>E-mail<input id="dpEmail" value="${e(P.email)}" placeholder="Opcional"></label>
+        <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label></div>
+        <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
+        <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
+        <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
+        <label>Prazo<textarea id="dpPrazo" rows="2">${e(P.prazo)}</textarea></label>
+        <label>Garantias (uma por linha, "item: garantia")<textarea id="dpGar" rows="4">${e(P.garantias)}</textarea></label>
+        <div class="grade2">
+          <label>Validade (dias)<input type="number" id="dpVal" value="${P.validadeDias}"></label>
+          <label>Tarifa padrão (R$/kWh)<input type="number" step="0.01" id="dpTarifa" value="${P.tarifa == null ? '' : P.tarifa}"></label>
+          <label>Reajuste da tarifa (% ao ano)<input type="number" step="0.1" id="dpReaj" value="${P.reajuste}"></label>
+          <label>Perda das placas (% ao ano)<input type="number" step="0.1" id="dpDeg" value="${P.degradacao}"></label>
+          <label>Financiamento: juros (% ao mês)<input type="number" step="0.01" id="dpTaxa" value="${P.taxaFin == null ? '' : P.taxaFin}" placeholder="Vazio = sem simulação"></label>
+          <label>Financiamento: meses<input type="number" id="dpMeses" value="${P.mesesFin == null ? '' : P.mesesFin}"></label>
+          <label>Uso da rede / Fio B (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
+          <label>CO₂ evitado (kg por kWh)<input type="number" step="0.001" id="dpCO2" value="${P.fatorCO2}"></label>
+        </div>
+        <p class="nota">Fio B: em 2026, quem ligou o sistema depois de jan/2023 paga 60% do Fio B sobre a energia compensada. Em outra distribuidora isso deu cerca de R$ 0,12 por kWh; confira o valor da Celesc numa conta de cliente. CO₂: 0,03 kg por kWh é a média recente do sistema elétrico brasileiro (MCTI, 2025). Reajuste 0 deixa o retorno pela conta simples.</p>
+        <button type="button" class="btn sec" id="dpPadrao">Voltar aos textos padrão</button>`,
+      botoes: [{ txt: 'Cancelar', v: false, sec: true }, { txt: 'Salvar', v: true }]
+    });
+    if (!ok) return;
+    const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
+    const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
+      apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
+      validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03) };
+    G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
+  }
+  $('btnDadosProposta').onclick = editarDados;
+  document.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.id === 'dpPadrao') {
+      const P = O.PROPOSTA_PADRAO;
+      const set = (id, x) => { if ($(id)) $(id).value = x == null ? '' : x; };
+      set('dpApres', P.apresentacao); set('dpPag', P.pagamento); set('dpNao', P.naoInclusos); set('dpPrazo', P.prazo); set('dpGar', P.garantias);
+      set('dpVal', P.validadeDias); set('dpReaj', P.reajuste); set('dpDeg', P.degradacao); set('dpCO2', P.fatorCO2);
+    }
+  });
+
+  window.Proposta = { numeros, gerar, resumoFicha, grafico };
+})();

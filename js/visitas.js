@@ -153,15 +153,17 @@
   function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
-  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
+  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
     for (const [i, k] of Object.entries(campos)) if (document.activeElement !== $(i)) $(i).value = v[k] || (k === 'situacao' ? 'orcar' : '');
     for (const [i, k] of Object.entries(camposTel)) if (document.activeElement !== $(i)) $(i).value = v.telhado[k] == null ? '' : v.telhado[k];
     for (const [i, k] of Object.entries(camposNum)) if (document.activeElement !== $(i)) $(i).value = v[k] == null ? '' : v[k];
+    for (let m = 0; m < 12; m++) { const e = $('edCm' + m); if (e && document.activeElement !== e) e.value = v.consumoMes && v.consumoMes[m] != null ? v.consumoMes[m] : ''; }
+    if (window.Orcamento) { const P = window.Orcamento.dadosProposta(); $('edTarifa').placeholder = P.tarifa ? 'Última: ' + String(P.tarifa).replace('.', ',') : 'Ex.: 0,85'; }
     for (const [i, k] of Object.entries(camposPlaca)) if (document.activeElement !== $(i)) $(i).value = (v.placa || {})[k] != null ? v.placa[k] : window.Orcamento.PADRAO[k === 'w' ? 'placaW' : k];
     if (document.activeElement !== $('edHsp') && v.hsp == null) $('edHsp').value = window.Orcamento.PADRAO.hsp;
     $('edLigacao').value = v.ligacao || 'bi';
@@ -182,7 +184,24 @@
     if (k === 'az' && val != null) val = A.mod(val, 360);
     editando.telhado[k] = val; G.salvarVisita(); G.mudou('telhado'); preencher();
   });
-  for (const [i, k] of Object.entries(camposNum)) $(i).addEventListener('change', () => { if (!editando) return; editando[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); });
+  for (const [i, k] of Object.entries(camposNum)) $(i).addEventListener('change', () => {
+    if (!editando) return; editando[k] = G.lerNum($(i).value);
+    if (k === 'tarifa' && editando.tarifa > 0) { const P = D.ler('proposta', {}) || {}; P.tarifa = editando.tarifa; D.gravar('proposta', P); } // lembra a última tarifa usada
+    G.salvarVisita(); orcamento();
+  });
+  // Consumo mês a mês (opcional)
+  const NOMES_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  $('edConsMes').innerHTML = NOMES_MES.map((m, i) => `<label>${m}<input type="number" inputmode="decimal" step="1" id="edCm${i}"></label>`).join('');
+  NOMES_MES.forEach((m, i) => $('edCm' + i).addEventListener('change', () => {
+    if (!editando) return;
+    const l = NOMES_MES.map((x, k) => G.lerNum($('edCm' + k).value));
+    editando.consumoMes = l.some(x => x > 0) ? l : null;
+    G.salvarVisita(); orcamento();
+  }));
+  $('edConsMedia').onclick = () => {
+    if (!editando || !(editando.consumo > 0)) { G.aviso('Preencha o consumo médio no item 1.'); return; }
+    editando.consumoMes = new Array(12).fill(editando.consumo); preencher(); G.salvarVisita(); orcamento();
+  };
   for (const [i, k] of Object.entries(camposPlaca)) $(i).addEventListener('change', () => { if (!editando) return; editando.placa = editando.placa || {}; editando.placa[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); G.mudou('telhado'); });
   $('edLigacao').onchange = () => { editando.ligacao = $('edLigacao').value; G.salvarVisita(); orcamento(); };
 
@@ -235,6 +254,8 @@
     if (!v.solLocal && aberto && lat != null && lon != null && solEstado !== 'buscando' && solEstado !== 'falhou' && navigator.onLine !== false) buscarSol(false);
     else if (!v.solLocal && !aberto && solEstado !== 'buscando') L.splice(L.length - 1, 0, '<p class="nota">Este orçamento já foi enviado, então o app não troca as horas de sol sozinho. Para usar o sol médio do local, toque em Atualizar sol do local.</p>');
     $('edOrc').innerHTML = L.join('');
+    if (mo && $('edMaoObra')) $('edMaoObra').placeholder = 'Do item 4: ' + Math.round(mo.total);
+    if (window.Proposta) { try { window.Proposta.resumoFicha(); } catch (e) { console.error(e); } }
     ultimoResumo = [
       (v.cliente || 'Cliente') + (v.endereco ? ' - ' + v.endereco : ''),
       v.consumo ? 'Consumo médio: ' + n(v.consumo, 0) + ' kWh/mês' : '',

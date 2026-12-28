@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 2.0.0 — 28/12/2026
+- Proposta comercial em PDF, gerada da ficha do cliente (item 5): capa, carta ao cliente, sobre a Giba Soluções, estudo do local (telhado, sombra, sol da NASA e desenho das placas), informações do sistema, tabela de geração mês a mês com atendimento e crédito acumulado, gráfico consumo x geração, equipamentos, conta de luz sem e com o sistema, economia por ano, custo do kWh gerado, retorno do investimento, economia em 25 anos, formas de pagamento com simulação de financiamento opcional, itens não incluídos, prazo, validade, garantias e aceite com assinaturas.
+- Campos novos na ficha: tarifa, valor dos equipamentos, outros custos, mão de obra (vem do item 4 se ficar vazio), placa e inversor (marca e modelo) e consumo mês a mês.
+- Clientes > Dados da proposta: apresentação, pagamento, itens não incluídos, prazo, garantias, validade, tarifa padrão, reajuste, perda das placas, financiamento, uso da rede (Fio B) e CO2. Entram na cópia de segurança.
+- Cada proposta ganha número (ano-sequência) e versão.
+
 ## 1.9.4 — 28/12/2026
 - Planilha de clientes (CSV) ganhou as colunas Placas sugeridas, kWp sugerido, Geração estimada e Mão de obra, com a mesma conta da ficha. Dá para ver todos os orçamentos de uma vez no Excel ou no Google Planilhas.
 

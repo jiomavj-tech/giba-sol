@@ -231,5 +231,72 @@
     return c.toDataURL('image/png');
   }
 
-  window.Orcamento = { placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  /* ---------- Proposta comercial: números de geração, conta de luz e retorno ---------- */
+  // Valores padrão da proposta (o Jio muda em Clientes > Dados da proposta; fica em localStorage 'proposta')
+  const PROPOSTA_PADRAO = {
+    empresa: 'Giba Soluções', telefone: '(48) 98476-2698', cnpj: '', email: '', cidade: 'Florianópolis/SC',
+    apresentacao: 'A Giba Soluções atende a Grande Florianópolis com instalação de energia solar, elétrica residencial e comercial, segurança eletrônica e refrigeração. Fazemos a visita técnica no local, medimos o telhado, a direção e as sombras, e instalamos o sistema com a mesma equipe que fez o estudo.',
+    pagamento: 'À vista, no cartão de crédito ou por financiamento bancário, conforme combinado entre as partes. O valor total inclui equipamentos e mão de obra.',
+    naoInclusos: 'Reforço de telhado ou de estrutura\nAdequação do padrão de entrada ou do quadro, se a distribuidora exigir\nObras de alvenaria ou sapatas de concreto\nTaxas da distribuidora e de órgãos públicos\nManutenção e limpeza periódica das placas',
+    prazo: 'Instalação em até 30 dias após a chegada dos equipamentos. A ligação do sistema depende da vistoria e da troca do medidor pela distribuidora.',
+    validadeDias: 15,
+    garantias: 'Placas: 12 anos contra defeito de fabricação e 25 anos de desempenho (80% da potência)\nInversor: 10 anos contra defeito de fabricação\nEstrutura de fixação: conforme o fabricante\nInstalação: 1 ano',
+    fatorCO2: 0.03,       // kg de CO2 por kWh evitado (média recente do sistema elétrico brasileiro, MCTI)
+    reajuste: 0,          // % ao ano de aumento da tarifa usado no retorno (0 = conta simples)
+    degradacao: 0.5,      // % ao ano de perda de potência das placas
+    fioB: null,           // R$ por kWh compensado cobrado pelo uso da rede (Lei 14.300); vazio = não entra na conta
+    taxaFin: null, mesesFin: null, // financiamento (% ao mês e meses); vazio = não mostra simulação
+    tarifa: null          // R$/kWh com impostos, último usado
+  };
+  function dadosProposta() {
+    const salvo = (window.Dados && window.Dados.ler && window.Dados.ler('proposta', null)) || {};
+    return Object.assign({}, PROPOSTA_PADRAO, salvo);
+  }
+
+  // f = { consumoMes[12] (kWh total do mês), minimo, geracaoMes[12], tarifa, investimento, cfg }
+  function financeiro(f) {
+    const cfg = Object.assign({}, PROPOSTA_PADRAO, f.cfg || {});
+    const meses = [];
+    let saldo = 0, semAno = 0, comAno = 0, compAno = 0, gerAno = 0, usadoAno = 0;
+    for (let m = 0; m < 12; m++) {
+      const consumo = Math.max(0, f.consumoMes[m] || 0), ger = Math.max(0, f.geracaoMes[m] || 0);
+      const compensavel = Math.max(0, consumo - f.minimo);
+      const disponivel = ger + saldo, usado = Math.min(disponivel, compensavel);
+      saldo = disponivel - usado;
+      const faturado = Math.max(consumo - usado, Math.min(consumo, f.minimo));
+      meses.push({ consumo, compensavel, geracao: ger, atendimento: compensavel ? ger / compensavel * 100 : null, credito: saldo, faturado });
+      semAno += consumo; comAno += faturado; compAno += compensavel; gerAno += ger; usadoAno += usado;
+    }
+    const r = { meses, consumoAno: semAno, compensavelAno: compAno, geracaoAno: gerAno, atendimento: compAno ? gerAno / compAno * 100 : null, creditoFinal: saldo };
+    r.co2Ano = gerAno * cfg.fatorCO2;
+    if (f.tarifa > 0) {
+      r.fioBAno = cfg.fioB > 0 ? usadoAno * cfg.fioB : 0; // parte do uso da rede sobre a energia compensada
+      r.contaSem = semAno * f.tarifa; r.contaCom = comAno * f.tarifa + r.fioBAno; r.economiaAno = r.contaSem - r.contaCom;
+    }
+    // 25 anos com perda de potência das placas e reajuste da tarifa
+    const deg = cfg.degradacao / 100, reaj = cfg.reajuste / 100;
+    let ger25 = 0, eco = 0, retorno = null;
+    for (let a = 0; a < 25; a++) {
+      const fator = Math.pow(1 - deg, a);
+      ger25 += gerAno * fator;
+      if (r.economiaAno != null && f.investimento > 0) {
+        const ecoAno = r.economiaAno * fator * Math.pow(1 + reaj, a);
+        if (retorno == null && eco + ecoAno >= f.investimento) retorno = a + (f.investimento - eco) / ecoAno;
+        eco += ecoAno;
+      }
+    }
+    r.geracao25 = ger25;
+    if (f.investimento > 0) {
+      r.investimento = f.investimento;
+      r.kwhGerado = ger25 ? f.investimento / ger25 : null; // custo de cada kWh que o sistema vai gerar em 25 anos
+      if (r.economiaAno != null) { r.economia25 = eco; r.retornoAnos = retorno; }
+      if (cfg.taxaFin > 0 && cfg.mesesFin > 0) {
+        const i = cfg.taxaFin / 100, n = cfg.mesesFin;
+        r.parcela = f.investimento * i / (1 - Math.pow(1 + i, -n)); r.mesesFin = n; r.taxaFin = cfg.taxaFin;
+      }
+    }
+    return r;
+  }
+
+  window.Orcamento = { PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();

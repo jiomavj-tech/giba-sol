@@ -12,3 +12,4 @@
 - Sol médio do local: `js/clima.js` (NASA POWER, guardado em `visita.solLocal` e em `gibasol.sol.*`). Sem ele, o orçamento usa `visita.hsp`.
 - Mapa sem internet: o `sw.js` guarda os quadros já vistos em `gibasol-mapas` (até 1500). Não baixar mapa em lote (regras do OpenStreetMap e da Esri). O nome não começa com `giba-sol` para não ser apagado a cada versão.
 - Nunca apagar visitas, clientes ou fotos guardados no celular em uma atualização.
+- Proposta comercial: `js/proposta.js` (PDF) e `Orcamento.financeiro` (conta com créditos mês a mês, retorno, financiamento). Textos padrão em `PROPOSTA_PADRAO`; o que o Jio muda fica em `gibasol.proposta`. Nunca colocar dados de clientes reais (nem de propostas de outras empresas) no repositório ou nos testes.

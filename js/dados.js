@@ -82,7 +82,7 @@
       try { fotosOut.push({ id: f.id, visitaId: f.visitaId, legenda: f.legenda || '', criadaEm: f.criadaEm, dados: await blobParaDataURL(f.blob) }); }
       catch (e) { puladas++; }
     }
-    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, fotosPuladas: puladas, locais: ler('locais', []), precos: ler('precos', null) };
+    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, fotosPuladas: puladas, locais: ler('locais', []), precos: ler('precos', null), proposta: ler('proposta', null), propostaSeq: ler('propostaSeq', null) };
   }
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
@@ -96,6 +96,8 @@
     for (const l of obj.locais || []) if (!locais.some(x => x.nome === l.nome && x.lat === l.lat && x.lon === l.lon)) locais.push(l);
     gravar('locais', locais);
     if (obj.precos) gravar('precos', obj.precos);
+    if (obj.proposta) gravar('proposta', obj.proposta);
+    if (obj.propostaSeq) { const a = ler('propostaSeq', null); if (!a || a.ano < obj.propostaSeq.ano || (a.ano === obj.propostaSeq.ano && a.n < obj.propostaSeq.n)) gravar('propostaSeq', obj.propostaSeq); }
     return { nv, nf };
   }
 
