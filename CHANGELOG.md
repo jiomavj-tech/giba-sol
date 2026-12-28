@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.18.1 — 28/12/2026
+- Pós-venda: lembrete de tirar as fotos do antes e do depois no bloco Fotos no dia do serviço, para entrarem no relatório.
+
 ## 2.18.0 — 28/12/2026
 - **Relatório de serviço em PDF**: em cada serviço anotado depois da instalação, o botão "Relatório" gera o PDF no padrão dos relatórios da Giba (capa com foto, serviço feito, fotos do dia, geração anotada, próxima limpeza recomendada e recebimento). Entram as fotos tiradas na ficha no dia do serviço. Funciona mesmo sem consumo na ficha.
 

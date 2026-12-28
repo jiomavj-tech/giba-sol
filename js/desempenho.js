@@ -86,7 +86,8 @@
         (sv.length ? '<ul class="ger-serv">' + sv.map(x => '<li><span><b>' + G.esc(String(x.data || '').split('-').reverse().join('/')) + '</b> · ' + G.esc(TIPOS[x.tipo] || x.tipo || '') + (x.valor > 0 ? ' · ' + G.esc(x.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) : '') + (x.obs ? '<small>' + G.esc(x.obs) + '</small>' : '') + '</span><span class="ger-serv-acoes"><button type="button" class="link" data-pdf-serv="' + G.esc(x.id) + '">Relatório</button><button type="button" class="link" data-tirar-serv="' + G.esc(x.id) + '" aria-label="Tirar este serviço">Tirar</button></span></li>').join('') + '</ul>' : '<p class="nota">Nenhum serviço anotado ainda.</p>') +
         '<div class="ger-novo"><label>Data (vazio = hoje)<input type="date" id="svData"></label><label>Serviço<select id="svTipo">' + Object.keys(TIPOS).map(k => '<option value="' + k + '">' + TIPOS[k] + '</option>').join('') + '</select></label>' +
         '<label>Valor cobrado (R$)<input type="number" inputmode="decimal" step="0.01" id="svValor" placeholder="Opcional"></label><label class="larga">Observação<input id="svObs" placeholder="Opcional"></label>' +
-        '<button type="button" class="btn sec" id="svAnotar">Anotar serviço</button></div>';
+        '<button type="button" class="btn sec" id="svAnotar">Anotar serviço</button></div>' +
+        '<p class="nota">Tire as fotos do antes e do depois no bloco Fotos da ficha no mesmo dia: elas entram no relatório do serviço (e servem para o Instagram).</p>';
       const html = limp + limpAgenda + campos + txt + servicos;
       if (html === ultimoHtml) return;
       const ae = document.activeElement, foco = ae && ae.classList && ae.classList.contains('ger-real') ? ae.dataset.m : null;
