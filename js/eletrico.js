@@ -180,6 +180,20 @@
     return r;
   }
 
+  // ---------- medição no dia da instalação (Voc de cada string) ----------
+  // faixa esperada da string em aberto: placa de 10 °C (manhã fria) a 60 °C (sol forte)
+  function faixaVoc(e, placas) {
+    const voc = pos(e.voc); if (!voc) return null;
+    const coef = numero(e.coefVoc) != null ? -Math.abs(e.coefVoc) : PADRAO.coefVoc;
+    const v = (t) => placas * voc * (1 + coef / 100 * (t - 25));
+    return { a25: v(25), min: v(60), max: v(10) };
+  }
+  function conferirMedida(e, placas, medido) {
+    const f = faixaVoc(e, placas); if (!f || !(medido > 0)) return null;
+    const ok = medido >= f.min * 0.97 && medido <= f.max * 1.03;
+    return { ok, dif: (medido / f.a25 - 1) * 100, faixa: f };
+  }
+
   // ---------- lista de material para pedir ao fornecedor ----------
   // Quantidades de cabo com 10% de sobra; estrutura pedida como kit pelo número de placas e tipo de telhado.
   function material(x, r) {
@@ -414,6 +428,12 @@
       if (k === 'coefVoc' || k === 'coefP') { if (v.eletrico[k] > 0) { v.eletrico[k] = -v.eletrico[k]; $(id).value = v.eletrico[k]; } }
       guardarFolhas(v.eletrico); G.salvarVisita(); mostrar();
     });
+    $('edEle').addEventListener('change', (ev) => {
+      const inp = ev.target; if (!inp.classList || !inp.classList.contains('el-med')) return;
+      const v = atual(); if (!v) return;
+      v.eletrico = v.eletrico || {}; const l = Array.isArray(v.eletrico.medido) ? v.eletrico.medido.slice() : [];
+      l[+inp.dataset.i] = G.lerNum(inp.value); v.eletrico.medido = l; G.salvarVisita(); mostrar();
+    });
     $('elInvFases').addEventListener('change', () => { const v = atual(); if (!v) return; v.eletrico = v.eletrico || {}; v.eletrico.invFases = $('elInvFases').value || null; guardarFolhas(v.eletrico); G.salvarVisita(); mostrar(); });
     // placas e inversores salvos com nome (para escolher na próxima ficha)
     const CP = ['voc', 'vmp', 'isc', 'imp', 'coefVoc', 'coefP', 'irev'], CI = ['invP', 'invVmax', 'mpptMin', 'mpptMax', 'nMppt', 'imax', 'iscMax', 'invIca', 'invFases'];
@@ -472,6 +492,7 @@
       v.eletrico = Object.assign({}, v.eletrico || {}, u); G.salvarVisita(); preencher(); G.aviso('Folhas da placa e do inversor copiadas.');
     };
     let fichaVista = null; // abre as folhas só ao entrar numa ficha, não a cada mudança
+    let ultimoHtml = '';
     function preencher() {
       const v = atual(); if (!v) return; const e = v.eletrico || {};
       for (const [id, k] of Object.entries(IDS)) if (document.activeElement !== $(id)) $(id).value = e[k] == null ? '' : e[k];
@@ -486,16 +507,20 @@
     function mostrar() {
       const v = atual(); if (!v || !window.Proposta) return;
       let x, r;
-      try { x = entrada(v); r = calcular(x); } catch (err) { $('edEle').innerHTML = '<p class="nota">Preencha o orçamento rápido para ver o projeto elétrico.</p>'; return; }
+      try { x = entrada(v); r = calcular(x); } catch (err) { ultimoHtml = ''; $('edEle').innerHTML = '<p class="nota">Preencha o orçamento rápido para ver o projeto elétrico.</p>'; return; }
       const micro = r.micro, L = [];
       $('elInvP').placeholder = x.inversorKw && !micro ? 'Sugerida: ' + n(x.inversorKw, Number.isInteger(x.inversorKw) ? 0 : 1) : 'Sugerida';
       $('elFolhaPlaca').hidden = micro; $('elFolhaInv').querySelectorAll('#elInvVmax,#elNMppt,#elMpptMin,#elMpptMax,#elImax,#elIscMax').forEach(i => { i.closest('label').hidden = micro; });
       $('elDistCC').closest('label').hidden = micro;
-      if (!r.n) { $('edEle').innerHTML = '<p class="nota">Preencha o consumo ou as placas no orçamento para montar o projeto elétrico.</p>'; return; }
+      if (!r.n) { ultimoHtml = ''; $('edEle').innerHTML = '<p class="nota">Preencha o consumo ou as placas no orçamento para montar o projeto elétrico.</p>'; return; }
       if (!micro && r.arranjo) {
         L.push('<p class="grande">' + (r.arranjo.strings === 1 ? '1 string' : r.arranjo.strings + ' strings') + ' com ' + r.n + ' placas</p>');
         L.push('<table class="tab-ele"><tr><th>Entrada</th><th>Placas</th><th>Strings</th><th>Voc no frio</th><th>Vmp</th></tr>' + r.arranjo.entradas.map((en, i) => '<tr><td>' + (i + 1) + (en.agua ? ' (água ' + en.agua + ')' : '') + '</td><td>' + en.placas + '</td><td>' + en.strings + '</td><td>' + n(en.voc, 0) + ' V</td><td>' + n(en.vmp, 0) + ' V</td></tr>' + (en.aviso ? '<tr><td colspan="5" class="nota">Entrada ' + (i + 1) + ': ' + G.esc(en.aviso) + '</td></tr>' : '')).join('') + '</table>');
         L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b> (' + n(r.vocFrio, 1) + ' V por placa a ' + n(r.tmin, 0) + ' °C; ' + n(r.vmpQuente, 1) + ' V no calor). Folga até o limite do inversor: ' + n(r.folgaV, 0) + '%.</p>');
+        L.push('<details class="ele-grupo" id="elMedBox"' + (x.e.medido && x.e.medido.some(m => m > 0) ? ' open' : '') + '><summary>Tensão medida no dia da instalação</summary><p class="nota">Com a chave CC aberta, meça a tensão em aberto de cada string antes de ligar o inversor.</p>' + r.arranjo.entradas.map((en, i) => {
+          const m = x.e.medido && x.e.medido[i], c = conferirMedida(x.e, en.placas, m), f = faixaVoc(x.e, en.placas);
+          return '<label>Entrada ' + (i + 1) + ' (esperado ' + n(f.min, 0) + ' a ' + n(f.max, 0) + ' V)<input type="number" inputmode="decimal" step="1" class="el-med" data-i="' + i + '" value="' + (m > 0 ? m : '') + '"></label>' + (c ? '<p class="' + (c.ok ? 'nota' : 'aviso') + '">' + (c.ok ? 'Dentro do esperado (' + (c.dif >= 0 ? '+' : '') + n(c.dif, 1) + '% do valor a 25 °C).' : 'Fora do esperado: confira conectores, polaridade e o número de placas desta string antes de ligar.') + '</p>' : '');
+        }).join('') + '</details>');
         if (r.alternativa) L.push('<p class="nota">Se as placas ficarem em duas águas do telhado: ' + r.alternativa.entradas.map((en, i) => 'entrada ' + (i + 1) + ' com ' + en.strings + ' × ' + en.placas + ' placas').join(', ') + '.</p>');
       } else if (!micro && r.nMax) L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b>.</p>');
       const itens = [];
@@ -516,7 +541,7 @@
       for (const a of r.avisos) L.push('<p class="aviso">' + G.esc(a) + '</p>');
       if (r.faltam.length) L.push('<p class="nota">Para completar, preencha: ' + G.esc(r.faltam.join(', ')) + '.</p>');
       for (const t of r.notas) L.push('<p class="nota">' + G.esc(t) + '</p>');
-      $('edEle').innerHTML = L.join('');
+      const html = L.join(''); if (html !== ultimoHtml) { const foco = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('el-med') ? document.activeElement.dataset.i : null; ultimoHtml = html; const aberto = $('elMedBox') ? $('elMedBox').open : null; $('edEle').innerHTML = html; if (aberto && $('elMedBox')) $('elMedBox').open = true; if (foco != null) { const f = $('edEle').querySelector('.el-med[data-i="' + foco + '"]'); if (f) f.focus(); } }
     }
     $('edMaterial').onclick = async () => {
       const v = atual(); if (!v) return;
@@ -553,6 +578,6 @@
     window.Eletrico.preencher = preencher; window.Eletrico.mostrar = mostrar;
   }
 
-  window.Eletrico = { calcular, arranjar, material, celesc, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
+  window.Eletrico = { calcular, arranjar, material, celesc, faixaVoc, conferirMedida, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciarTela();
 })();

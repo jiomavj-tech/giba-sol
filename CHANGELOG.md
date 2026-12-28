@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.10.4 — 28/12/2026
+- **Tensão medida no dia da instalação**: no projeto elétrico, anote a tensão em aberto de cada string. O app diz se está dentro do esperado ou se é preciso conferir conectores, polaridade e placas antes de ligar. O valor medido sai no termo de entrega.
+- O resultado do projeto elétrico não é redesenhado à toa enquanto você digita, então o campo não perde o que foi escrito.
+
 ## 2.10.3 — 28/12/2026
 - Proposta: com a folha da placa ou do inversor preenchida, sai o item **Dados técnicos** (potência, medidas e eficiência da placa; potência, entradas e faixa de tensão do inversor; como as placas vão ligadas em cada entrada).
 - Projeto elétrico conferido com a folha pública de um inversor comum de 6 kW com 2 entradas.

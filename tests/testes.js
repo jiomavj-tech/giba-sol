@@ -158,6 +158,8 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
     perto('MIN 6000TL-X: 12 placas em 2 strings de 6', g6.arranjo.entradas.map(q => q.placas).join() === '6,6' ? 1 : 0, 1, 0);
     perto('MIN 6000TL-X: avisa que a corrente da placa passa de 13,5 A', g6.arranjo.entradas.some(q => /corrente acima/.test(q.aviso || '')) ? 1 : 0, 1, 0);
     perto('MIN 6000TL-X: disjuntor de 40 A para 27,2 A de saída', g6.disjuntor, 40, 0); }
+  perto('Medida de 498 V em 10 placas está dentro do esperado', E.conferirMedida(folha, 10, 498).ok ? 1 : 0, 1, 0);
+  perto('Medida de 300 V em 10 placas está fora (string com placa a menos ou invertida)', E.conferirMedida(folha, 10, 300).ok ? 1 : 0, 0, 0);
   perto('Placa que não combina com o inversor avisa', r.avisos.length > 0 ? 1 : 0, 1, 0);
 }
 // Duas águas: metade das placas para o leste e metade para o oeste gera menos que tudo para o norte

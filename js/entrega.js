@@ -114,8 +114,12 @@
       if (el && el.arranjo && voc > 0) {
         titulo('Tensão das strings (medir com a chave CC aberta)', 50);
         const vT = (n, t) => n * voc * (1 + coef / 100 * (t - 25));
-        tabelaId(el.arranjo.entradas.map((en, i) => ['Entrada ' + (i + 1) + ' · ' + en.strings + (en.strings === 1 ? ' string' : ' strings') + ' de ' + en.placas,
-          'Esperado ' + num(vT(en.placas, 25), 0) + ' V a 25 °C (de ' + num(vT(en.placas, 60), 0) + ' a ' + num(vT(en.placas, 10), 0) + ' V conforme o calor). Medido: ________ V'], 62));
+        const med = Array.isArray(el.x.e.medido) ? el.x.e.medido : [];
+        tabelaId(el.arranjo.entradas.map((en, i) => {
+          const c = window.Eletrico.conferirMedida(el.x.e, en.placas, med[i]);
+          return ['Entrada ' + (i + 1) + ' · ' + en.strings + (en.strings === 1 ? ' string' : ' strings') + ' de ' + en.placas,
+            'Esperado ' + num(vT(en.placas, 25), 0) + ' V a 25 °C (de ' + num(vT(en.placas, 60), 0) + ' a ' + num(vT(en.placas, 10), 0) + ' V conforme o calor). ' + (c ? 'Medido: ' + num(med[i], 0) + ' V, ' + (c.ok ? 'dentro do esperado.' : 'fora do esperado.') : 'Medido: ________ V')];
+        }), 62);
         paragrafo('Tensão em circuito aberto (Voc) de cada string, com o multímetro em CC, antes de ligar o inversor. Diferença de mais de 5% entre strings iguais ou polaridade invertida: conferir conectores e placas antes de energizar.', 9);
       }
     }
