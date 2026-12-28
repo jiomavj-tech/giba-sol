@@ -40,6 +40,7 @@
   function resumoFicha() {
     const v = G.visita, box = $('edProp'); if (!box || !G.visitaReal) return;
     const r = numeros(v), L = [];
+    historico(v);
     if (!r.n) { box.innerHTML = '<p>Preencha o consumo médio (item 1) ou as placas no orçamento (item 4) para montar a proposta.</p>'; return; }
     const lin = [['Sistema', r.n + ' placas de ' + num(r.pl.w, 0) + ' W = ' + num(r.kwp, 2) + ' kWp']];
     if (r.fin) {
@@ -447,14 +448,30 @@
     try {
       const R = numeros(v);
       if (!R.n || !R.fin) throw new Error('preencha o consumo médio do cliente no item 1');
-      numerar(v); await G.salvarVisita(true);
+      numerar(v);
+      // histórico das propostas geradas (número, versão, data, potência e valor), para lembrar o que foi mandado
+      v.propostas = (v.propostas || []).concat([{ num: v.propostaNum, versao: v.propostaVersao, em: Date.now(), kwp: R.kwp, placas: R.n, investimento: R.investimento || null }]).slice(-20);
+      await G.salvarVisita(true);
       const pdf = await gerar(v);
       const nome = 'Proposta-' + v.propostaNum + (v.propostaVersao > 1 ? '-v' + v.propostaVersao : '') + '-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf';
       const r = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, 'Proposta comercial');
-      $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta enviada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
+      $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta compartilhada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
+      if (r !== 'cancelado' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sec'; bt.textContent = 'Marcar como orçamento enviado';
+        bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.toast && G.toast('Situação: orçamento enviado'); };
+        $('edPropInfo').append(' ', bt);
+      }
+      historico(v);
     } catch (e) { console.error(e); $('edPropInfo').textContent = 'Não consegui gerar a proposta: ' + e.message; }
     b.disabled = false; b.textContent = 'Gerar proposta comercial (PDF)';
   };
+
+  function historico(v) {
+    let el = document.getElementById('edPropHist');
+    if (!el) { el = document.createElement('p'); el.id = 'edPropHist'; el.className = 'nota'; $('edPropInfo').after(el); }
+    const l = (v.propostas || []).slice().reverse().slice(0, 5);
+    el.innerHTML = l.length ? 'Propostas geradas:<br>' + l.map(p => G.esc(p.num + ' v' + p.versao) + ' · ' + new Date(p.em).toLocaleDateString('pt-BR') + ' · ' + num(p.kwp, 2) + ' kWp' + (p.investimento ? ' · ' + brl(p.investimento, 0) : '')).join('<br>') : '';
+  }
 
   /* ---------- Dados da proposta (valem para todas) ---------- */
   async function editarDados() {

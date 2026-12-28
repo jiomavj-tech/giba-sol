@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.2.4 — 28/12/2026
+- Ficha: lista das propostas geradas para o cliente (número, versão, data, kWp e valor), para lembrar o que já foi mandado.
+- Depois de gerar a proposta, botão Marcar como orçamento enviado (a situação só muda se você tocar).
+
 ## 2.2.3 — 28/12/2026
 - Proposta: gráfico do retorno com valores redondos em reais (R$ 0, R$ 25 mil, R$ 50 mil...). A linha Endereço some da capa quando o cliente não tem endereço.
 
