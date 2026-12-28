@@ -158,10 +158,38 @@
     return r;
   }
 
+  // ---------- lista de material para pedir ao fornecedor ----------
+  // Quantidades de cabo com 10% de sobra; estrutura pedida como kit pelo número de placas e tipo de telhado.
+  function material(x, r) {
+    const L = [], e = x.e || {}, add = (q, u, t) => { if (q > 0) L.push([q, u, t]); };
+    const sobra = (m) => Math.ceil(m * 1.1);
+    const nomeP = x.modulo || (x.placaW ? x.placaW + ' W' : ''), nomeI = x.inversor || (r.pCA ? String(r.pCA).replace('.', ',') + ' kW' : '');
+    add(r.n, 'un', /^(placa|m[oó]dulo)/i.test(nomeP) ? nomeP : 'Módulo fotovoltaico ' + nomeP);
+    if (r.micro) add(x.micro.qtd, 'un', (/^micro/i.test(x.inversor) ? x.inversor : 'Microinversor ' + (x.inversor || (x.micro.w + ' W'))) + ' com cabos de ligação');
+    else add(1, 'un', (/^inversor/i.test(nomeI) ? nomeI : 'Inversor ' + nomeI) + (r.fases === 'tri' ? ', trifásico 380 V' : ', monofásico 220 V'));
+    const tel = { 'Cerâmica': 'telhado cerâmico (ganchos)', 'Fibrocimento': 'telhado de fibrocimento (parafuso estrutural)', 'Metálico (zinco)': 'telhado metálico (mini trilho)', 'Metálico (sanduíche)': 'telha sanduíche (mini trilho)', 'Laje': 'laje (triângulo)', 'Solo': 'solo (estrutura de chão)' }[x.telhado];
+    add(r.n, 'placas', 'Kit de estrutura de fixação ' + (tel ? 'para ' + tel : '(falta o tipo de telhado na ficha)') + ', com trilhos, emendas, grampos e terminais');
+    if (!r.micro && r.arranjo) {
+      const s = r.arranjo.strings, Lcc = pos(e.distCC);
+      if (Lcc) { add(sobra(Lcc * s), 'm', 'Cabo solar ' + (r.caboCC || 6) + ' mm² vermelho (positivo)'); add(sobra(Lcc * s), 'm', 'Cabo solar ' + (r.caboCC || 6) + ' mm² preto (negativo)'); }
+      add(s * 2, 'pares', 'Conector MC4 (macho e fêmea)');
+      if (r.fusivel) add(s * 2, 'un', 'Fusível gPV ' + r.fusivel + ' A com porta-fusível');
+      add(1, 'un', 'String box com chave seccionadora CC e DPS CC (' + (proximo(DPS_CC, Math.max(r.vocMaxString || 0, 1.2 * Math.max(...r.arranjo.entradas.map(en => en.placas)) * (pos(e.voc) || 0))) || 1000) + ' Vcc), ' + s + (s === 1 ? ' entrada' : ' entradas'));
+    } else if (r.micro) add(1, 'un', 'Cabo tronco e tampas finais dos microinversores (conforme o fabricante)');
+    if (r.disjuntor) add(1, 'un', 'Disjuntor ' + (r.fases === 'tri' ? 'tripolar ' : 'bipolar ') + r.disjuntor + ' A curva C');
+    add(1, 'un', 'DPS CA classe II 275 V 20 kA (' + (r.fases === 'tri' ? '4 polos' : '2 polos') + ')');
+    if (r.caboCA && r.distCA) add(sobra(r.distCA * (r.fases === 'tri' ? 4 : 2)), 'm', 'Cabo flexível ' + String(r.caboCA).replace('.', ',') + ' mm² 750 V (fases e neutro)');
+    const Lt = (pos(e.distCC) || 0) + (r.distCA || 0);
+    if (Lt) { add(sobra(Lt), 'm', 'Cabo de terra 6 mm² verde'); add(sobra(Lt), 'm', 'Eletroduto e conexões (ou eletrocalha) para os cabos'); }
+    add(1, 'un', 'Placa de advertência em PVC "Cuidado – risco de choque elétrico – geração própria"');
+    add(1, 'pct', 'Abraçadeiras com proteção UV, terminais e fita isolante');
+    return L;
+  }
+
   // ---------- dados da ficha ----------
   function entrada(v) {
     const R = window.Proposta.numeros(v), d = R.dim;
-    return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, R };
+    return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, telhado: (v.telhado || {}).tipo || '', modulo: v.modulo || '', inversor: v.inversorModelo || '', R };
   }
 
 
@@ -324,6 +352,8 @@
       if (r.faltam.length) par('• Faltou preencher: ' + r.faltam.join(', ') + '.');
       for (const t of r.notas) par('• ' + t);
     }
+    const lista = material(x, r);
+    if (lista.length) { titulo('Lista de material'); tabela(lista.map(l => [l[0] + ' ' + l[1], l[2]])); par('Quantidades de cabo com 10% de sobra. A estrutura vai como kit pelo número de placas: confira com o fornecedor o tamanho dos trilhos para o desenho do telhado.', 8.5, SUAVE); }
     titulo('Referências');
     par('ABNT NBR 16690:2019 (instalações elétricas de arranjos fotovoltaicos); ABNT NBR 5410:2004 (instalações elétricas de baixa tensão); Celesc I-432.0004 (conexão de micro e minigeração). Os valores são uma conferência de projeto feita a partir das folhas dos equipamentos: o responsável técnico confere antes de assinar a ART.', 8.5, SUAVE);
     const n = pdf.getNumberOfPages();
@@ -449,6 +479,15 @@
       for (const t of r.notas) L.push('<p class="nota">' + G.esc(t) + '</p>');
       $('edEle').innerHTML = L.join('');
     }
+    $('edMaterial').onclick = async () => {
+      const v = atual(); if (!v) return;
+      const x = entrada(v), r = calcular(x);
+      if (!r.n) { G.aviso('Preencha o consumo ou as placas no orçamento primeiro.'); return; }
+      const lista = material(x, r);
+      const txt = ['Lista de material – sistema de ' + nf(r.kwp, 2).replace('.', ',') + ' kWp', ''].concat(lista.map(l => '- ' + l[0] + ' ' + l[1] + ' – ' + l[2])).concat(['', 'Quantidades de cabo com 10% de sobra. Favor confirmar disponibilidade e prazo.']).join('\n');
+      try { await navigator.clipboard.writeText(txt); G.aviso('Lista de material copiada. Cole no WhatsApp do fornecedor.'); }
+      catch (err) { await G.dialogo({ titulo: 'Lista de material', html: '<textarea rows="12" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
+    };
     $('edUnifilar').onclick = () => gerarPDF('unifilar');
     $('edMemoria').onclick = () => gerarPDF('memoria');
     async function gerarPDF(tipo) {
@@ -470,6 +509,6 @@
     window.Eletrico.preencher = preencher; window.Eletrico.mostrar = mostrar;
   }
 
-  window.Eletrico = { calcular, arranjar, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
+  window.Eletrico = { calcular, arranjar, material, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciarTela();
 })();

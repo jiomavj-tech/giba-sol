@@ -143,6 +143,11 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('30 placas em 2 entradas: 3 strings de 10', r.arranjo.strings === 3 && r.arranjo.entradas.every(x => x.placas === 10) ? 1 : 0, 1, 0);
   perto('Inversor trifásico de 15 kW em 380 V', r.iCA, 22.79, 0.01);
   r = E.calcular({ n: 12, placaW: 610, inversorKw: 5, lig: 'mono', e: Object.assign({}, folha, { invVmax: 100 }) });
+  { const xm = { n: 13, placaW: 610, inversorKw: 6, lig: 'bi', distQuadro: 12, e: folha, telhado: 'Cerâmica', modulo: 'Placa X 610 W', inversor: 'Inversor Y 6 kW' };
+    const lm = E.material(xm, E.calcular(xm));
+    perto('Lista de material: 13 módulos', lm[0][0], 13, 0);
+    perto('Lista de material: 2 pares de MC4 por string', lm.find(l => /MC4/.test(l[2]))[0], 4, 0);
+    perto('Lista de material sem repetir "Inversor"', /Inversor Inversor/.test(lm.map(l => l[2]).join()) ? 1 : 0, 0, 0); }
   perto('Placa que não combina com o inversor avisa', r.avisos.length > 0 ? 1 : 0, 1, 0);
 }
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');

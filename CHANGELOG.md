@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.9.2 — 28/12/2026
+- **Lista de material** no projeto elétrico: placas, inversor, kit de estrutura pelo tipo de telhado, cabo solar vermelho e preto, conectores MC4, string box, disjuntor, DPS, cabo CA, terra, eletroduto e placa de advertência, com 10% de sobra nos cabos. O botão "Copiar lista de material" deixa pronta para colar no WhatsApp do fornecedor, e ela também sai na memória de cálculo.
+
 ## 2.9.1 — 28/12/2026
 - Placas e inversores com nome: salve a folha uma vez ("Salvar esta placa", "Salvar este inversor") e escolha na lista nas próximas fichas. Escolher preenche a folha, o modelo e a potência da placa. Os salvos vão junto na cópia de segurança.
 - As folhas do projeto elétrico abrem sozinhas só ao entrar na ficha, e não fecham enquanto você preenche.
