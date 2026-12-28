@@ -13,3 +13,6 @@
 - Mapa sem internet: o `sw.js` guarda os quadros já vistos em `gibasol-mapas` (até 1500). Não baixar mapa em lote (regras do OpenStreetMap e da Esri). O nome não começa com `giba-sol` para não ser apagado a cada versão.
 - Nunca apagar visitas, clientes ou fotos guardados no celular em uma atualização.
 - Proposta comercial: `js/proposta.js` (PDF) e `Orcamento.financeiro` (conta com créditos mês a mês, retorno, financiamento). Textos padrão em `PROPOSTA_PADRAO`; o que o Jio muda fica em `gibasol.proposta`. Nunca colocar dados de clientes reais (nem de propostas de outras empresas) no repositório ou nos testes.
+- Proposta: a mão de obra entra no investimento e nunca aparece separada no PDF nem no resumo do cliente. Conta com sistema = consumo menos o mínimo da ligação (conservador); Fio B pela tabela da Lei 14.300 em `pctFioB` (2029+ ainda sem regra da ANEEL: cálculo usa 100%). Do 2º ano em diante o crédito de dezembro entra no ano seguinte (`economiaAnoSeguinte`).
+- Fotos podem estar estragadas: tudo que vai para PDF passa por `imagemCaixa`, que pula imagem que não abre.
+- Testes de navegador ficam fora do repositório (Playwright + Chromium). Para testar o service worker de verdade é preciso https (o app só registra o `sw.js` em https).
