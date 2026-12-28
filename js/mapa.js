@@ -61,7 +61,7 @@
     // obstáculos marcados no mapa
     (G.visita.obstaculos || []).forEach(o => {
       if (o.lat == null) return;
-      L.circleMarker([o.lat, o.lon], { radius: 8, color: '#c92a2a', fillColor: '#ff6b6b', fillOpacity: .8 }).bindTooltip(o.nome, { permanent: true, direction: 'top', className: 'tt-obst' }).addTo(camada);
+      L.circleMarker([o.lat, o.lon], { radius: 8, color: '#c92a2a', fillColor: '#ff6b6b', fillOpacity: .8 }).bindTooltip(G.esc(o.nome || ''), { permanent: true, direction: 'top', className: 'tt-obst' }).addTo(camada);
       L.polyline([[lat, lon], [o.lat, o.lon]], { color: '#c92a2a', weight: 2, dashArray: '4 4' }).addTo(camada);
     });
     // telhado
@@ -100,7 +100,7 @@
       const div = document.createElement('div'); div.className = 'pop-cli';
       div.innerHTML = '<b>' + G.esc(v.cliente || 'Sem nome') + '</b><small>' + G.esc(NOME[sit] || '') + (v.endereco ? ' · ' + G.esc(v.endereco) : '') + '</small><br>';
       const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Abrir ficha'; b.onclick = () => window.Visitas.editar(v.id); div.appendChild(b);
-      m.bindPopup(div); m.bindTooltip(v.cliente || '', { direction: 'top', offset: [0, -6] });
+      m.bindPopup(div); m.bindTooltip(G.esc(v.cliente || ''), { direction: 'top', offset: [0, -6] });
     });
   }
 

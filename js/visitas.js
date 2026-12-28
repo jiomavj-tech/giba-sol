@@ -46,7 +46,7 @@
       <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
-      ${extra ? '<small>' + extra + '</small>' : ''}</button>
+      ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}</button>
       ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
     }).join('');
   }

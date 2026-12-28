@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.8.4 — 28/12/2026
+- Segurança: nomes de clientes e de obstáculos no mapa e o texto extra da lista de clientes passam a ser mostrados sempre como texto simples. Assim uma cópia de segurança de outra origem não consegue colocar código na tela.
+
 ## 2.8.3 — 28/12/2026
 - Depois de cada atualização, o app mostra uma vez as novidades. Resumo do que chegou nesta noite:
 - Proposta comercial em PDF com a sua logo: geração mês a mês, conta sem e com o sistema, retorno, financiamento, garantias e aceite. Botão na ficha, item 5.
