@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.11 — 28/12/2026
+- Proposta: gerar de novo a mesma proposta (mesmas placas, valor, tarifa e consumo), por exemplo depois de cancelar o envio, não cria mais uma versão nova. A versão só sobe quando algo muda.
+
 ## 2.2.10 — 28/12/2026
 - Ao abrir a ficha de um cliente, o app já deixa o gerador de PDF carregado. A proposta e o relatório saem mais rápido (1,5 s num celular fraco, no teste) e funcionam mesmo se a internet cair durante a visita.
 - Se o PDF não puder ser gerado sem internet, a mensagem explica o que fazer.

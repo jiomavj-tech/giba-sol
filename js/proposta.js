@@ -438,13 +438,17 @@
   }
 
   /* ---------- Número da proposta ---------- */
-  function numerar(v) {
+  function numerar(v, R) {
+    // gerar de novo a mesma proposta (mesmas placas, valor e tarifa) não cria versão nova
+    const ult = (v.propostas || []).slice(-1)[0];
+    if (v.propostaNum && ult && R && ult.num === v.propostaNum && ult.placas === R.n && (ult.investimento || null) === (R.investimento || null) && (ult.tarifa || null) === (R.tarifa || null) && (ult.consumo || null) === (v.consumo || null)) return false;
     if (!v.propostaNum) {
       const ano = new Date().getFullYear(), seq = G.D.ler('propostaSeq', { ano, n: 0 });
       const n = seq.ano === ano ? seq.n + 1 : 1;
       G.D.gravar('propostaSeq', { ano, n });
       v.propostaNum = ano + '-' + String(n).padStart(3, '0'); v.propostaVersao = 1;
     } else v.propostaVersao = (v.propostaVersao || 1) + 1;
+    return true;
   }
 
   $('edProposta').onclick = async () => {
@@ -454,9 +458,10 @@
     try {
       const R = numeros(v);
       if (!R.n || !R.fin) throw new Error('preencha o consumo médio do cliente no item 1');
-      numerar(v);
       // histórico das propostas geradas (número, versão, data, potência e valor), para lembrar o que foi mandado
-      v.propostas = (v.propostas || []).concat([{ num: v.propostaNum, versao: v.propostaVersao, em: Date.now(), kwp: R.kwp, placas: R.n, investimento: R.investimento || null }]).slice(-20);
+      const item = { num: null, versao: null, em: Date.now(), kwp: R.kwp, placas: R.n, investimento: R.investimento || null, tarifa: R.tarifa || null, consumo: v.consumo || null };
+      if (numerar(v, R)) v.propostas = (v.propostas || []).concat([Object.assign(item, { num: v.propostaNum, versao: v.propostaVersao })]).slice(-20);
+      else v.propostas[v.propostas.length - 1].em = item.em;
       await G.salvarVisita(true);
       const pdf = await gerar(v);
       const nome = 'Proposta-' + v.propostaNum + (v.propostaVersao > 1 ? '-v' + v.propostaVersao : '') + '-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf';
