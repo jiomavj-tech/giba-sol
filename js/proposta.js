@@ -634,6 +634,25 @@
     $('tcFechar').onclick = () => { box.hidden = true; if (origem && origem.focus) origem.focus(); };
     box.scrollTop = 0; setTimeout(() => $('tcFechar').focus(), 50);
   }
+  // mensagem curta para mandar junto com o PDF no WhatsApp (sem o nome do cliente colado no texto)
+  function mensagemProposta(v) {
+    const R = numeros(v), f = R.fin, cfg = R.cfg;
+    if (!R.n || !f) throw new Error(semNumeros(v, R));
+    const L = ['Olá! Segue a proposta' + (v.propostaNum ? ' ' + v.propostaNum : '') + ' do seu sistema de energia solar:'];
+    L.push('• Sistema de ' + num(R.kwp, 2) + ' kWp (' + R.n + (R.n === 1 ? ' placa' : ' placas') + ')');
+    L.push('• Gera cerca de ' + num(f.geracaoAno / 12, 0) + ' kWh por mês');
+    if (f.contaSem != null && f.contaCom != null) L.push('• Conta de luz: de cerca de ' + brl(f.contaSem / 12, 0) + ' para cerca de ' + brl(f.contaCom / 12, 0) + ' por mês');
+    if (R.investimento) L.push('• Investimento de ' + brl(R.investimento, 0) + (f.retornoAnos != null ? ', que volta em cerca de ' + num(f.retornoAnos, 1) + ' anos' : ''));
+    (f.parcelas || []).slice(0, 1).forEach(pc => L.push('• Ou financiado em ' + pc.meses + ' parcelas de cerca de ' + brl(pc.parcela, 0)));
+    L.push('', 'A proposta completa está no PDF. Qualquer dúvida, é só chamar.', cfg.empresa + ' · ' + cfg.telefone);
+    return L.join('\n');
+  }
+  if ($('edMsgProp')) $('edMsgProp').onclick = async () => {
+    if (!G.visitaReal) return;
+    let t; try { t = mensagemProposta(G.visita); } catch (e) { G.aviso('Não dá para montar a mensagem: ' + e.message + '.'); return; }
+    try { await navigator.clipboard.writeText(t); G.aviso('Mensagem copiada. Cole no WhatsApp junto com o PDF.'); }
+    catch (e) { await G.dialogo({ titulo: 'Mensagem da proposta', html: '<textarea rows="10" readonly style="width:100%">' + G.esc(t) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
+  };
   if ($('edMostrar')) {
     $('edMostrar').onclick = mostrarCliente;
     G.aoVoltar(() => { const b = $('telaCliente'); if (b && !b.hidden) { b.hidden = true; return true; } return false; }, true);
@@ -857,5 +876,5 @@
     }
   });
 
-  window.Proposta = { numeros, semNumeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
+  window.Proposta = { numeros, semNumeros, mensagemProposta, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
 })();

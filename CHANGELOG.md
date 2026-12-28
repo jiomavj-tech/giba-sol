@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.19.0 — 28/12/2026
+- **Copiar mensagem da proposta**: no bloco da proposta, copia um texto curto para mandar no WhatsApp junto com o PDF (sistema, geração por mês, conta de luz antes e depois, investimento e retorno, e a parcela quando houver financiamento). O texto não leva o nome do cliente colado.
+
 ## 2.18.1 — 28/12/2026
 - Pós-venda: lembrete de tirar as fotos do antes e do depois no bloco Fotos no dia do serviço, para entrarem no relatório.
 
