@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.2 — 28/12/2026
+- Ficha: campo Observação para o cliente. O que você escrever ali sai na proposta, em Condições > Observações (só para aquele cliente).
+
 ## 2.3.1 — 28/12/2026
 - Proposta: botão verde Aceitar ou tirar dúvidas pelo WhatsApp no fim do PDF. No celular do cliente, o toque abre a conversa com o telefone da empresa e a mensagem com o número da proposta já escrita.
 

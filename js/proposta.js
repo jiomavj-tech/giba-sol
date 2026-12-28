@@ -426,6 +426,7 @@
     lista(String(cfg.naoInclusos || '').split('\n').map(x => x.trim()).filter(Boolean));
     subtitulo('Prazo');
     paragrafo(cfg.prazo);
+    if (v.obsProposta && v.obsProposta.trim()) { subtitulo('Observações'); paragrafo(v.obsProposta.trim()); }
     subtitulo('Validade');
     paragrafo('Esta proposta vale até ' + validade + ' (' + cfg.validadeDias + ' dias). Depois disso, os valores podem ser revistos.');
 
