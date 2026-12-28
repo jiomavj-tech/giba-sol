@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.9.4 — 28/12/2026
+- Planilha de clientes (CSV) ganhou as colunas Placas sugeridas, kWp sugerido, Geração estimada e Mão de obra, com a mesma conta da ficha. Dá para ver todos os orçamentos de uma vez no Excel ou no Google Planilhas.
+
 ## 1.9.3 — 28/12/2026
 - Textos: a ficha volta para "‹ Clientes" (o nome da aba), "Apagar esta ficha", e a cópia de segurança fala em clientes em vez de visitas. A faixa de cima diz "Salvando na ficha de …".
 
