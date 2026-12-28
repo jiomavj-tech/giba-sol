@@ -264,7 +264,7 @@
   </div>
 
   <div id="visitaEditor" hidden>
-    <nav class="indice-ficha" id="edIndice" aria-label="Partes da ficha"><button type="button" data-alvo="edBlCliente">Cliente</button><button type="button" data-alvo="edBlTelhado">Telhado</button><button type="button" data-alvo="edBlSombras">Sombras</button><button type="button" data-alvo="edBlFotos">Fotos</button><button type="button" data-alvo="edBlOrc">Orçamento</button><button type="button" data-alvo="edBlProp">Proposta</button><button type="button" data-alvo="edBlEle">Elétrico</button><button type="button" data-alvo="edBlObs">Roteiro e obs.</button><button type="button" data-alvo="edBlPdf">PDFs</button></nav>
+    <nav class="indice-ficha" id="edIndice" aria-label="Partes da ficha"><button type="button" data-alvo="edBlCliente">Cliente</button><button type="button" data-alvo="edBlTelhado">Telhado</button><button type="button" data-alvo="edBlSombras">Sombras</button><button type="button" data-alvo="edBlFotos">Fotos</button><button type="button" data-alvo="edBlOrc">Orçamento</button><button type="button" data-alvo="edBlProp">Proposta</button><button type="button" data-alvo="edBlEle">Elétrico</button><button type="button" data-alvo="edBlObs">Roteiro e obs.</button><button type="button" data-alvo="edBlGer">Geração</button><button type="button" data-alvo="edBlPdf">PDFs</button></nav>
     <div id="edBlCliente" class="bloco">
       <div class="agora-topo">
         <button type="button" id="edVoltar" class="voltar">‹ Clientes</button>
@@ -426,6 +426,11 @@
       </details>
       <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
     </div>
+    <div id="edBlGer" class="bloco">
+      <h3>8. Geração depois de instalado</h3>
+      <p class="nota">Compare o que o sistema gerou com o previsto. Abaixo do previsto é hora de oferecer a limpeza das placas ou uma revisão.</p>
+      <div id="edGeracao" class="orc"></div>
+    </div>
     <div id="edBlPdf" class="bloco destaque">
       <h3>Relatório e entrega</h3>
       <div class="botoes">
@@ -510,5 +515,6 @@
 <script src="js/proposta.js"></script>
 <script src="js/entrega.js"></script>
 <script src="js/eletrico.js"></script>
+<script src="js/desempenho.js"></script>
 </body>
 </html>

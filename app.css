@@ -258,3 +258,5 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .indice-ficha button{flex:0 0 auto;border:1px solid var(--linha);background:#fff;color:var(--azul);font-weight:600;font-size:14px;border-radius:999px;padding:7px 12px;white-space:nowrap}
 .indice-ficha button.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
 #visitaEditor .bloco{scroll-margin-top:calc(var(--topo) + var(--faixa) + 64px + env(safe-area-inset-top))}
+.orc .aviso-leve{color:#9a5b00;font-weight:700;font-size:18px}
+.ger-real::placeholder{color:#a9b4c0;font-style:italic}

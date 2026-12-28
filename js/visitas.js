@@ -369,6 +369,7 @@
       'Giba Soluções · (48) 98476-2698'
     ].filter(Boolean).map(x => x === '#' ? '' : x).join('\n').replace(/\n{3,}/g, '\n\n');
     if (window.Eletrico) window.Eletrico.mostrar();
+    if (window.Desempenho) window.Desempenho.mostrar();
     return r;
   }
   // Sol médio do local (NASA POWER), guardado na ficha para funcionar sem internet

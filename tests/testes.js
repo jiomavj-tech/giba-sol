@@ -2,7 +2,7 @@
    Conferem o cálculo do sol com o Sun Locator Pro em Florianópolis e as contas de sombra e orçamento. */
 const path = require('path');
 global.window = global; global.Dados = { ler: () => null };
-for (const f of ['js/astro.js', 'js/sombra.js', 'js/clima.js', 'js/orcamento.js', 'js/eletrico.js']) require(path.join(__dirname, '..', f));
+for (const f of ['js/astro.js', 'js/sombra.js', 'js/clima.js', 'js/orcamento.js', 'js/eletrico.js', 'js/desempenho.js']) require(path.join(__dirname, '..', f));
 const A = window.Astro, S = window.Sombra, O = window.Orcamento;
 let falhas = 0, total = 0;
 function perto(nome, valor, esperado, tol) {
@@ -177,6 +177,15 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
     perto('Norte + oeste fica entre só norte e só oeste', mix.porKwp < soN.porKwp && mix.porKwp > so.porKwp ? 1 : 0, 1, 0);
     perto('Com parte para o oeste precisa de mais placas', mix.placasNecessarias >= soN.placasNecessarias ? 1 : 0, 1, 0); }
   perto('Parte da segunda água entre 0 e 1', duas.fracaoAgua2 > 0 && duas.fracaoAgua2 <= 1 ? 1 : 0, 1, 0);
+}
+// Geração real x prevista
+{
+  const D2 = window.Desempenho, prev = new Array(12).fill(500);
+  const c = D2.comparar({ '2026-10': 400, '2026-11': 420 }, prev);
+  perto('Real 820 de 1000 previstos = 82%', c.pct, 82, 0.01);
+  perto('82% fica como baixo (oferecer limpeza)', c.situacao === 'baixo' ? 1 : 0, 1, 0);
+  perto('Sem meses preenchidos não compara', D2.comparar({}, prev) === null ? 1 : 0, 1, 0);
+  perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

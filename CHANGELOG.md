@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.11.0 — 28/12/2026
+- **Geração depois de instalado** (item 8 da ficha): digite os kWh de cada mês que aparecem no app do inversor. O app compara com a previsão da proposta e diz se está gerando como previsto, um pouco abaixo ou bem abaixo, e quando vale oferecer a limpeza das placas ou uma revisão.
+
 ## 2.10.14 — 28/12/2026
 - Proposta de uma ficha duplicada: a carta e o aceite usam só o nome do cliente, e a opção (B, C…) aparece ao lado do número da proposta.
 

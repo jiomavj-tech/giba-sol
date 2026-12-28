@@ -18,6 +18,7 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - **Orçamento rápido:** contorno do telhado no satélite, placas que cabem, placas e kWp para o consumo (descontando o mínimo da ligação) e geração estimada.
 - **Na visita:** roteiro com 11 pontos para conferir no local (sai no relatório), índice no topo da ficha para pular entre as partes, e duplicar a ficha para montar outra opção para o mesmo cliente.
 - **Instalação:** tensão em aberto esperada de cada string, com a medida anotada no dia e conferida, no termo de entrega.
+- **Depois de instalado:** geração real de cada mês comparada com a prevista, com aviso para oferecer limpeza das placas ou revisão.
 - **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura).
 
 ## Precisão
