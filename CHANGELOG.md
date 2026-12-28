@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.4.0 — 28/12/2026
+- Ficha: campos Aumento previsto (kWh/mês) e Motivo do aumento, para quando o cliente vai instalar ar-condicionado, carro elétrico ou outro aparelho. O aumento entra no número de placas, na proposta (mês a mês e nas premissas) e no resumo do WhatsApp.
+
 ## 2.3.7 — 28/12/2026
 - Com a letra do celular aumentada, o nome Giba Sol no topo não quebra mais em duas linhas, e o tipo de inversor aparece inteiro (Central ou Micro). Conferido na tela do Doogee S118 com letra 30% maior.
 

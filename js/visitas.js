@@ -158,9 +158,9 @@
   function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
-  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo', edObsProp: 'obsProposta' };
+  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo', edObsProp: 'obsProposta', edConsExtraMotivo: 'consumoExtraMotivo' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor', edConsExtra: 'consumoExtra' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
@@ -238,7 +238,7 @@
     const L = [];
     if (r.kwpNecessario != null) {
       L.push(`<p class="grande">${r.placasNecessarias} ${r.placasNecessarias === 1 ? 'placa' : 'placas'} de ${n(r.placaW, 0)} W = ${n(r.kwpProposto, 2)} kWp</p>`);
-      L.push(`<p>Para compensar ${n(r.compensar, 0)} kWh/mês (consumo de ${n(v.consumo, 0)} menos o mínimo de ${r.minimo} kWh da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]}).</p>`);
+      L.push(`<p>Para compensar ${n(r.compensar, 0)} kWh/mês (consumo de ${n(v.consumo, 0)}${r.consumoExtra ? ' mais ' + n(r.consumoExtra, 0) + ' de aumento previsto' : ''} menos o mínimo de ${r.minimo} kWh da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]}).</p>`);
       L.push(`<p>Precisa de cerca de ${n(r.areaNecessaria, 0)} m² de telhado.</p>`);
     } else if (r.abaixoDoMinimo) L.push(`<p class="aviso">O consumo de ${n(v.consumo, 0)} kWh não passa do mínimo da ligação (${r.minimo} kWh): a conta não cai com placas. Confira o consumo na conta de luz.</p>`);
     else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
@@ -262,7 +262,7 @@
     }
     if (r.geracaoMes && r.geracaoMeses) {
       L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> na média do ano com ${n(r.kwpUsado, 2)} kWp (${n(r.hspPlano, 2)} h de sol pleno por dia no plano do telhado, rendimento ${r.rendimentoMes ? 'de ' + n(Math.min(...r.rendimentoMes) * 100, 0) + '% no verão a ' + n(Math.max(...r.rendimentoMes) * 100, 0) + '% no inverno, pelo calor' : '78%'}${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}).</p>`);
-      L.push(graficoMeses(r.geracaoMeses, v.consumo ? Math.max(0, v.consumo - r.minimo) : null));
+      L.push(graficoMeses(r.geracaoMeses, v.consumo ? Math.max(0, v.consumo + (r.consumoExtra || 0) - r.minimo) : null));
       L.push(`<p class="nota">Sol médio do local: ${G.esc(r.fonteSol)} (média de mais de 20 anos, ${n(r.hspChao, 2)} kWh/m² por dia no chão)${v.solLocal && v.solLocal.data ? ', buscado em ' + G.esc(v.solLocal.data.split('-').reverse().join('/')) : ''}. O campo de horas de sol pleno só vale quando não há esse dado.</p>`);
     } else if (r.geracaoMes) {
       L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
@@ -303,7 +303,7 @@
     resumoCliente = [
       'Estudo solar' + (v.endereco ? ' - ' + v.endereco.split(',').slice(0, 2).join(',') : ''),
       '#',
-      v.consumo ? 'Seu consumo médio: ' + n(v.consumo, 0) + ' kWh por mês' : '',
+      v.consumo ? 'Seu consumo médio: ' + n(v.consumo, 0) + ' kWh por mês' + (v.consumoExtra > 0 ? ', mais ' + n(v.consumoExtra, 0) + ' kWh de aumento previsto' + (v.consumoExtraMotivo ? ' (' + v.consumoExtraMotivo + ')' : '') : '') : '',
       kwpCli ? 'Sistema sugerido: ' + nCli + (nCli === 1 ? ' placa de ' : ' placas de ') + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
       r.micro ? 'Inversor: ' + r.micro.qtd + ' microinversores' : r.inversorKw ? 'Inversor: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
       gerCli ? 'Geração estimada: cerca de ' + n(gerCli, 0) + ' kWh por mês na média do ano' + (r.geracaoMeses || (P && P.comNASA) ? ' (menos no inverno, mais no verão)' : '') : '',

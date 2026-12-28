@@ -108,9 +108,12 @@
       r.hspChao = sol.ghi.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
       r.fonteSol = sol.fonte || 'NASA POWER';
     }
-    if (v.consumo != null && v.consumo > 0 && v.consumo <= minimo) r.abaixoDoMinimo = true;
-    if (v.consumo != null && v.consumo > minimo) {
-      r.compensar = Math.max(0, v.consumo - minimo);
+    // consumo que vai aumentar (ar-condicionado novo, carro elétrico...) entra no dimensionamento
+    const extra = v.consumo > 0 && v.consumoExtra > 0 ? v.consumoExtra : 0, cons = v.consumo > 0 ? v.consumo + extra : v.consumo;
+    if (extra) r.consumoExtra = extra;
+    if (cons != null && cons > 0 && cons <= minimo) r.abaixoDoMinimo = true;
+    if (cons != null && cons > minimo) {
+      r.compensar = Math.max(0, cons - minimo);
       r.kwpNecessario = r.compensar / porKwp;
       r.placasNecessarias = Math.ceil(r.kwpNecessario * 1000 / pl.w);
       r.kwpProposto = r.placasNecessarias * pl.w / 1000;

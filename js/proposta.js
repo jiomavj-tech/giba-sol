@@ -36,6 +36,7 @@
     r.comNASA = !!dim.porKwpMes;
     const cm = Array.isArray(v.consumoMes) && v.consumoMes.length === 12 && v.consumoMes.every(x => x > 0) ? v.consumoMes : null;
     r.consumoMes = cm || (v.consumo > 0 ? new Array(12).fill(v.consumo) : null);
+    if (r.consumoMes && v.consumoExtra > 0) r.consumoMes = r.consumoMes.map(x => x + v.consumoExtra); // aumento previsto em todos os meses
     r.consumoPorMes = !!cm;
     r.mo = O.maoDeObra(v, n);
     r.maoObra = v.maoObraManual > 0 ? v.maoObraManual : r.mo.total;
@@ -410,7 +411,7 @@
     paragrafo(cfg.fioB > 0 ? 'A conta com o sistema já inclui cerca de ' + brl(f.fioBAno, 0) + ' por ano da parte do uso da rede (Fio B) que a distribuidora cobra sobre a energia compensada, pela Lei 14.300/2022. Essa parte é de 60% em 2026, 75% em 2027 e 90% em 2028. De 2029 em diante a regra ainda será definida pela ANEEL, e o retorno considera o caso mais cauteloso (100%).' : 'Desde 2023 a distribuidora cobra uma parte do uso da rede (Fio B) sobre a energia compensada, pela Lei 14.300/2022: 60% em 2026, 75% em 2027 e 90% em 2028. Esse valor não entrou na conta, então a economia real fica um pouco menor que a mostrada.', 8.5, SUAVE);
     subtitulo('Premissas do cálculo', 50);
     tabelaId([
-      ['Consumo', R.consumoPorMes ? 'conta de luz mês a mês informada' : 'média de ' + num(v.consumo, 0) + ' kWh por mês em todos os meses'],
+      ['Consumo', (R.consumoPorMes ? 'conta de luz mês a mês informada' : 'média de ' + num(v.consumo, 0) + ' kWh por mês em todos os meses') + (v.consumoExtra > 0 ? ', mais ' + num(v.consumoExtra, 0) + ' kWh por mês de aumento previsto' + (v.consumoExtraMotivo ? ' (' + v.consumoExtraMotivo + ')' : '') : '')],
       ['Tarifa', R.tarifa ? brl(R.tarifa, 2) + ' por kWh, com impostos' : 'não informada'],
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA, no plano do telhado' : num(dim.hsp, 1) + ' horas de sol pleno por dia'],
       ['Rendimento do sistema', dim.rendimentoMes ? num(Math.min(...dim.rendimentoMes) * 100, 0) + '% a ' + num(Math.max(...dim.rendimentoMes) * 100, 0) + '%, conforme o calor de cada mês' : '78% (perdas no inversor, cabos, sujeira e calor)'],
