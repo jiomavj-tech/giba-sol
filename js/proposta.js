@@ -888,6 +888,18 @@
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
   }
   $('btnDadosProposta').onclick = editarDados;
+  // aviso na ficha quando faltam dados da empresa que saem na proposta e no projeto (CNPJ, responsável técnico, registro)
+  function faltaEmpresa() {
+    const el = $('edFaltaEmpresa'); if (!el) return;
+    const P = O.dadosProposta(), falta = [];
+    if (!String(P.cnpj || '').trim()) falta.push('CNPJ');
+    if (!String(P.responsavel || '').trim()) falta.push('responsável técnico');
+    if (!String(P.registro || '').trim()) falta.push('registro (CREA ou CFT)');
+    el.hidden = !(G.visitaReal && falta.length);
+    if (!el.hidden) el.querySelector('span').textContent = 'Para a proposta e o projeto saírem completos, falta preencher nos dados da proposta: ' + falta.join(', ') + '.';
+  }
+  if ($('edFaltaEmpresaBtn')) $('edFaltaEmpresaBtn').onclick = async () => { await editarDados(); faltaEmpresa(); };
+  G.aoMudar(() => faltaEmpresa());
   document.addEventListener('change', async (ev) => {
     if (!ev.target || ev.target.id !== 'dpLogo' || !ev.target.files || !ev.target.files[0]) return;
     try { logoNova = await lerLogo(ev.target.files[0]); $('dpLogoPrev').innerHTML = '<img src="' + logoNova + '" alt="Logo nova"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>'; }

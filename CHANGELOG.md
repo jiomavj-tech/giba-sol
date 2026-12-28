@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.38.0 — 28/12/2026
+- **Aviso de dados da empresa**: na parte da proposta, a ficha avisa quando faltam CNPJ, responsável técnico ou registro (CREA ou CFT), que saem na proposta e no projeto. O botão "Preencher agora" abre os dados da proposta.
+
 ## 2.37.0 — 28/12/2026
 - **Retorno na agenda**: com o cliente em "Orçamento enviado", o botão "Pôr o retorno na agenda" cria um lembrete para 3 dias depois de mandar a proposta (ou para amanhã, se já passou), com a data até quando a proposta vale.
 
