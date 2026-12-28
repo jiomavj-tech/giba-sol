@@ -244,7 +244,7 @@
     else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
-    if (r.micro) L.push(`<p>Microinversores: <b>${r.micro.qtd} de ${n(r.micro.w, 0)} W</b> (${r.micro.porMicro} placas em cada; placas ${r.micro.sobrecarga >= 0 ? n(r.micro.sobrecarga, 0) + '% acima' : n(-r.micro.sobrecarga, 0) + '% abaixo'} da potência deles). Confira a potência máxima de placa na folha do micro.</p>`);
+    if (r.micro) L.push(`<p>Microinversores: <b>${r.micro.qtd} de ${n(r.micro.w, 0)} W</b> (até ${r.micro.porMicro} placas em cada; placas ${r.micro.sobrecarga >= 0 ? n(r.micro.sobrecarga, 0) + '% acima' : n(-r.micro.sobrecarga, 0) + '% abaixo'} da potência deles). Confira a potência máxima de placa na folha do micro.</p>`);
     else if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
     if (r.limiteRede) {
       const pInst = r.micro ? r.micro.qtd * r.micro.w / 1000 : (r.inversorKw || 0);

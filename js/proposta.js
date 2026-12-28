@@ -337,7 +337,7 @@
       ['Potência instalada', num(R.kwp, 2) + ' kWp', true],
       ['Quantidade de placas', String(R.n)],
       ['Potência de cada placa', num(R.pl.w, 0) + ' W']].concat(v.modulo ? [['Modelo da placa', v.modulo]] : []).concat([
-      ['Inversor', dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' (' + semMicro(v.inversorModelo) + ')' : ' de ' + num(dim.micro.w, 0) + ' W') + ', ' + dim.micro.porMicro + ' placas em cada' : v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
+      ['Inversor', dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' (' + semMicro(v.inversorModelo) + ')' : ' de ' + num(dim.micro.w, 0) + ' W') + ', até ' + dim.micro.porMicro + ' placas em cada' : v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
       ['Estrutura de fixação', tel.tipo ? 'para telhado ' + tel.tipo.toLowerCase() : 'conforme o telhado'],
       ['Consumo compensável por ano', num(f.compensavelAno, 0) + ' kWh'],
       ['Geração prevista por ano', num(f.geracaoAno, 0) + ' kWh', true],
@@ -359,7 +359,7 @@
       : /Metálico/.test(tipoTel) ? 'Fixação de alumínio na própria telha metálica, com vedação, sem furar a estrutura de baixo.'
       : /Laje|Solo/.test(tipoTel) ? 'Estrutura de alumínio com a inclinação certa para o local, presa com chumbadores.'
       : 'Estrutura de alumínio e aço inox própria para o tipo de telhado.';
-    const invTxt = dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' ' + semMicro(v.inversorModelo) : '') + ', um para cada ' + dim.micro.porMicro + ' placas. Se uma placa tiver sombra, as outras continuam gerando normalmente.'
+    const invTxt = dim.micro ? dim.micro.qtd + ' microinversores' + (semMicro(v.inversorModelo) ? ' ' + semMicro(v.inversorModelo) : '') + ', cada um com até ' + dim.micro.porMicro + ' placas. Se uma placa tiver sombra, as outras continuam gerando normalmente.'
       : (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor' + (dim.inversorKw ? ' de cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW' : '')) + '. Transforma a energia das placas na energia usada na casa e desliga sozinho se faltar luz da rede.';
     tabelaId([
       ['Placas solares', R.n + (R.n === 1 ? ' placa de ' : ' placas de ') + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + ', com selo do Inmetro.'],
