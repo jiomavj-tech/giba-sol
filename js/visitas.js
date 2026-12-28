@@ -14,6 +14,10 @@
     if (v.dataVisita < h) return '<span class="quando passou">Data passou</span> ';
     return '';
   }
+  // telefone só com números; para o WhatsApp, com o 55 do Brasil na frente quando faltar
+  function telLimpo(v) { const d = String(v.telefone || '').replace(/\D/g, ''); return d.length >= 8 ? d : ''; }
+  function telLigar(v) { const d = telLimpo(v); return d.length >= 12 && d.startsWith('55') ? '+' + d : d; }
+  function telWA(v) { const d = telLimpo(v).replace(/^0+/, ''); return d.length === 10 || d.length === 11 ? '55' + d : d; }
   function fmtISO(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
 
   let ordem = 'recentes', filtroSit = '';
@@ -120,7 +124,7 @@
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
       ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}${retornoTxt(v)}</button>
-      ${v.lat != null ? `<div class="acoes"><a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button></div>` : ''}</li>`;
+      ${v.lat != null || telLimpo(v) ? `<div class="acoes">${v.lat != null ? `<a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button>` : ''}${telLimpo(v) ? `<a href="tel:${telLigar(v)}">Ligar</a><a href="https://wa.me/${telWA(v)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}</li>`;
     }).join('') || (lista.length ? '<li class="nota">Nenhum cliente ' + (q ? 'com essa busca' : 'neste filtro') + '.</li>' : '');
     completarPrevistos();
   }

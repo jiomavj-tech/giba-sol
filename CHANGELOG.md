@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.30.0 — 28/12/2026
+- **Ligar e WhatsApp na lista**: cada cliente com telefone ganha os botões Ligar e WhatsApp direto na lista de clientes, sem abrir a ficha. O 55 do Brasil entra sozinho quando falta.
+
 ## 2.29.1 — 28/12/2026
 - Relatório de visita técnica: a tabela da trajetória do sol ganhou a coluna "Sol útil (acima de 15°)" no inverno, no equinócio, no verão e no dia da visita.
 
