@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.16.0 — 28/12/2026
+- **Mostrar ao cliente na tela**: no bloco da proposta, um botão abre em tela cheia os números grandes para apresentar na visita: o sistema, quanto gera por mês, a conta de luz hoje e com o sistema, a economia por ano e em 25 anos, o investimento e em quanto tempo volta, com o gráfico mês a mês. O voltar do celular fecha.
+
 ## 2.15.0 — 28/12/2026
 - **Próxima limpeza na agenda**: com a data da última limpeza anotada, um botão cria o lembrete para 6 meses depois (ou para amanhã, se já passou), com o telefone e o endereço do cliente. O celular abre o arquivo na agenda.
 

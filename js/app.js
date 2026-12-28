@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.15.0';
+  const VERSAO = '2.16.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -48,7 +48,7 @@
   /* ---------- Botão Voltar do Android ----------
      Com uma janela, a folha de data ou a ficha aberta, o Voltar fecha só ela em vez de sair do app. */
   const aoVoltar = []; // funções que fecham algo aberto; devolvem true se fecharam
-  G.aoVoltar = (fn) => aoVoltar.push(fn);
+  G.aoVoltar = (fn, primeiro) => (primeiro ? aoVoltar.unshift(fn) : aoVoltar.push(fn)); // primeiro: telas por cima de tudo
   G.armarVoltar = () => { if (!(history.state && history.state.gibasol)) history.pushState({ gibasol: 1 }, ''); };
   window.addEventListener('popstate', () => {
     for (const fn of aoVoltar) { try { if (fn()) break; } catch (e) { console.error(e); } }

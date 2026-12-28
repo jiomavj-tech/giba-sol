@@ -605,6 +605,32 @@
     b.disabled = false; b.textContent = 'Gerar proposta comercial (PDF)';
   };
 
+  /* ---------- Mostrar ao cliente: os números grandes na tela, para apresentar na visita ---------- */
+  function mostrarCliente() {
+    const v = G.visita; if (!G.visitaReal) return;
+    const R = numeros(v), f = R.fin, cfg = R.cfg, box = $('telaCliente');
+    if (!R.n || !f) { G.aviso('Preencha o consumo do cliente (item 1) para mostrar os números.'); return; }
+    const c = (rot, val, sub, cls) => '<div class="tc-card' + (cls ? ' ' + cls : '') + '"><span>' + rot + '</span><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    let img = ''; try { img = '<img class="tc-graf" alt="Consumo e geração mês a mês" src="' + grafico(f, 1100, 480) + '">'; } catch (e) { img = ''; }
+    const cards = [
+      c('Seu sistema', num(R.kwp, 2) + ' kWp', R.n + ' placas de ' + num(R.pl.w, 0) + ' W'),
+      c('Gera por mês', num(f.geracaoAno / 12, 0) + ' kWh', 'média do ano · ' + num(f.atendimento, 0) + '% do consumo compensável'),
+      f.contaSem != null ? c('Conta de luz hoje', brl(f.contaSem / 12, 0), 'por mês, em média', 'tc-ruim') : '',
+      f.contaCom != null ? c('Com o sistema', brl(f.contaCom / 12, 0), 'por mês, em média', 'tc-bom') : '',
+      f.economiaAno != null ? c('Economia por ano', brl(f.economiaAno, 0), f.economia25 != null ? 'cerca de ' + brl(f.economia25, 0) + ' em 25 anos' : '', 'tc-bom') : '',
+      R.investimento ? c('Investimento', brl(R.investimento, 0), f.retornoAnos != null ? 'volta em cerca de ' + num(f.retornoAnos, 1) + ' anos' : '') : ''
+    ].join('');
+    box.innerHTML = '<div class="tc-topo"><div><b>' + G.esc(cfg.empresa) + '</b><small>Energia solar para ' + G.esc(String(v.cliente || '').replace(/\s*\(opção [A-Z]\)\s*$/i, '') || 'você') + '</small></div><button type="button" class="tc-fechar" id="tcFechar" aria-label="Fechar">×</button></div>' +
+      '<div class="tc-cards">' + cards + '</div>' + img +
+      '<p class="tc-nota">Valores estimados ' + (R.tarifa ? 'com a tarifa de ' + brl(R.tarifa, 2) + ' por kWh e ' : 'com ') + 'o sol médio do local. A proposta em PDF traz o estudo completo.</p>';
+    box.hidden = false; G.armarVoltar && G.armarVoltar();
+    $('tcFechar').onclick = () => { box.hidden = true; };
+  }
+  if ($('edMostrar')) {
+    $('edMostrar').onclick = mostrarCliente;
+    G.aoVoltar(() => { const b = $('telaCliente'); if (b && !b.hidden) { b.hidden = true; return true; } return false; }, true);
+  }
+
   /* ---------- Aceite assinado na tela (vale só para a versão assinada) ---------- */
   function aceiteValido(v) {
     const a = v && v.aceite;

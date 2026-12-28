@@ -265,3 +265,14 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .dp-ir{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-1px;z-index:2;background:var(--cartao);padding:6px 0}
 .dp-ir button{border:1px solid var(--linha);background:transparent;border-radius:16px;padding:6px 10px;min-height:34px;font:inherit;font-size:.85em;color:var(--azul)}
 .dp-sec{scroll-margin-top:60px}
+.tela-cliente{position:fixed;inset:0;z-index:60;background:#0e2a47;color:#fff;overflow:auto;padding:16px 16px 32px}
+.tela-cliente .tc-topo{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.tela-cliente .tc-topo b{font-size:1.25em;display:block}.tela-cliente .tc-topo small{opacity:.8}
+.tela-cliente .tc-fechar{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:1.6em;line-height:1}
+.tela-cliente .tc-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tela-cliente .tc-card{background:rgba(255,255,255,.08);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tela-cliente .tc-card span{font-size:.85em;opacity:.85}.tela-cliente .tc-card b{font-size:1.55em;color:#ffc21a;line-height:1.15}
+.tela-cliente .tc-card small{font-size:.8em;opacity:.8}
+.tela-cliente .tc-card.tc-ruim b{color:#ff9d8a}.tela-cliente .tc-card.tc-bom b{color:#7ee2a0}
+.tela-cliente .tc-graf{width:100%;border-radius:10px;margin-top:12px;background:#fff}
+.tela-cliente .tc-nota{font-size:.8em;opacity:.75;margin-top:10px}

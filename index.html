@@ -368,6 +368,7 @@
       <div class="botoes">
         <button type="button" class="btn grande" id="edProposta">Gerar proposta comercial (PDF)</button>
         <button type="button" class="btn sec" id="edResumoProp">Resumo em 1 página (PDF)</button>
+        <button type="button" class="btn sec" id="edMostrar">Mostrar ao cliente na tela</button>
         <button type="button" class="btn sec" id="edAceitar" hidden>Cliente aceitou: assinar na tela</button>
       </div>
       <p class="nota" id="edPropInfo"></p>
@@ -489,6 +490,7 @@
 </div>
 
 <!-- Folha genérica (diálogos) -->
+<div id="telaCliente" class="tela-cliente" hidden role="dialog" aria-modal="true" aria-label="Proposta para o cliente"></div>
 <div id="dialogo" class="folha" hidden>
   <div class="folha-caixa" role="dialog" aria-labelledby="dlgTitulo">
     <div class="agora-topo"><h2 id="dlgTitulo"></h2><button type="button" id="dlgFechar" class="fechar" aria-label="Fechar">×</button></div>
