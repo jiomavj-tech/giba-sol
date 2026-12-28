@@ -19,12 +19,14 @@
   async function contar() { try { const n = (await D.Visitas.todas()).length; $('nLocais').textContent = n ? '(' + n + ')' : ''; } catch (e) { } }
   G.contarLocais = contar;
   // geração real x prevista na lista (só para quem já tem meses anotados)
+  function gerComp(v) {
+    if (!v.geracaoReal || !Object.keys(v.geracaoReal).length || !window.Desempenho || !window.Proposta) return null;
+    try { return window.Desempenho.comparar(v.geracaoReal, window.Proposta.numeros(v).geracaoMes) || null; } catch (e) { return null; }
+  }
+  const gerAbaixo = (v) => { const c = gerComp(v); return !!c && c.situacao !== 'bom'; };
   function gerTxt(v) {
-    if (!v.geracaoReal || !Object.keys(v.geracaoReal).length || !window.Desempenho || !window.Proposta) return '';
-    try {
-      const c = window.Desempenho.comparar(v.geracaoReal, window.Proposta.numeros(v).geracaoMes); if (!c) return '';
-      return '<small class="' + (c.situacao === 'bom' ? 'ger-ok' : 'ger-baixa') + '">Geração: ' + G.num(c.pct, 0) + '% do previsto' + (c.situacao === 'bom' ? '' : ' · oferecer limpeza') + '</small>';
-    } catch (e) { return ''; }
+    const c = gerComp(v); if (!c) return '';
+    return '<small class="' + (c.situacao === 'bom' ? 'ger-ok' : 'ger-baixa') + '">Geração: ' + G.num(c.pct, 0) + '% do previsto' + (c.situacao === 'bom' ? '' : ' · oferecer limpeza') + '</small>';
   }
   async function listar() {
     lista = await D.Visitas.todas();
@@ -32,11 +34,12 @@
     // quantos clientes em cada situação, no próprio botão do filtro
     document.querySelectorAll('#filtroSit button').forEach(b => {
       b.dataset.nome = b.dataset.nome || b.textContent;
-      const n = b.dataset.s ? lista.filter(v => (v.situacao || 'orcar') === b.dataset.s).length : lista.length;
+      const n = b.dataset.s === 'abaixo' ? lista.filter(gerAbaixo).length : b.dataset.s ? lista.filter(v => (v.situacao || 'orcar') === b.dataset.s).length : lista.length;
+      if (b.dataset.s === 'abaixo') b.hidden = !n && filtroSit !== 'abaixo';
       b.textContent = b.dataset.nome + (n ? ' ' + n : '');
     });
     const q = ($('buscaVisita').value || '').toLowerCase().trim();
-    let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (v.situacao || 'orcar') === filtroSit));
+    let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (filtroSit === 'abaixo' ? gerAbaixo(v) : (v.situacao || 'orcar') === filtroSit)));
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;

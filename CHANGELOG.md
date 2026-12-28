@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.11.4 — 28/12/2026
+- Lista de clientes: filtro **Gerando abaixo**, que junta os clientes com geração anotada abaixo do previsto (bons para oferecer a limpeza das placas). O botão só aparece quando há algum.
+
 ## 2.11.3 — 28/12/2026
 - Dados da proposta: campo **Serviços opcionais** (um por linha, como limpeza das placas a cada 6 meses ou revisão anual). Preenchido, sai na proposta em Condições; vazio, não aparece.
 
