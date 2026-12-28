@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.7.1 — 28/12/2026
+- Lista de clientes: cada cliente mostra a última proposta gerada e o dia (ex.: proposta 2026-001 v2 de 28/12), para lembrar quem precisa de retorno.
+
 ## 2.7.0 — 28/12/2026
 - Novo: Termo de entrega da instalação (botão na ficha, ao lado do relatório). PDF no padrão da Giba com capa e foto, sistema instalado (placas, inversor ou micros, aplicativo de acompanhamento, telhado e geração esperada), conferências feitas na entrega, orientações para o dia a dia (limpeza, falta de luz, créditos na conta), fotos da instalação, garantias e assinatura de recebimento. Depois de gerar, atalho para marcar o cliente como Instalado.
 - Os textos das conferências e das orientações podem ser mudados em Dados da proposta.

@@ -40,7 +40,7 @@
     if (lembrar) $('lembreteCopia').querySelector('span').textContent = dias == null ? 'Você tem ' + lista.length + ' clientes e ainda nenhuma cópia. Se o celular quebrar ou for trocado, eles se perdem.' : 'Última cópia há ' + Math.floor(dias) + ' dias, e ' + mudouDepois + ' cliente(s) mudaram depois dela.';
     $('listaVisitas').innerHTML = f.map(v => {
       const dist = distTxt(v), tel = v.telhado || {};
-      const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : ''].filter(Boolean).join(' · ');
+      const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : '', (() => { const u = (v.propostas || []).slice(-1)[0]; return u ? 'proposta ' + u.num + (u.versao > 1 ? ' v' + u.versao : '') + ' de ' + new Date(u.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''; })()].filter(Boolean).join(' · ');
       return `<li><button type="button" data-id="${G.esc(v.id)}">
       <b>${G.esc(v.cliente || 'Sem nome')}${G.visitaReal && G.visita.id === v.id ? ' <em>· aberta</em>' : ''} <span class="sit sit-${G.esc(v.situacao || 'orcar')}">${G.esc(SIT[v.situacao || 'orcar'])}</span></b>
       <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
