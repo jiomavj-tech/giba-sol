@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.12.0 — 28/12/2026
+- **Assinatura do cliente na tela**: no bloco de entrega, o cliente assina com o dedo no celular e a assinatura sai no termo de entrega, sobre a linha do cliente, com a data e a hora. Dá para refazer ou apagar.
+- Orientações padrão do termo de entrega: a de limpeza agora lembra que a Giba Soluções faz a limpeza (perto do mar, a cada 6 meses). Quem já editou as orientações continua com o texto dele.
+
 ## 2.11.5 — 28/12/2026
 - Bloco 8 da ficha: campo **Última limpeza das placas**. Com 6 meses ou mais, a ficha avisa e o botão copia uma mensagem oferecendo nova limpeza.
 - Filtro da lista renomeado para **Oferecer limpeza**: junta quem gera abaixo do previsto e quem teve a última limpeza há 6 meses ou mais.
