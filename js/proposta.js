@@ -7,6 +7,10 @@
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const brl = (x, c) => x == null || !isFinite(x) ? '—' : x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c });
   const num = (x, c) => G.num(x, c);
+  // direção por extenso para o cliente (N → norte, NNE → norte-nordeste…)
+  const EXT = { N: 'norte', NNE: 'norte-nordeste', NE: 'nordeste', ENE: 'leste-nordeste', L: 'leste', E: 'leste', ESE: 'leste-sudeste', LSE: 'leste-sudeste', SE: 'sudeste', SSE: 'sul-sudeste', S: 'sul', SSO: 'sul-sudoeste', SSW: 'sul-sudoeste', SO: 'sudoeste', SW: 'sudoeste', OSO: 'oeste-sudoeste', WSW: 'oeste-sudoeste', O: 'oeste', W: 'oeste', ONO: 'oeste-noroeste', WNW: 'oeste-noroeste', NO: 'noroeste', NW: 'noroeste', NNO: 'norte-noroeste', NNW: 'norte-noroeste' };
+  const direcao = (az) => { const a = A.pontosCardeais(az); return EXT[a] || a; };
+  const maiuscula = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 
   /* ---------- Números da proposta (os mesmos na ficha e no PDF) ---------- */
   function numeros(v) {
@@ -264,7 +268,7 @@
     const est = R.est;
     tabelaId([
       ['Local', [v.endereco, R.lat.toFixed(5) + ', ' + R.lon.toFixed(5)].filter(Boolean).join(' · ')],
-      ['Telhado', [tel.tipo, tel.incl != null ? num(tel.incl, 0) + '° de inclinação' : null, tel.az != null ? 'voltado para ' + A.pontosCardeais(tel.az) : null].filter(Boolean).join(', ') || 'a confirmar'],
+      ['Telhado', [tel.tipo, tel.incl != null ? num(tel.incl, 0) + '° de inclinação' : null, tel.az != null ? 'voltado para o ' + direcao(tel.az) : null].filter(Boolean).join(', ') || 'a confirmar'],
       ['Sombra no ano', !visitaFeita ? 'a medir na visita técnica' : est.perdaAnual >= 0.5 ? 'cerca de ' + num(est.perdaAnual, 1) + '% de perda (obstáculos medidos na visita)' : 'sem perda relevante pelos obstáculos medidos'],
       ['Aproveitamento da posição', tel.incl != null && tel.az != null ? num(est.aproveitamento, 0) + '% da melhor posição para este local' : 'calculado com o telhado voltado para o ' + (R.lat < 0 ? 'norte' : 'sul') + ' e ' + num(R.incl, 0) + '° de inclinação; confirmar na visita'],
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA (' + num(dim.hspChao, 2) + ' kWh/m² por dia no chão; ' + num(dim.hspPlano, 2) + ' no plano do telhado)' : num(dim.hsp, 1) + ' horas de sol pleno por dia (média)']
@@ -298,7 +302,7 @@
     tabelaId([
       ['Potência instalada', num(R.kwp, 2) + ' kWp', true],
       ['Quantidade de placas', String(R.n)],
-      ['Potência de cada placa', num(R.pl.w, 0) + ' W' + (v.modulo ? ' · ' + v.modulo : '')],
+      ['Potência de cada placa', num(R.pl.w, 0) + ' W']].concat(v.modulo ? [['Modelo da placa', v.modulo]] : []).concat([
       ['Inversor', v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
       ['Estrutura de fixação', tel.tipo ? 'para telhado ' + tel.tipo.toLowerCase() : 'conforme o telhado'],
       ['Consumo compensável por ano', num(f.compensavelAno, 0) + ' kWh'],
@@ -306,7 +310,7 @@
       ['Atendimento', num(f.atendimento, 0) + '% do consumo compensável'],
       ['CO2 que deixa de ser emitido', 'cerca de ' + num(f.co2Ano, 0) + ' kg por ano'],
       ['Área ocupada no telhado', 'cerca de ' + num(R.area, 1) + ' m²']
-    ]);
+    ]));
     subtitulo('Geração mês a mês', 100);
     tabela(['Mês', 'Consumo compensável (kWh)', 'Geração prevista (kWh)', 'Atendimento', 'Crédito acumulado (kWh)'],
       f.meses.map((x, i) => [MESES[i], num(x.compensavel, 0), num(x.geracao, 0), x.atendimento != null ? num(x.atendimento, 0) + '%' : '—', num(x.credito, 0)])
@@ -316,8 +320,8 @@
     await imagemCaixa(grafico(f), M, y, LW, 80); y += 84;
     subtitulo('Equipamentos', 40);
     lista([
-      'Placas solares' + (v.modulo ? ' ' + v.modulo : '') + ' de ' + num(R.pl.w, 0) + ' W, com certificação do Inmetro.',
-      'Inversor' + (v.inversorModelo ? ' ' + v.inversorModelo : '') + ', com acompanhamento da geração pelo celular.',
+      'Placas solares de ' + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + ', com certificação do Inmetro.',
+      (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor') + ', com acompanhamento da geração pelo celular.',
       'Estrutura de fixação em alumínio e aço inox própria para o tipo de telhado, cabos solares, proteções elétricas (string box ou disjuntores) e aterramento.',
       'Projeto, pedido de ligação na distribuidora e instalação pela equipe da ' + cfg.empresa + '.'
     ]);
