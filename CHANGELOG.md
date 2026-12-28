@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.10 — 28/12/2026
+- Dados da proposta: a explicação do Fio B traz a TUSD residencial da Celesc em vigor (R$ 0,41404 por kWh sem impostos, de 22/08/2026 a 21/08/2027) e lembra que o Fio B é só uma parte dela.
+
 ## 2.10.9 — 28/12/2026
 - Projeto elétrico: com inversor monofásico de 5 kW ou mais numa ligação bifásica ou trifásica, lembra que a Celesc pede equilibrar a geração entre as fases (I-432.0004, item 5.7.4) e sugere o caminho.
 

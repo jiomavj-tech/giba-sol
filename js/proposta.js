@@ -738,7 +738,7 @@
           <label>Uso da rede / Fio B deste ano (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
           <label>CO₂ evitado (kg por kWh)<input type="number" step="0.001" id="dpCO2" value="${P.fatorCO2}"></label>
         </div>
-        <p class="nota">Fio B: em 2026, quem ligou o sistema depois de jan/2023 paga 60% do Fio B sobre a energia compensada. Em outra distribuidora isso deu cerca de R$ 0,12 por kWh; confira o valor da Celesc numa conta de cliente. CO₂: 0,03 kg por kWh é a média recente do sistema elétrico brasileiro (MCTI, 2025). Reajuste 0 deixa o retorno pela conta simples.</p>
+        <p class="nota">Fio B: em 2026, quem ligou o sistema depois de jan/2023 paga 60% do Fio B sobre a energia compensada. Em outra distribuidora isso deu cerca de R$ 0,12 por kWh. Na Celesc, a TUSD residencial de 22/08/2026 a 21/08/2027 é R$ 0,41404 por kWh sem impostos (ANEEL, REH 3.602/2026); o Fio B é só uma parte dela, então confira o valor na conta de um cliente que já tem placa. CO₂: 0,03 kg por kWh é a média recente do sistema elétrico brasileiro (MCTI, 2025). Reajuste 0 deixa o retorno pela conta simples.</p>
         <button type="button" class="btn sec" id="dpPadrao">Voltar aos textos padrão</button>`,
       botoes: [{ txt: 'Cancelar', v: false, sec: true }, { txt: 'Salvar', v: true }]
     });
