@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.5 — 28/12/2026
+- Proposta: a capa mostra em destaque a potência, a geração por ano, a economia por ano e o retorno.
+
 ## 2.1.4 — 28/12/2026
 - Proposta: textos revisados como o cliente lê — direção por extenso ("voltado para o norte"), modelo da placa em linha própria e frases dos equipamentos sem repetição.
 

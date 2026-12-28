@@ -237,7 +237,19 @@
     pdf.setFillColor(...AMARELO); pdf.rect(M, y, 30, 1.6, 'F'); y += 8;
     const fotos = await G.D.Fotos.daVisita(v.id);
     const capa = fotos.length ? await G.D.blobParaDataURL(fotos[0].blob) : capaDesenhada(1400, 900);
-    pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 104, 'F'); await imagemCaixa(capa, M, y, LW, 104); y += 112;
+    pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 88, 'F'); await imagemCaixa(capa, M, y, LW, 88); y += 94;
+    // números principais na capa
+    const destaques = [[num(R.kwp, 2) + ' kWp', 'potência'], [num(f.geracaoAno, 0) + ' kWh', 'geração por ano']];
+    if (f.economiaAno != null) destaques.push([brl(f.economiaAno, 0), 'economia por ano']);
+    if (f.retornoAnos != null) destaques.push([num(f.retornoAnos, 1) + ' anos', 'retorno']);
+    const dw = (LW - (destaques.length - 1) * 4) / destaques.length;
+    destaques.forEach(([val, rot], i) => {
+      const x = M + i * (dw + 4);
+      pdf.setFillColor(...AZUL); pdf.rect(x, y, dw, 18, 'F'); pdf.setFillColor(...AMARELO); pdf.rect(x, y + 16.5, dw, 1.5, 'F');
+      fonte(13, 'bold', [255, 255, 255]); pdf.text(val, x + dw / 2, y + 8.5, { align: 'center' });
+      fonte(8.5, 'normal', [220, 228, 238]); pdf.text(rot, x + dw / 2, y + 13.5, { align: 'center' });
+    });
+    y += 24;
     tabelaId([['Cliente', v.cliente], ['Endereço', v.endereco], ['Proposta', numero + ' · versão ' + versao], ['Data', hoje], ['Válida até', validade]], 42);
     rodape();
 
