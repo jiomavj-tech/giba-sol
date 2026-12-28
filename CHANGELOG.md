@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.7.1 — 28/12/2026
+- Clientes com orçamento já enviado, fechado, instalado ou que não fecharam não buscam o sol médio da NASA sozinhos, para os números já passados ao cliente não mudarem. Dá para buscar pelo botão Atualizar sol do local.
+
 ## 1.7.0 — 28/12/2026
 - Botão Enviar resumo ao cliente na ficha: abre o compartilhar do celular (WhatsApp etc.) com um texto sem o valor da mão de obra e sem o nome do cliente no topo, explicando sistema, inversor, geração e o mínimo da conta. Sem compartilhar, copia o texto.
 - O Copiar resumo de antes continua igual, com a mão de obra, e passou a dizer isso no botão.

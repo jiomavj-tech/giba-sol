@@ -209,10 +209,13 @@
     } else if (r.geracaoMes) {
       L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
       if (solEstado === 'buscando') L.push('<p class="nota">Buscando o sol médio do local na NASA…</p>');
-      else if (solEstado === 'falhou') L.push('<p class="nota">Não consegui buscar o sol médio do local agora. Usei as horas de sol pleno do campo acima. Tente de novo com internet.</p>');
+      else if (solEstado === 'falhou' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) L.push('<p class="nota">Não consegui buscar o sol médio do local agora. Usei as horas de sol pleno do campo acima. Tente de novo com internet.</p>');
     }
     L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
-    if (!v.solLocal && lat != null && lon != null && solEstado !== 'buscando' && solEstado !== 'falhou' && navigator.onLine !== false) buscarSol(false);
+    // Busca sozinho só enquanto o orçamento não foi enviado, para não mudar números já passados ao cliente
+    const aberto = !v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar';
+    if (!v.solLocal && aberto && lat != null && lon != null && solEstado !== 'buscando' && solEstado !== 'falhou' && navigator.onLine !== false) buscarSol(false);
+    else if (!v.solLocal && !aberto && solEstado !== 'buscando') L.splice(L.length - 1, 0, '<p class="nota">Este orçamento já foi enviado, então o app não troca as horas de sol sozinho. Para usar o sol médio do local, toque em Atualizar sol do local.</p>');
     $('edOrc').innerHTML = L.join('');
     ultimoResumo = [
       (v.cliente || 'Cliente') + (v.endereco ? ' - ' + v.endereco : ''),
