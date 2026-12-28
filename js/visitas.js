@@ -23,6 +23,19 @@
   let ordem = 'recentes', filtroSit = '';
   const SIT = { visitar: 'Visitar', orcar: 'Fazer orçamento', enviado: 'Orçamento enviado', fechado: 'Fechado', instalado: 'Instalado', perdido: 'Não fechou' };
   const rotaURL = (v) => 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lon;
+  // rota do dia: visitas marcadas para hoje, na ordem da mais perto para a seguinte (a partir do GPS, se houver)
+  function rotaDoDia(vs, origem) {
+    const resto = vs.filter(v => v.lat != null && v.lon != null).slice(0, 9), ordem = [];
+    let at = origem && origem.lat != null ? origem : null;
+    while (resto.length) {
+      let k = 0;
+      if (at) { let mel = Infinity; resto.forEach((v, i) => { const d = A.distancia(at.lat, at.lon, v.lat, v.lon); if (d < mel) { mel = d; k = i; } }); }
+      const v = resto.splice(k, 1)[0]; ordem.push(v); at = v;
+    }
+    if (ordem.length < 2) return null;
+    const p = (v) => v.lat + ',' + v.lon, ult = ordem[ordem.length - 1];
+    return { ordem, url: 'https://www.google.com/maps/dir/?api=1&destination=' + p(ult) + '&waypoints=' + encodeURIComponent(ordem.slice(0, -1).map(p).join('|')) + '&travelmode=driving' };
+  }
   const mapaURL = (v) => 'https://maps.google.com/?q=' + v.lat + ',' + v.lon;
   function distTxt(v) {
     const ref = G.ultimoGPS || null; if (!ref || v.lat == null) return '';
@@ -120,6 +133,11 @@
     }
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
+    {
+      const h = hojeISO(), r = rotaDoDia(lista.filter(v => (v.situacao || 'orcar') === 'visitar' && v.dataVisita === h), G.ultimoGPS);
+      $('rotaDiaBox').hidden = !r;
+      if (r) { $('rotaDia').href = r.url; $('rotaDia').textContent = 'Rota com as ' + r.ordem.length + ' visitas de hoje'; $('rotaDiaOrdem').textContent = 'Ordem: ' + r.ordem.map(v => v.cliente || 'Sem nome').join(' → ') + (G.ultimoGPS ? ' (a partir de onde você está)' : ''); }
+    }
     $('visitasVazio').hidden = lista.length > 0;
     // lembrete de cópia: os clientes só existem neste celular
     const ub = D.ler('ultimoBackup', null), dias = ub ? (Date.now() - ub) / 864e5 : null;
@@ -258,7 +276,7 @@
   // passo a passo do app inteiro (o app cresceu: um mapa do caminho de cada cliente)
   const PASSOS = [
     ['Na rua', 'Toque em "Salvar local do cliente" na tela do Sol: guarda o GPS, o nome, o telefone e o consumo.'],
-    ['Agenda', 'Deixe o cliente como Visitar com a data: a lista mostra Hoje, Amanhã ou Data passou, a aba Clientes conta as visitas de hoje e o botão "Pôr a visita na agenda" cria o lembrete no celular.'],
+    ['Agenda', 'Deixe o cliente como Visitar com a data: a lista mostra Hoje, Amanhã ou Data passou, a aba Clientes conta as visitas de hoje, "Rota com as visitas de hoje" monta o caminho no Google Maps e o botão "Pôr a visita na agenda" cria o lembrete no celular.'],
     ['Na visita', 'Na ficha: telhado (tipo, inclinação e direção), sombras pela câmera ("Marcar obstáculo"), fotos, o roteiro da visita e a conferência antes de subir no telhado.'],
     ['Orçamento', 'Item 4: placas e mão de obra pelos seus preços; digite o valor do kit e a tarifa da conta.'],
     ['Proposta', 'Gere a proposta em PDF, mostre os números na tela para o cliente e copie a mensagem para mandar no WhatsApp. Para dar opções, use "Duplicar ficha" e "Comparar as opções".'],

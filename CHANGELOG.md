@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.33.0 — 28/12/2026
+- **Rota do dia**: com duas ou mais visitas marcadas para hoje, a lista de clientes mostra "Rota com as visitas de hoje". Ela abre o Google Maps com todas as paradas, da mais perto de onde você está para a seguinte, e mostra a ordem embaixo do botão.
+
 ## 2.32.0 — 28/12/2026
 - **Marcar a visita ao salvar o local**: a janela "Salvar local do cliente" tem o campo "Marcar a visita para". Com a data, o cliente já entra como Visitar naquele dia.
 
