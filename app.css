@@ -168,6 +168,8 @@ body.cam-on #tela-camera{padding:0}
 /* barra de navegação */
 #abas{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom);height:calc(var(--nav) + env(safe-area-inset-bottom))}
 #abas button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--suave);cursor:pointer}
+#abas button{position:relative}
+#abas .selo{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c92a2a;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 #abas button.sel{color:var(--azul);font-weight:700}
 #abas button.sel .ic{background:var(--amarelo)}
 .ic{width:34px;height:26px;border-radius:13px;display:block;position:relative}

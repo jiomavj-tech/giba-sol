@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.31.0 — 28/12/2026
+- **Visitas de hoje na aba**: a aba Clientes mostra um número vermelho com quantas visitas estão marcadas para hoje, para não esquecer ninguém.
+
 ## 2.30.0 — 28/12/2026
 - **Ligar e WhatsApp na lista**: cada cliente com telefone ganha os botões Ligar e WhatsApp direto na lista de clientes, sem abrir a ficha. O 55 do Brasil entra sozinho quando falta.
 

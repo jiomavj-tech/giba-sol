@@ -29,7 +29,19 @@
     const d = A.distancia(ref.lat, ref.lon, v.lat, v.lon);
     return d < 1000 ? G.num(d, 0) + ' m' : G.num(d / 1000, d < 10000 ? 1 : 0) + ' km';
   }
-  async function contar() { try { const n = (await D.Visitas.todas()).length; $('nLocais').textContent = n ? '(' + n + ')' : ''; } catch (e) { } }
+  async function contar() {
+    try {
+      const todas = await D.Visitas.todas(), n = todas.length; $('nLocais').textContent = n ? '(' + n + ')' : '';
+      // selo na aba Clientes: visitas marcadas para hoje
+      const h = hojeISO(), hoje = todas.filter(v => (v.situacao || 'orcar') === 'visitar' && v.dataVisita === h).length;
+      const aba = document.querySelector('#abas button[data-t="visitas"]');
+      if (aba) {
+        let selo = aba.querySelector('.selo'); if (!selo) { selo = document.createElement('span'); selo.className = 'selo'; aba.appendChild(selo); }
+        selo.textContent = hoje ? String(hoje) : ''; selo.hidden = !hoje;
+        aba.setAttribute('aria-label', 'Clientes' + (hoje ? ', ' + hoje + ' visita(s) marcada(s) para hoje' : ''));
+      }
+    } catch (e) { }
+  }
   G.contarLocais = contar;
   // geração real x prevista na lista (só para quem já tem meses anotados)
   // geração prevista de cada cliente, guardada no celular até a ficha mudar (a conta leva uns 30 ms por cliente;
