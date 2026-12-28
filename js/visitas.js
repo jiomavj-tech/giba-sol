@@ -251,7 +251,8 @@
     const r = { mes: {}, ano: {} };
     for (const [k, f] of [['mes', noMes], ['ano', noAno]]) {
       const o = r[k];
-      o.visitas = todas.filter(v => v.dataVisita && f(isoT(v.dataVisita)) && (v.situacao || 'orcar') !== 'visitar').length;
+      // a mesma visita com duas fichas (opções duplicadas) conta uma vez: mesmo nome no mesmo dia
+      o.visitas = new Set(todas.filter(v => v.dataVisita && f(isoT(v.dataVisita)) && (v.situacao || 'orcar') !== 'visitar').map(v => baseNome(v.cliente).toLowerCase().trim() + '|' + v.dataVisita)).size;
       const props = todas.flatMap(v => (v.propostas || []).filter(p => p.em && f(p.em)));
       o.propostas = props.length; o.clientesProposta = todas.filter(v => (v.propostas || []).some(p => p.em && f(p.em))).length;
       // valor: só a última proposta de cada cliente no período (gerar de novo não soma duas vezes)

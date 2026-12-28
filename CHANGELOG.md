@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.39.1 — 28/12/2026
+- Resumo do mês e do ano: as opções duplicadas de um mesmo cliente contam como uma visita só.
+
 ## 2.39.0 — 28/12/2026
 - **Resumo do mês e do ano**: na lista de clientes, o botão "Resumo do mês e do ano" mostra visitas feitas, propostas geradas (com o valor), aceites assinados, sistemas instalados (kWp e valor) e serviços depois da instalação. Conta só pelo que está guardado nas fichas do celular.
 

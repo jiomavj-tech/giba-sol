@@ -1,5 +1,5 @@
 /* Giba Sol – guarda o app no celular para abrir sem internet. */
-const VERSAO = 'giba-sol-2.39.0';
+const VERSAO = 'giba-sol-2.39.1';
 const ARQUIVOS = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'CHANGELOG.md',
   'js/erros.js', 'js/astro.js', 'js/sombra.js', 'js/carta.js', 'js/clima.js', 'js/orcamento.js', 'js/dados.js', 'js/app.js', 'js/camera.js', 'js/mapa.js', 'js/visitas.js', 'js/relatorio.js', 'js/proposta.js', 'js/entrega.js', 'js/eletrico.js', 'js/desempenho.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png', 'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
