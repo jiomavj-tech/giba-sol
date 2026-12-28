@@ -32,6 +32,12 @@
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;
+    // lembrete de cópia: os clientes só existem neste celular
+    const ub = D.ler('ultimoBackup', null), dias = ub ? (Date.now() - ub) / 864e5 : null;
+    const mudouDepois = ub ? lista.filter(v => (v.atualizadaEm || 0) > ub).length : lista.length;
+    const lembrar = lista.length >= 3 && mudouDepois > 0 && (dias == null || dias > 14);
+    $('lembreteCopia').hidden = !lembrar;
+    if (lembrar) $('lembreteCopia').querySelector('span').textContent = dias == null ? 'Você tem ' + lista.length + ' clientes e ainda nenhuma cópia. Se o celular quebrar ou for trocado, eles se perdem.' : 'Última cópia há ' + Math.floor(dias) + ' dias, e ' + mudouDepois + ' cliente(s) mudaram depois dela.';
     $('listaVisitas').innerHTML = f.map(v => {
       const dist = distTxt(v), tel = v.telhado || {};
       const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : ''].filter(Boolean).join(' · ');
@@ -376,6 +382,7 @@
       const r = await D.importar(obj); G.aviso('Restaurado: ' + r.nv + ' visita(s) e ' + r.nf + ' foto(s).'); listar();
     } catch (e) { G.aviso(e.message || 'Arquivo inválido.'); }
   };
+  $('btnCopiaAgora').onclick = () => $('btnBackup').click();
   function infoBackup() {
     const u = D.ler('ultimoBackup', null);
     $('infoBackup').textContent = u ? 'Última cópia: ' + G.data(u) + ' ' + G.hora(u) + '.' : 'Nenhuma cópia feita ainda.';

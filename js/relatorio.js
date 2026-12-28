@@ -195,9 +195,12 @@
       }
       if (dim.cabeTudo === false) paragrafo('O telhado desenhado não comporta todas as placas sugeridas. Vale avaliar outra água do telhado ou placas de maior potência.');
       if (desenho) {
-        cabe(100);
+        // usa o espaço que sobrou na página se der um desenho legível; senão vai para a próxima
+        const sobra = H - 20 - y - 22;
+        const altD = sobra >= 62 ? Math.min(92, sobra) : 92;
+        if (sobra < 62) cabe(100);
         fonte(9.5, 'bold', AZUL); pdf.text('Telhado visto de cima, com as placas que cabem (' + desenho.n + ', ' + desenho.posicao + ')', M, y); y += 3;
-        const h = await imagemCaixa(desenho.url, M, y, LW, 92); y += Math.max(h, 60) + 4;
+        const h = await imagemCaixa(desenho.url, M, y, LW, altD); y += Math.max(h, Math.min(60, altD)) + 4;
         fonte(8.5, 'normal', SUAVE); pdf.text('Desenho a partir do contorno marcado no mapa de satélite, com 30 cm de recuo da borda. A seta amarela mostra para onde o telhado está voltado.', M, y, { maxWidth: LW }); y += 9;
       }
     }

@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.6.1 — 28/12/2026
+- Lembrete de cópia na lista de clientes: com 3 clientes ou mais e nenhuma cópia (ou a última com mais de 14 dias e clientes mudados depois), aparece um aviso com o botão Fazer cópia agora.
+- Relatório em PDF: o desenho do telhado aproveita o espaço que sobra na página em vez de deixar meia página em branco.
+
 ## 1.6.0 — 28/12/2026
 - Orçamento rápido sugere o tamanho do inversor (menor tamanho comum com as placas até 35% acima dele); entra no resumo e no PDF como "a confirmar no projeto".
 - Filtro de clientes mostra quantos há em cada situação e ganhou "Não fechou".

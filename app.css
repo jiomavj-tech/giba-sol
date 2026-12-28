@@ -222,3 +222,5 @@ body.cam-on #tela-camera{padding:0}
 .meses .mes i { font-style: normal; font-size: 11px; height: 16px; line-height: 16px; color: #555; }
 .meses .alvo { position: absolute; left: 0; right: 0; border-top: 2px dashed #0e2a47; pointer-events: none; }
 .meses .mes b { position: relative; z-index: 1; background: rgba(255,255,255,.85); padding: 0 1px; border-radius: 2px; }
+.lembrete-copia{background:#fff3bf;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#5c4400}
+.lembrete-copia .btn{margin-top:6px}
