@@ -724,10 +724,14 @@
   $('edFotoArq').onchange = async (ev) => {
     const arqs = [...ev.target.files]; ev.target.value = '';
     for (const a of arqs) {
-      try { const b = await D.reduzirFoto(a); await guardarNaVisita(editando, b, ''); } catch (e) { G.aviso(e.message); }
+      try { const b = await D.reduzirFoto(a); await guardarNaVisita(editando, b, ''); } catch (e) { G.aviso(msgFotoErro(e), 9000); }
     }
     fotos();
   };
+  function msgFotoErro(e) {
+    const t = String((e && (e.name + ' ' + e.message)) || '');
+    return /quota|espa|storage/i.test(t) ? 'Não deu para guardar a foto: o celular está sem espaço. Faça a cópia de segurança e apague fotos antigas.' : 'Não deu para guardar a foto (' + ((e && e.message) || 'erro do celular') + ').';
+  }
   async function guardarNaVisita(v, blob, legenda) {
     const f = await D.Fotos.salvar({ visitaId: v.id, blob, legenda });
     v.fotoIds = v.fotoIds || []; v.fotoIds.push(f.id);
@@ -742,7 +746,12 @@
       if (r !== 'criar') return;
       await criar();
     }
-    await guardarNaVisita(G.visita, blob, legenda);
+    try { await guardarNaVisita(G.visita, blob, legenda); }
+    catch (e) {
+      // sem espaço ou outro erro do celular: a foto não se perde, vai para Downloads
+      baixar(blob, 'giba-sol-' + Date.now() + '.jpg');
+      G.aviso(msgFotoErro(e) + ' A foto foi salva em Downloads.', 9000); return;
+    }
     G.aviso('Foto guardada na visita de ' + (G.visita.cliente || 'sem nome') + '.');
   }
 

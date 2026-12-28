@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.34.1 — 28/12/2026
+- Foto que não consegue ser guardada (celular sem espaço, por exemplo) não se perde mais: vai para Downloads, e o aviso explica o que fazer.
+
 ## 2.34.0 — 28/12/2026
 - **Soma das propostas no filtro**: nos filtros Enviado, Fechado e Instalado, a lista mostra quantas são, o valor somado da última proposta de cada cliente e os kWp. Em Enviado também diz quantas já venceram e valem um retorno.
 
