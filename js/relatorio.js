@@ -5,13 +5,15 @@
   const AZUL = [14, 42, 71], AMARELO = [255, 194, 26], CINZA = [238, 241, 245], TEXTO = [33, 37, 41], SUAVE = [100, 112, 125];
   const TEL = '(48) 98476-2698';
 
+  let carregando = null; // um só carregamento, mesmo com vários pedidos ao mesmo tempo
   function carregarJsPDF() {
     if (window.jspdf) return Promise.resolve(window.jspdf);
-    return new Promise((ok, erro) => {
+    return carregando || (carregando = new Promise((ok, erro) => {
       const s = document.createElement('script'); s.src = 'vendor/jspdf.umd.min.js';
-      s.onload = () => ok(window.jspdf); s.onerror = () => erro(new Error('Não consegui carregar o gerador de PDF.'));
+      s.onload = () => ok(window.jspdf);
+      s.onerror = () => { carregando = null; s.remove(); erro(new Error(navigator.onLine === false ? 'sem internet, e o gerador de PDF ainda não está guardado no celular. Abra o app uma vez com internet e tente de novo' : 'não consegui carregar o gerador de PDF')); };
       document.head.appendChild(s);
-    });
+    }));
   }
   const dimensoes = (url) => new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([4, 3]); i.src = url; });
 

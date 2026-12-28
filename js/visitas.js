@@ -146,6 +146,8 @@
     if (!v) return;
     if (!(G.visitaReal && G.visita.id === id)) G.abrirVisita(v);
     editando = v;
+    // deixa o gerador de PDF já carregado: o relatório e a proposta saem mais rápido e funcionam se a internet cair na visita
+    if (window.Relatorio && !window.jspdf) setTimeout(() => window.Relatorio.carregarJsPDF().catch(() => {}), 1500);
     $('visitasLista').hidden = true; $('visitaEditor').hidden = false;
     if (G.tela !== 'visitas') G.irPara('visitas');
     preencher(); fotos();

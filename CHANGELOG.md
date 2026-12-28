@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.2.10 — 28/12/2026
+- Ao abrir a ficha de um cliente, o app já deixa o gerador de PDF carregado. A proposta e o relatório saem mais rápido (1,5 s num celular fraco, no teste) e funcionam mesmo se a internet cair durante a visita.
+- Se o PDF não puder ser gerado sem internet, a mensagem explica o que fazer.
+
 ## 2.2.9 — 28/12/2026
 - Relatório técnico: mostra os microinversores e a conferência do disjuntor de entrada.
 - Planilha de clientes: colunas novas Última proposta, Investimento e Economia por ano.
