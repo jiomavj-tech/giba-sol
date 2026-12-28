@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.28.0 — 28/12/2026
+- **Visitas marcadas**: na lista de clientes, quem está como Visitar ganha a etiqueta Hoje, Amanhã ou Data passou. No filtro Visitar, a visita mais próxima aparece primeiro.
+
 ## 2.27.1 — 28/12/2026
 - Apagar foto também tem Desfazer: a foto volta no mesmo lugar, com a legenda.
 

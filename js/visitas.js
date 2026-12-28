@@ -5,6 +5,15 @@
   const urls = [];
 
   function hojeISO() { const p = A.partes(Date.now(), G.est.tz); return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0'); }
+  // visita marcada: hoje, amanhã ou já passou (só para quem ainda está como Visitar)
+  function quandoTxt(v) {
+    if ((v.situacao || 'orcar') !== 'visitar' || !v.dataVisita) return '';
+    const h = hojeISO(), am = new Date(Date.parse(h + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+    if (v.dataVisita === h) return '<span class="quando hoje">Hoje</span> ';
+    if (v.dataVisita === am) return '<span class="quando">Amanhã</span> ';
+    if (v.dataVisita < h) return '<span class="quando passou">Data passou</span> ';
+    return '';
+  }
   function fmtISO(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
 
   let ordem = 'recentes', filtroSit = '';
@@ -89,6 +98,10 @@
       const pct = (v) => { const c = gerComp(v); return c ? c.pct : 100; }, meses = (v) => (window.Desempenho && window.Desempenho.mesesDesde(v.ultimaLimpeza || v.instaladoEm)) || 0;
       f.sort((a, b) => (pct(a) - pct(b)) || (meses(b) - meses(a)));
     }
+    if (filtroSit === 'visitar' && ordem === 'recentes') {
+      // visitas marcadas: a mais próxima primeiro; sem data vão para o fim
+      f.sort((a, b) => (a.dataVisita || '9999') < (b.dataVisita || '9999') ? -1 : (a.dataVisita || '9999') > (b.dataVisita || '9999') ? 1 : 0);
+    }
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;
@@ -103,7 +116,7 @@
       const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : '', (() => { const u = (v.propostas || []).slice(-1)[0]; return u ? 'proposta ' + u.num + (u.versao > 1 ? ' v' + u.versao : '') + ' de ' + new Date(u.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''; })()].filter(Boolean).join(' · ');
       return `<li><button type="button" data-id="${G.esc(v.id)}">
       <b>${G.esc(v.cliente || 'Sem nome')}${G.visitaReal && G.visita.id === v.id ? ' <em>· aberta</em>' : ''} <span class="sit sit-${G.esc(v.situacao || 'orcar')}">${G.esc(SIT[v.situacao || 'orcar'])}</span></b>
-      <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
+      <small>${quandoTxt(v)}${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
       ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}${retornoTxt(v)}</button>

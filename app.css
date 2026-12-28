@@ -295,3 +295,6 @@ body.sol-forte input,body.sol-forte select,body.sol-forte textarea{border:2px so
 .agora .numeros em{color:#bcd0e6}
 .tela-cliente small,.tela-cliente span{color:#fff}
 body.sol-forte .pilula:not(.sol):not(.sombra):not(.noite){background:#dfe5ec;color:#000}
+.quando{display:inline-block;font-weight:700;font-size:12px;padding:1px 7px;border-radius:9px;background:#e3edf9;color:#0b3d75}
+.quando.hoje{background:#0b6b2e;color:#fff}
+.quando.passou{background:#fdecc8;color:#6b4300}
