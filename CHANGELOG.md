@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.11.1 — 28/12/2026
+- Geração depois de instalado: botão para copiar a mensagem ao cliente (acompanhamento quando está bom, oferta de limpeza quando está abaixo), sem o nome colado. Com menos de 3 meses, o app lembra que um mês nublado pesa muito.
+
 ## 2.11.0 — 28/12/2026
 - **Geração depois de instalado** (item 8 da ficha): digite os kWh de cada mês que aparecem no app do inversor. O app compara com a previsão da proposta e diz se está gerando como previsto, um pouco abaixo ou bem abaixo, e quando vale oferecer a limpeza das placas ou uma revisão.
 

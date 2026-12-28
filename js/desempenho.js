@@ -38,8 +38,8 @@
       if (!prev) txt = '<p class="nota">Preencha o consumo ou as placas para ter a geração prevista.</p>';
       else if (!c) txt = '<p class="nota">Digite os kWh gerados em cada mês (no app do inversor). O número claro em cada campo é o previsto para o mês.</p>';
       else {
-        const msg = c.situacao === 'bom' ? 'Gerando como previsto.' : c.situacao === 'atencao' ? 'Um pouco abaixo do previsto: vale conferir sujeira nas placas e sombra nova.' : 'Bem abaixo do previsto: ofereça a limpeza das placas e confira strings, sombra e o inversor.';
-        txt = '<p class="' + (c.situacao === 'baixo' ? 'aviso' : c.situacao === 'atencao' ? 'aviso-leve' : 'grande') + '">' + n(c.pct, 0) + '% do previsto em ' + c.meses.length + (c.meses.length === 1 ? ' mês' : ' meses') + '</p><p>' + n(c.somaReal, 0) + ' kWh gerados contra ' + n(c.somaPrevisto, 0) + ' kWh previstos. ' + msg + '</p>';
+        const msg = (c.situacao === 'bom' ? 'Gerando como previsto.' : c.situacao === 'atencao' ? 'Um pouco abaixo do previsto: vale conferir sujeira nas placas e sombra nova.' : 'Bem abaixo do previsto: ofereça a limpeza das placas e confira strings, sombra e o inversor.') + (c.meses.length < 3 && c.situacao !== 'bom' ? ' Com menos de 3 meses, um mês nublado pesa muito: confirme com mais meses.' : '');
+        txt = '<p class="' + (c.situacao === 'baixo' ? 'aviso' : c.situacao === 'atencao' ? 'aviso-leve' : 'grande') + '">' + n(c.pct, 0) + '% do previsto em ' + c.meses.length + (c.meses.length === 1 ? ' mês' : ' meses') + '</p><p>' + n(c.somaReal, 0) + ' kWh gerados contra ' + n(c.somaPrevisto, 0) + ' kWh previstos. ' + msg + '</p><div class="botoes"><button type="button" class="btn sec" id="gerMsg">' + (c.situacao === 'bom' ? 'Copiar mensagem de acompanhamento para o cliente' : 'Copiar mensagem oferecendo a limpeza') + '</button></div>';
       }
       const html = campos + txt;
       if (html === ultimoHtml) return;
@@ -47,6 +47,18 @@
       ultimoHtml = html; $('edGeracao').innerHTML = html;
       if (foco) { const f = $('edGeracao').querySelector('.ger-real[data-m="' + foco + '"]'); if (f) f.focus(); }
     }
+    $('edGeracao').addEventListener('click', async (ev) => {
+      if (!ev.target || ev.target.id !== 'gerMsg') return;
+      const v = atual(); if (!v) return;
+      let prev = null; try { prev = window.Proposta.numeros(v).geracaoMes; } catch (e) { prev = null; }
+      const c = prev ? comparar(v.geracaoReal || {}, prev) : null; if (!c) return;
+      const cfg = window.Orcamento.dadosProposta(), n = (x, k) => G.num(x, k), periodo = c.meses.length === 1 ? 'no último mês' : 'nos últimos ' + c.meses.length + ' meses';
+      const txt = c.situacao === 'bom'
+        ? 'Olá! Conferi a geração do seu sistema de energia solar: ' + periodo + ' ele gerou ' + n(c.somaReal, 0) + ' kWh, ' + n(c.pct, 0) + '% do previsto. Está tudo funcionando como esperado. Qualquer dúvida, é só chamar.\n' + cfg.empresa + ' · ' + cfg.telefone
+        : 'Olá! Conferi a geração do seu sistema de energia solar: ' + periodo + ' ele gerou ' + n(c.somaReal, 0) + ' kWh, ' + n(c.pct, 0) + '% do previsto. Além de meses mais nublados, uma causa comum é sujeira nas placas (poeira, maresia, folhas e fezes de pássaros), que tira geração todo dia. A ' + cfg.empresa + ' faz a limpeza e uma revisão rápida do sistema. Posso agendar uma visita?\n' + cfg.empresa + ' · ' + cfg.telefone;
+      try { await navigator.clipboard.writeText(txt); G.aviso('Mensagem copiada. Cole no WhatsApp do cliente.'); }
+      catch (e) { await G.dialogo({ titulo: 'Mensagem para o cliente', html: '<textarea rows="8" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
+    });
     $('edGeracao').addEventListener('change', (ev) => {
       const i = ev.target; if (!i.classList || !i.classList.contains('ger-real')) return;
       const v = atual(); if (!v) return;
