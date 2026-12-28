@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.34.1';
+  const VERSAO = '2.34.2';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -603,7 +603,10 @@
       else {
         // muitas versões de uma vez: só o nome de cada novidade grande, e o resto (com os detalhes) recolhido
         const nome = (i) => { const m = i.match(/\*\*([^*]+)\*\*/), t = m ? m[1] : i; return t.charAt(0).toUpperCase() + t.slice(1); };
-        html = '<p class="nota">' + itens.length + ' melhorias desde a sua última atualização. As principais:</p><ul class="novidades">' + grandes.map(i => '<li><b>' + esc(nome(i)) + '</b></li>').join('') + '</ul>' +
+        html = '<p class="nota">' + itens.length + ' melhorias desde a sua última atualização. As principais:</p>' + (grandes.length > 12
+            // muitas: em linha corrida, separadas por ponto, para caber numa tela
+            ? '<p class="novidades-curtas">' + grandes.map(i => '<b>' + esc(nome(i)) + '</b>').join(' · ') + '</p>'
+            : '<ul class="novidades">' + grandes.map(i => '<li><b>' + esc(nome(i)) + '</b></li>').join('') + '</ul>') +
           '<details><summary>Ver tudo com os detalhes</summary><ul class="novidades">' + grandes.concat(outras).map(li).join('') + '</ul></details>' +
           '<p class="nota">O passo a passo do app está em Clientes, "Como usar, do começo ao fim".</p>';
       }

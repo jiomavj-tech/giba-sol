@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.34.2 — 28/12/2026
+- Novidades: quando são muitas de uma vez, os nomes aparecem em texto corrido, separados por ponto, e cabem numa tela só. Os detalhes continuam em "Ver tudo com os detalhes".
+
 ## 2.34.1 — 28/12/2026
 - Foto que não consegue ser guardada (celular sem espaço, por exemplo) não se perde mais: vai para Downloads, e o aviso explica o que fazer.
 

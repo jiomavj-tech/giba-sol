@@ -300,3 +300,5 @@ body.sol-forte .pilula:not(.sol):not(.sombra):not(.noite){background:#dfe5ec;col
 .quando{display:inline-block;font-weight:700;font-size:12px;padding:1px 7px;border-radius:9px;background:#e3edf9;color:#0b3d75}
 .quando.hoje{background:#0b6b2e;color:#fff}
 .quando.passou{background:#fdecc8;color:#6b4300}
+.novidades-curtas{line-height:1.55;margin:6px 0 10px}
+.novidades-curtas b{font-weight:600}
