@@ -606,7 +606,7 @@
       $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta compartilhada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
       if (r !== 'cancelado' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) {
         const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sec'; bt.textContent = 'Marcar como orçamento enviado';
-        bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.aviso('Situação: orçamento enviado'); };
+        bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); botaoRetorno(); G.aviso('Situação: orçamento enviado'); };
         $('edPropInfo').append(' ', bt);
       }
       if (v.aceite && !aceiteValido(v)) $('edPropInfo').append(' O aceite assinado era da versão ' + v.aceite.versao + '; esta versão precisa de nova assinatura.');
@@ -658,6 +658,18 @@
     try { await navigator.clipboard.writeText(t); G.aviso('Mensagem copiada. Cole no WhatsApp junto com o PDF.'); }
     catch (e) { await G.dialogo({ titulo: 'Mensagem da proposta', html: '<textarea rows="10" readonly style="width:100%">' + G.esc(t) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
   };
+  // retorno ao cliente depois de mandar a proposta (aparece com a situação "Orçamento enviado")
+  function botaoRetorno() { const b = $('edMsgRetorno'); if (b) b.hidden = !(G.visitaReal && G.visita.situacao === 'enviado' && G.visita.propostaNum); }
+  if ($('edMsgRetorno')) {
+    $('edMsgRetorno').onclick = async () => {
+      const v = G.visita; if (!G.visitaReal) return; const cfg = O.dadosProposta();
+      const t = 'Olá! Tudo bem? Passando para saber se ficou alguma dúvida sobre a proposta de energia solar' + (v.propostaNum ? ' (' + v.propostaNum + ')' : '') + ' que mandei. Se quiser, eu atualizo os valores e a gente conversa.\n' + cfg.empresa + ' · ' + cfg.telefone;
+      try { await navigator.clipboard.writeText(t); G.aviso('Mensagem copiada. Cole no WhatsApp do cliente.'); }
+      catch (e) { await G.dialogo({ titulo: 'Mensagem de retorno', html: '<textarea rows="6" readonly style="width:100%">' + G.esc(t) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
+    };
+    G.aoMudar(() => botaoRetorno());
+    if ($('edSituacao')) $('edSituacao').addEventListener('change', () => setTimeout(botaoRetorno, 0));
+  }
   if ($('edMostrar')) {
     $('edMostrar').onclick = mostrarCliente;
     G.aoVoltar(() => { const b = $('telaCliente'); if (b && !b.hidden) { b.hidden = true; return true; } return false; }, true);

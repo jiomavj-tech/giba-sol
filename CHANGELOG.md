@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.22.1 — 28/12/2026
+- Com a situação "Orçamento enviado", o bloco da proposta ganha "Copiar mensagem de retorno": um texto curto perguntando se ficou alguma dúvida e oferecendo atualizar os valores.
+
 ## 2.22.0 — 28/12/2026
 - **Retorno das propostas**: na lista de clientes, quem está com "Orçamento enviado" mostra até quando a proposta vale e, depois que ela vence, "Proposta venceu em… · vale um retorno", em vermelho.
 
