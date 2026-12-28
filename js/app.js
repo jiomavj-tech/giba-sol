@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.22.1';
+  const VERSAO = '2.23.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -49,6 +49,10 @@
      Com uma janela, a folha de data ou a ficha aberta, o Voltar fecha só ela em vez de sair do app. */
   const aoVoltar = []; // funções que fecham algo aberto; devolvem true se fecharam
   // texto curto para rodapé de PDF: corta na palavra e põe reticências
+  // modo sol forte: alto contraste para usar no telhado
+  const aplicarSolForte = (on) => { document.body.classList.toggle('sol-forte', !!on); const c = document.getElementById('optSolForte'); if (c) c.checked = !!on; };
+  aplicarSolForte(D.ler('solForte', false));
+  document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'optSolForte') { D.gravar('solForte', ev.target.checked); aplicarSolForte(ev.target.checked); } });
   G.curto = (t, n) => { t = String(t || ''); n = n || 45; return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
   G.aoVoltar = (fn, primeiro) => (primeiro ? aoVoltar.unshift(fn) : aoVoltar.push(fn)); // primeiro: telas por cima de tudo
   G.armarVoltar = () => { if (!(history.state && history.state.gibasol)) history.pushState({ gibasol: 1 }, ''); };

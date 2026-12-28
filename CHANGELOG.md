@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.23.0 — 28/12/2026
+- **Modo sol forte**: na tela Clientes, "Tela no sol forte" deixa as letras maiores, o texto preto puro e as bordas mais grossas, para ler no telhado com o sol batendo na tela. Fica ligado até você desligar.
+- Quadro "Sol agora": os textos pequenos embaixo dos números (direção, "acima do horizonte", sombra) ficaram mais claros e fáceis de ler.
+
 ## 2.22.1 — 28/12/2026
 - Com a situação "Orçamento enviado", o bloco da proposta ganha "Copiar mensagem de retorno": um texto curto perguntando se ficou alguma dúvida e oferecendo atualizar os valores.
 

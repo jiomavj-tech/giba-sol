@@ -285,3 +285,10 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .ger-novo input,.ger-novo select{width:100%}
 .ger-serv-acoes{display:flex;gap:12px;flex-shrink:0}
 .passos{padding-left:1.2em;margin:0;display:flex;flex-direction:column;gap:8px}.passos li{line-height:1.4}
+/* modo sol forte: alto contraste para ler no telhado */
+body.sol-forte{--tinta:#000;--suave:#1d2733;--linha:#5b6b7c;--fundo:#fff;font-size:18px}
+body.sol-forte .bloco .nota{color:#1d2733}
+body.sol-forte .btn{border:2px solid #000;font-weight:700}
+body.sol-forte .bloco{border:2px solid #10233b}
+body.sol-forte input,body.sol-forte select,body.sol-forte textarea{border:2px solid #000;color:#000;font-size:18px}
+.agora .numeros em{color:#bcd0e6}
