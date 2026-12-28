@@ -32,6 +32,13 @@
     const a = apps.find(([r]) => r.test(m)); return a ? a[1] : null;
   }
 
+  // Proteções na proposta: usa o projeto elétrico quando a ficha tem, senão o texto geral
+  function protecoes(v, dim) {
+    let el = null; try { el = window.Eletrico ? window.Eletrico.calcular(window.Eletrico.entrada(v)) : null; } catch (e) { el = null; }
+    const disj = el && el.disjuntor ? 'disjuntor exclusivo de ' + el.disjuntor + ' A' : 'disjuntor exclusivo';
+    if (dim.micro) return 'Cabos próprios para energia solar, ' + disj + ' para o sistema, proteção contra surtos (DPS) e aterramento.';
+    return 'Cabos próprios para energia solar, string box com chave de desligamento e proteção contra surtos (DPS)' + (el && el.fusivel ? ', fusíveis de ' + el.fusivel + ' A' : '') + ', ' + disj + ', DPS no quadro e aterramento.';
+  }
   function numeros(v) {
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
     const incl = tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), az = tel.az != null ? tel.az : (lat < 0 ? 0 : 180);
@@ -405,7 +412,7 @@
       ['Inversor', invTxt],
       ['Acompanhamento', 'Pelo celular, no aplicativo ' + (appMonitor(v.inversorModelo) || 'do fabricante do inversor') + ': geração de cada dia, mês e ano, e aviso se o sistema parar.'],
       ['Estrutura de fixação', estrutura],
-      ['Proteções', dim.micro ? 'Cabos próprios para energia solar, disjuntor exclusivo para o sistema, proteção contra surtos (DPS) e aterramento.' : 'Cabos próprios para energia solar, string box com chave de desligamento e proteção contra surtos (DPS), disjuntor exclusivo e aterramento.'],
+      ['Proteções', protecoes(v, dim)],
       ['Serviço', 'Projeto, pedido de ligação na distribuidora, instalação e configuração do acompanhamento pela equipe da ' + cfg.empresa + '.']
     ], 46);
 

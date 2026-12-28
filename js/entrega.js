@@ -107,6 +107,19 @@
     titulo('Conferências feitas na entrega', 60);
     lista(String(cfg.conferencias || '').split('\n').map(x => x.trim()).filter(Boolean), '•');
 
+    /* Medição das strings no comissionamento (com a folha da placa preenchida no projeto elétrico) */
+    if (window.Eletrico && !dim.micro) {
+      let el = null; try { const x = window.Eletrico.entrada(v); el = window.Eletrico.calcular(x); el.x = x; } catch (e) { el = null; }
+      const voc = el && el.x.e && el.x.e.voc, coef = el && el.x.e && el.x.e.coefVoc != null ? -Math.abs(el.x.e.coefVoc) : -0.30;
+      if (el && el.arranjo && voc > 0) {
+        titulo('Tensão das strings (medir com a chave CC aberta)', 50);
+        const vT = (n, t) => n * voc * (1 + coef / 100 * (t - 25));
+        tabelaId(el.arranjo.entradas.map((en, i) => ['Entrada ' + (i + 1) + ' · ' + en.strings + (en.strings === 1 ? ' string' : ' strings') + ' de ' + en.placas,
+          'Esperado ' + num(vT(en.placas, 25), 0) + ' V a 25 °C (de ' + num(vT(en.placas, 60), 0) + ' a ' + num(vT(en.placas, 10), 0) + ' V conforme o calor). Medido: ________ V'], 62));
+        paragrafo('Tensão em circuito aberto (Voc) de cada string, com o multímetro em CC, antes de ligar o inversor. Diferença de mais de 5% entre strings iguais ou polaridade invertida: conferir conectores e placas antes de energizar.', 9);
+      }
+    }
+
     /* 3. Orientações */
     titulo('Orientações para o dia a dia', 60);
     lista(String(cfg.orientacoes || '').split('\n').map(x => x.trim()).filter(Boolean));

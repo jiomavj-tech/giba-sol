@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.9.3 — 28/12/2026
+- Termo de entrega: com a folha da placa preenchida, sai a **tensão esperada de cada string** (a 25 °C e a faixa conforme o calor) com espaço para anotar o que foi medido no multímetro antes de ligar o inversor.
+- Proposta: a linha de proteções usa o projeto elétrico (disjuntor do sistema e fusíveis quando houver).
+
 ## 2.9.2 — 28/12/2026
 - **Lista de material** no projeto elétrico: placas, inversor, kit de estrutura pelo tipo de telhado, cabo solar vermelho e preto, conectores MC4, string box, disjuntor, DPS, cabo CA, terra, eletroduto e placa de advertência, com 10% de sobra nos cabos. O botão "Copiar lista de material" deixa pronta para colar no WhatsApp do fornecedor, e ela também sai na memória de cálculo.
 
