@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.7.3 — 28/12/2026
+- Registro de erros: se algo der errado, o app anota no próprio celular (os últimos 20). Em Clientes > Sobre aparece o botão Copiar registro de erros, para mandar na conversa e o defeito ser achado mais rápido. Nada sai do celular sem você copiar.
+
 ## 1.7.2 — 28/12/2026
 - Relatório em PDF: gráfico de barras da geração por mês, com a linha do que precisa ser compensado, abaixo da tabela.
 

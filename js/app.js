@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.7.2';
+  const VERSAO = '1.7.3';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -563,8 +563,21 @@
       if (bt) bt.onclick = async () => { await caches.delete('gibasol-mapas'); G.aviso('Mapas guardados apagados. Visitas e clientes continuam.'); mostrarMapasGuardados(); };
     } catch (err) { /* sem acesso ao cache */ }
   }
-  G.mostrarMapasGuardados = mostrarMapasGuardados;
-  setTimeout(mostrarMapasGuardados, 2000);
+  G.mostrarMapasGuardados = () => { mostrarMapasGuardados(); mostrarErros(); };
+  // Registro de erros (só no celular): dá para copiar e mandar quando algo não funcionar
+  function mostrarErros() {
+    const e = $('errosApp'); if (!e || !window.Erros) return;
+    const l = window.Erros.lista();
+    if (!l.length) { e.textContent = ''; return; }
+    e.innerHTML = 'O app anotou ' + l.length + ' erro(s) neste celular. <button type="button" class="btn sec" id="btnCopiarErros">Copiar registro de erros</button> <button type="button" class="btn sec" id="btnLimparErros">Limpar</button>';
+    $('btnCopiarErros').onclick = async () => {
+      const txt = 'Giba Sol ' + VERSAO + ' · ' + navigator.userAgent + '\n' + l.map(x => x.t + ' ' + x.msg + ' (' + x.onde + ')').join('\n');
+      try { await navigator.clipboard.writeText(txt); G.aviso('Registro copiado. Pode colar na conversa comigo.'); }
+      catch (err) { G.dialogo({ titulo: 'Registro de erros', html: '<textarea rows="10" readonly>' + esc(txt) + '</textarea>' }); }
+    };
+    $('btnLimparErros').onclick = () => { window.Erros.limpar(); mostrarErros(); };
+  }
+  setTimeout(() => G.mostrarMapasGuardados(), 2000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then(reg => {
       const avisar = (w) => { $('avisoVersao').hidden = false; $('btnAtualizar').onclick = () => w.postMessage('pular'); };
