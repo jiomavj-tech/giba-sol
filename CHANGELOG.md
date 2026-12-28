@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.7.5 — 28/12/2026
+- Câmera: enquanto marca obstáculo ou mede o telhado, a legenda das cores some para o texto de instrução não ficar por cima dela em telas pequenas.
+
 ## 1.7.4 — 28/12/2026
 - Sem internet, a ficha avisa que usou as horas de sol pleno do campo; quando a internet volta com a ficha aberta, busca o sol médio do local sozinha.
 - Conferido: o app abre, salva cliente, calcula e gera o PDF sem internet.

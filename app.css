@@ -224,3 +224,5 @@ body.cam-on #tela-camera{padding:0}
 .meses .mes b { position: relative; z-index: 1; background: rgba(255,255,255,.85); padding: 0 1px; border-radius: 2px; }
 .lembrete-copia{background:#fff3bf;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#5c4400}
 .lembrete-copia .btn{margin-top:6px}
+#tela-camera:has(#camMarcando:not([hidden])) .cam-legenda{display:none}
+#tela-camera:has(#camTelhadoPainel:not([hidden])) .cam-legenda{display:none}
