@@ -347,18 +347,70 @@
       guardarFolhas(v.eletrico); G.salvarVisita(); mostrar();
     });
     $('elInvFases').addEventListener('change', () => { const v = atual(); if (!v) return; v.eletrico = v.eletrico || {}; v.eletrico.invFases = $('elInvFases').value || null; guardarFolhas(v.eletrico); G.salvarVisita(); mostrar(); });
+    // placas e inversores salvos com nome (para escolher na próxima ficha)
+    const CP = ['voc', 'vmp', 'isc', 'imp', 'coefVoc', 'coefP', 'irev'], CI = ['invP', 'invVmax', 'mpptMin', 'mpptMax', 'nMppt', 'imax', 'iscMax', 'invIca', 'invFases'];
+    const modelos = () => { const m = G.D.ler('modelos', null) || {}; return { placas: Array.isArray(m.placas) ? m.placas : [], inversores: Array.isArray(m.inversores) ? m.inversores : [] }; };
+    function listarModelos() {
+      const m = modelos();
+      for (const [sel, lista, rot, apagar] of [['elModPlaca', m.placas, 'Escolher placa salva', 'elApagarPlaca'], ['elModInv', m.inversores, 'Escolher inversor salvo', 'elApagarInv']]) {
+        $(sel).innerHTML = '<option value="">' + (lista.length ? rot + ' (' + lista.length + ')' : 'Nenhum salvo ainda') + '</option>' + lista.map((x, i) => '<option value="' + i + '">' + G.esc(x.nome) + '</option>').join('');
+        $(sel).disabled = !lista.length;
+        const v = atual(), usado = v ? (sel === 'elModPlaca' ? v.modulo : v.inversorModelo) : null, i = usado ? lista.findIndex(x => x.nome === usado) : -1;
+        $(sel).value = i >= 0 ? String(i) : ''; $(apagar).hidden = i < 0;
+      }
+    }
+    async function salvarModelo(tipo) {
+      const v = atual(); if (!v) return; const e = v.eletrico || {};
+      const placa = tipo === 'placas', chaves = placa ? CP : CI;
+      if (placa ? !(e.voc && e.vmp && e.isc) : !(e.invVmax && e.mpptMin && e.mpptMax)) { G.aviso(placa ? 'Preencha pelo menos Voc, Vmp e Isc da placa.' : 'Preencha pelo menos a tensão máxima e a faixa do MPPT do inversor.'); return; }
+      const sugestao = (placa ? v.modulo : v.inversorModelo) || '';
+      const nome = await G.dialogo({ titulo: placa ? 'Salvar placa' : 'Salvar inversor', html: '<label>Nome (marca e modelo)<input id="mdNome" value="' + G.esc(sugestao) + '" placeholder="' + (placa ? 'Ex.: Canadian 610 W' : 'Ex.: Growatt 5 kW') + '"></label><p class="nota">Fica guardado no celular para escolher nas próximas fichas. Com o mesmo nome, troca o salvo.</p>', botoes: [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar', v: () => $('mdNome').value.trim() }] });
+      if (!nome) return;
+      const m = modelos(), x = { nome };
+      for (const k of chaves) if (e[k] != null && e[k] !== '') x[k] = e[k];
+      if (placa) { const pl = window.Orcamento.placaOk(v.placa); x.w = pl.w; x.comp = pl.comp; x.larg = pl.larg; }
+      m[tipo] = m[tipo].filter(y => y.nome !== nome).concat([x]).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      G.D.gravar('modelos', m); listarModelos(); G.aviso((placa ? 'Placa' : 'Inversor') + ' salvo: ' + nome);
+    }
+    function usarModelo(tipo) {
+      const v = atual(), sel = $(tipo === 'placas' ? 'elModPlaca' : 'elModInv'); if (!v || sel.value === '') return;
+      const x = modelos()[tipo][+sel.value]; if (!x) return;
+      v.eletrico = Object.assign({}, v.eletrico || {});
+      if (tipo === 'placas') {
+        for (const k of CP) v.eletrico[k] = x[k] != null ? x[k] : null;
+        if (x.w) v.placa = Object.assign({}, v.placa || {}, { w: x.w }, x.comp ? { comp: x.comp } : {}, x.larg ? { larg: x.larg } : {});
+        v.modulo = x.nome; G.mudou('telhado');
+      } else {
+        for (const k of CI) v.eletrico[k] = x[k] != null ? x[k] : null;
+        v.inversorModelo = x.nome; if (!/micro/i.test(x.nome)) v.tipoInversor = 'central';
+      }
+      guardarFolhas(v.eletrico); G.salvarVisita(); window.Visitas.preencher();
+      listarModelos();
+      G.aviso((tipo === 'placas' ? 'Placa: ' : 'Inversor: ') + x.nome);
+    }
+    async function apagarModelo(tipo) {
+      const sel = $(tipo === 'placas' ? 'elModPlaca' : 'elModInv'); if (sel.value === '') return;
+      const m = modelos(), x = m[tipo][+sel.value]; if (!x) return;
+      if (!(await G.confirmar('Apagar da lista', 'Tirar "' + x.nome + '" da lista de salvos? As fichas que já usam continuam iguais.', 'Apagar'))) return;
+      m[tipo].splice(+sel.value, 1); G.D.gravar('modelos', m); listarModelos();
+    }
+    $('elModPlaca').onchange = () => usarModelo('placas'); $('elModInv').onchange = () => usarModelo('inversores');
+    $('elSalvarPlaca').onclick = () => salvarModelo('placas'); $('elSalvarInv').onclick = () => salvarModelo('inversores');
+    $('elApagarPlaca').onclick = (ev) => { ev.preventDefault(); apagarModelo('placas'); }; $('elApagarInv').onclick = (ev) => { ev.preventDefault(); apagarModelo('inversores'); };
     $('elUltima').onclick = (ev) => {
       ev.preventDefault(); const v = atual(); if (!v) return;
       const u = G.D.ler('eletricoUltimo', null);
       if (!u) { G.aviso('Ainda não há folha de placa ou inversor preenchida em outra ficha.'); return; }
       v.eletrico = Object.assign({}, v.eletrico || {}, u); G.salvarVisita(); preencher(); G.aviso('Folhas da placa e do inversor copiadas.');
     };
+    let fichaVista = null; // abre as folhas só ao entrar numa ficha, não a cada mudança
     function preencher() {
       const v = atual(); if (!v) return; const e = v.eletrico || {};
       for (const [id, k] of Object.entries(IDS)) if (document.activeElement !== $(id)) $(id).value = e[k] == null ? '' : e[k];
       $('elInvFases').value = e.invFases || '';
+      listarModelos();
       const tem = (ks) => ks.some(k => e[k] != null);
-      $('elFolhaPlaca').open = !tem(['voc', 'vmp', 'isc']); $('elFolhaInv').open = !tem(['invVmax', 'mpptMin']) && !$('elFolhaPlaca').open;
+      if (fichaVista !== v.id) { fichaVista = v.id; $('elFolhaPlaca').open = !tem(['voc', 'vmp', 'isc']); $('elFolhaInv').open = !tem(['invVmax', 'mpptMin']) && !$('elFolhaPlaca').open; $('elLocal').open = false; }
       $('elUltima').hidden = !G.D.ler('eletricoUltimo', null) || tem(['voc', 'invVmax']);
       $('edEleInfo').textContent = '';
       mostrar();

@@ -497,5 +497,5 @@
     if (m === 'tela') { if (editando && G.visitaReal && G.visita.id === editando.id) { preencher(); fotos(); } else fechar(); infoBackup(); }
     else if (editando) preencher();
   });
-  window.Visitas = { fichaAberta: () => !!editando && G.tela === 'visitas', editar, criar, guardarFoto, compartilharOuBaixar, baixar, listar };
+  window.Visitas = { fichaAberta: () => !!editando && G.tela === 'visitas', preencher: () => preencher(), editar, criar, guardarFoto, compartilharOuBaixar, baixar, listar };
 })();

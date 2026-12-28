@@ -249,3 +249,5 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .tab-ele th,.tab-ele td{padding:4px 6px;border-bottom:1px solid var(--linha,#d6dde5);text-align:left}
 .tab-ele th{font-weight:600;color:var(--azul)}
 .lista-ele{margin:6px 0;padding-left:18px}.lista-ele li{margin:3px 0}
+.modelo-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.modelo-linha select{flex:1 1 180px;min-width:0}

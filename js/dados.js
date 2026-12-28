@@ -82,7 +82,7 @@
       try { fotosOut.push({ id: f.id, visitaId: f.visitaId, legenda: f.legenda || '', criadaEm: f.criadaEm, dados: await blobParaDataURL(f.blob) }); }
       catch (e) { puladas++; }
     }
-    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, fotosPuladas: puladas, locais: ler('locais', []), precos: ler('precos', null), proposta: ler('proposta', null), propostaSeq: ler('propostaSeq', null) };
+    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, fotosPuladas: puladas, locais: ler('locais', []), precos: ler('precos', null), proposta: ler('proposta', null), modelos: ler('modelos', null), propostaSeq: ler('propostaSeq', null) };
   }
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
@@ -102,6 +102,15 @@
     gravar('locais', locais);
     if (obj.precos && typeof obj.precos === 'object') gravar('precos', obj.precos);
     if (obj.proposta && typeof obj.proposta === 'object') gravar('proposta', obj.proposta);
+    // placas e inversores salvos: junta pelo nome (o da cópia vale quando o nome é igual)
+    if (obj.modelos && typeof obj.modelos === 'object') {
+      const m = ler('modelos', { placas: [], inversores: [] }) || { placas: [], inversores: [] };
+      for (const k of ['placas', 'inversores']) for (const x of Array.isArray(obj.modelos[k]) ? obj.modelos[k] : []) {
+        if (!x || typeof x.nome !== 'string' || !x.nome) continue;
+        m[k] = (m[k] || []).filter(y => y.nome !== x.nome); m[k].push(x);
+      }
+      gravar('modelos', m);
+    }
     if (obj.propostaSeq) { const a = ler('propostaSeq', null); if (!a || a.ano < obj.propostaSeq.ano || (a.ano === obj.propostaSeq.ano && a.n < obj.propostaSeq.n)) gravar('propostaSeq', obj.propostaSeq); }
     return { nv, nf };
   }

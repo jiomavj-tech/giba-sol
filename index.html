@@ -366,6 +366,7 @@
       <h3>6. Projeto elétrico</h3>
       <p class="nota">Placas por string, cabos e proteções, conferidos com as folhas da placa e do inversor (NBR 16690 e NBR 5410). Gera o diagrama unifilar para o pedido de ligação na Celesc.</p>
       <details class="ele-grupo" id="elFolhaPlaca"><summary>Folha da placa</summary>
+        <div class="modelo-linha"><select id="elModPlaca" aria-label="Placas salvas"></select><button type="button" class="btn sec" id="elSalvarPlaca">Salvar esta placa</button><button type="button" class="link" id="elApagarPlaca" hidden>Apagar da lista</button></div>
         <div class="grade2">
           <label>Voc (V)<input type="number" id="elVoc" inputmode="decimal" step="0.01" placeholder="Ex.: 49,5"></label>
           <label>Vmp (V)<input type="number" id="elVmp" inputmode="decimal" step="0.01" placeholder="Ex.: 41,5"></label>
@@ -377,6 +378,7 @@
         </div>
       </details>
       <details class="ele-grupo" id="elFolhaInv"><summary>Folha do inversor</summary>
+        <div class="modelo-linha"><select id="elModInv" aria-label="Inversores salvos"></select><button type="button" class="btn sec" id="elSalvarInv">Salvar este inversor</button><button type="button" class="link" id="elApagarInv" hidden>Apagar da lista</button></div>
         <div class="grade2">
           <label>Potência CA (kW)<input type="number" id="elInvP" inputmode="decimal" step="0.1" placeholder="Sugerida"></label>
           <label>Saída<select id="elInvFases"><option value="">Pela ligação</option><option value="mono">Monofásico 220 V</option><option value="tri">Trifásico 380 V</option></select></label>
