@@ -241,6 +241,45 @@
   $('btnVerLocais').onclick = () => { G.irPara('visitas'); fechar(); };
 
   /* ---------- Planilha ---------- */
+  /* ---------- Resumo do negócio (mês e ano) ---------- */
+  // conta pelo que tem data na ficha: proposta gerada (propostas[].em), aceite assinado (aceite.em), instalação (instaladoEm) e serviços (servicos[].data)
+  function resumoNegocio(todas, agora) {
+    const hoje = agora || new Date(), ano = hoje.getFullYear(), mes = hoje.getMonth();
+    const noMes = (t) => { const d = new Date(t); return d.getFullYear() === ano && d.getMonth() === mes; };
+    const noAno = (t) => new Date(t).getFullYear() === ano;
+    const isoT = (s) => s ? Date.parse(s + 'T12:00:00') : NaN;
+    const r = { mes: {}, ano: {} };
+    for (const [k, f] of [['mes', noMes], ['ano', noAno]]) {
+      const o = r[k];
+      o.visitas = todas.filter(v => v.dataVisita && f(isoT(v.dataVisita)) && (v.situacao || 'orcar') !== 'visitar').length;
+      const props = todas.flatMap(v => (v.propostas || []).filter(p => p.em && f(p.em)));
+      o.propostas = props.length; o.clientesProposta = todas.filter(v => (v.propostas || []).some(p => p.em && f(p.em))).length;
+      // valor: só a última proposta de cada cliente no período (gerar de novo não soma duas vezes)
+      o.valorPropostas = todas.reduce((a, v) => { const u = (v.propostas || []).filter(p => p.em && f(p.em)).slice(-1)[0]; return a + (u && u.investimento > 0 ? u.investimento : 0); }, 0);
+      const fechados = todas.filter(v => v.aceite && v.aceite.em && f(v.aceite.em));
+      o.aceites = fechados.length;
+      const inst = todas.filter(v => v.instaladoEm && f(isoT(v.instaladoEm)));
+      o.instalados = inst.length;
+      o.kwpInstalado = inst.reduce((a, v) => { const u = (v.propostas || []).slice(-1)[0]; return a + (u && u.kwp > 0 ? u.kwp : 0); }, 0);
+      o.valorInstalado = inst.reduce((a, v) => { const u = (v.propostas || []).slice(-1)[0]; return a + (u && u.investimento > 0 ? u.investimento : 0); }, 0);
+      const sv = todas.flatMap(v => (v.servicos || []).filter(x => x.data && f(isoT(x.data))));
+      o.servicos = sv.length; o.valorServicos = sv.reduce((a, x) => a + (+x.valor > 0 ? +x.valor : 0), 0);
+    }
+    return r;
+  }
+  if ($('btnResumo')) $('btnResumo').onclick = async () => {
+    const todas = await D.Visitas.todas(), r = resumoNegocio(todas), n = G.num;
+    const nomeMes = new Date().toLocaleDateString('pt-BR', { month: 'long' }), ano = new Date().getFullYear();
+    const linhas = (o) => [
+      ['Visitas feitas', String(o.visitas)],
+      ['Propostas geradas', o.propostas + (o.propostas ? ' (' + o.clientesProposta + ' cliente' + (o.clientesProposta === 1 ? '' : 's') + (o.valorPropostas ? ', R$ ' + n(o.valorPropostas, 0) : '') + ')' : '')],
+      ['Aceites assinados na tela', String(o.aceites)],
+      ['Sistemas instalados', o.instalados + (o.kwpInstalado ? ' · ' + n(o.kwpInstalado, 1) + ' kWp' : '') + (o.valorInstalado ? ' · R$ ' + n(o.valorInstalado, 0) : '')],
+      ['Serviços depois da instalação', o.servicos + (o.valorServicos ? ' · R$ ' + n(o.valorServicos, 0) : '')]
+    ].map(([a, b]) => '<dt>' + G.esc(a) + '</dt><dd>' + G.esc(b) + '</dd>').join('');
+    await G.dialogo({ titulo: 'Resumo do negócio', html: '<h4>' + G.esc(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)) + ' de ' + ano + '</h4><dl class="tabela">' + linhas(r.mes) + '</dl><h4>Ano de ' + ano + '</h4><dl class="tabela">' + linhas(r.ano) + '</dl>' +
+      '<p class="nota">Conta pelas datas guardadas nas fichas deste celular: data da visita, propostas geradas, aceite assinado, data da instalação e serviços anotados. Valores são os da última proposta de cada cliente.</p>', botoes: [{ txt: 'Fechar', v: true }] });
+  };
   $('btnCSV').onclick = async () => {
     const l = await D.Visitas.todas();
     const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Placas sugeridas', 'kWp sugerido', 'Geração estimada (kWh/mês)', 'Mão de obra (R$)', 'Última proposta', 'Investimento (R$)', 'Economia por ano (R$)', 'Obstáculos', 'Observações', 'Mapa', 'UC', 'Placa', 'Inversor', 'Ligação das placas', 'Instalado em', 'Última limpeza', 'Geração real (% do previsto)', 'Serviços depois da instalação', 'Valor dos serviços (R$)'];
