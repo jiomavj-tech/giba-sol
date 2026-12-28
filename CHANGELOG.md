@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.7.0 — 28/12/2026
+- Novo: Termo de entrega da instalação (botão na ficha, ao lado do relatório). PDF no padrão da Giba com capa e foto, sistema instalado (placas, inversor ou micros, aplicativo de acompanhamento, telhado e geração esperada), conferências feitas na entrega, orientações para o dia a dia (limpeza, falta de luz, créditos na conta), fotos da instalação, garantias e assinatura de recebimento. Depois de gerar, atalho para marcar o cliente como Instalado.
+- Os textos das conferências e das orientações podem ser mudados em Dados da proposta.
+
 ## 2.6.1 — 28/12/2026
 - Ficha: o resumo da proposta também mostra a economia do 2º ano em diante, quando ela é maior.
 - Proposta: o aceite precisa de um pouco menos de espaço livre para ficar na mesma página das garantias.

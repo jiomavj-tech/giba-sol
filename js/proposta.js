@@ -576,6 +576,8 @@
         <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
         <label>Etapas até o sistema gerar (uma por linha)<textarea id="dpEtapas" rows="5">${e(P.etapas)}</textarea></label>
         <label>Prazo<textarea id="dpPrazo" rows="2">${e(P.prazo)}</textarea></label>
+        <label>Termo de entrega: conferências (uma por linha)<textarea id="dpConf" rows="5">${e(P.conferencias)}</textarea></label>
+        <label>Termo de entrega: orientações ao cliente (uma por linha)<textarea id="dpOrient" rows="6">${e(P.orientacoes)}</textarea></label>
         <label>Garantias (uma por linha, "item: garantia")<textarea id="dpGar" rows="4">${e(P.garantias)}</textarea></label>
         <div class="grade2">
           <label>Validade (dias)<input type="number" id="dpVal" value="${P.validadeDias}"></label>
@@ -596,7 +598,7 @@
     if (!ok) return;
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
-      apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
+      apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, conferencias: $('dpConf') ? t('dpConf') : P.conferencias, orientacoes: $('dpOrient') ? t('dpOrient') : P.orientacoes, prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
       validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
@@ -612,10 +614,10 @@
     if (ev.target && ev.target.id === 'dpPadrao') {
       const P = O.PROPOSTA_PADRAO;
       const set = (id, x) => { if ($(id)) $(id).value = x == null ? '' : x; };
-      set('dpApres', P.apresentacao); set('dpPag', P.pagamento); set('dpNao', P.naoInclusos); set('dpEtapas', P.etapas); set('dpPrazo', P.prazo); set('dpGar', P.garantias);
+      set('dpApres', P.apresentacao); set('dpPag', P.pagamento); set('dpNao', P.naoInclusos); set('dpEtapas', P.etapas); set('dpConf', P.conferencias); set('dpOrient', P.orientacoes); set('dpPrazo', P.prazo); set('dpGar', P.garantias);
       set('dpVal', P.validadeDias); set('dpReaj', P.reajuste); set('dpDeg', P.degradacao); set('dpCO2', P.fatorCO2);
     }
   });
 
-  window.Proposta = { numeros, gerar, resumoFicha, grafico };
+  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao };
 })();
