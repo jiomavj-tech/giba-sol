@@ -212,3 +212,13 @@ body.cam-on #tela-camera{padding:0}
 .sit-visitar{background:#fff3bf;color:#7a5b00}.sit-enviado{background:#d0ebff;color:#1c4f8a}.sit-fechado{background:#d3f9d8;color:#1e6b2e}.sit-instalado{background:#2b8a3e;color:#fff}.sit-perdido{background:#f1f3f5;color:#868e96}
 #filtroSit{margin:8px 0}
 .cam-marcando button.sel{background:#ff6b6b;color:#fff}
+
+/* Geração por mês na ficha */
+.meses { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 134px; margin: 10px 0 4px; }
+.meses .mes { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.meses .mes span { display: block; width: 100%; background: #ffc21a; border-radius: 3px 3px 0 0; }
+.meses .mes.abaixo span { background: #f08a24; }
+.meses .mes b { font-size: 9px; font-weight: 600; color: #0e2a47; margin-bottom: 2px; white-space: nowrap; }
+.meses .mes i { font-style: normal; font-size: 11px; height: 16px; line-height: 16px; color: #555; }
+.meses .alvo { position: absolute; left: 0; right: 0; border-top: 2px dashed #0e2a47; pointer-events: none; }
+.meses .mes b { position: relative; z-index: 1; background: rgba(255,255,255,.85); padding: 0 1px; border-radius: 2px; }

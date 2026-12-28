@@ -1,7 +1,7 @@
 /* Giba Sol – visitas técnicas: lista, ficha, fotos e cópia de segurança. */
 (function () {
   const G = window.G, A = G.A, D = G.D, $ = G.$;
-  let lista = [], editando = null;
+  let lista = [], editando = null, solEstado = null, solFicha = null;
   const urls = [];
 
   function hojeISO() { const p = A.partes(Date.now(), G.est.tz); return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0'); }
@@ -166,6 +166,7 @@
   let ultimoResumo = '';
   function orcamento() {
     const v = editando; if (!v) return;
+    if (solFicha !== v.id) { solFicha = v.id; solEstado = null; }
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
     const H = G.S.montarHorizonte(v);
     const est = G.S.estimativa(H, lat, lon, tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), tel.az != null ? tel.az : (lat < 0 ? 0 : 180));
@@ -188,8 +189,17 @@
       L.push(`<p>${mo.placas} placas × ${brl(mo.porPlaca)} (${G.esc(mo.tipo.toLowerCase())}${mo.add ? ' ' + brl(mo.base) + ' + ' + brl(mo.add) + ' pela altura' : ''}, ${G.esc(mo.faixaAlt)}) = ${brl(mo.totalPlacas)}${mo.invTxt ? '<br>' + G.esc(mo.invTxt.charAt(0).toUpperCase() + mo.invTxt.slice(1)) + ': ' + (mo.inversor ? brl(mo.inversor) : 'incluso') : '<br>Sem a distância do inversor até o quadro.'}</p>`);
       if (!(v.telhado || {}).tipo) L.push('<p class="aviso">Escolha o tipo de telhado no item 1: o valor por placa depende dele.</p>');
     }
-    if (r.geracaoMes) L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
+    if (r.geracaoMes && r.geracaoMeses) {
+      L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> na média do ano com ${n(r.kwpUsado, 2)} kWp (${n(r.hspPlano, 2)} h de sol pleno por dia no plano do telhado, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}).</p>`);
+      L.push(graficoMeses(r.geracaoMeses, v.consumo ? Math.max(0, v.consumo - r.minimo) : null));
+      L.push(`<p class="nota">Sol médio do local: ${G.esc(r.fonteSol)} (média de mais de 20 anos, ${n(r.hspChao, 2)} kWh/m² por dia no chão)${v.solLocal && v.solLocal.data ? ', buscado em ' + G.esc(v.solLocal.data.split('-').reverse().join('/')) : ''}. O campo de horas de sol pleno só vale quando não há esse dado.</p>`);
+    } else if (r.geracaoMes) {
+      L.push(`<p>Geração estimada: <b>${n(r.geracaoMes, 0)} kWh/mês</b> com ${n(r.kwpUsado, 2)} kWp (${n(r.hsp, 1)} h de sol pleno, rendimento 78%${est.perdaAnual > 0.05 ? ', sombra −' + n(est.perdaAnual, 1) + '%' : ''}, orientação ${n(est.aproveitamento, 0)}% do ideal).</p>`);
+      if (solEstado === 'buscando') L.push('<p class="nota">Buscando o sol médio do local na NASA…</p>');
+      else if (solEstado === 'falhou') L.push('<p class="nota">Não consegui buscar o sol médio do local agora. Usei as horas de sol pleno do campo acima. Tente de novo com internet.</p>');
+    }
     L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
+    if (!v.solLocal && lat != null && lon != null && solEstado !== 'buscando' && solEstado !== 'falhou' && navigator.onLine !== false) buscarSol(false);
     $('edOrc').innerHTML = L.join('');
     ultimoResumo = [
       (v.cliente || 'Cliente') + (v.endereco ? ' - ' + v.endereco : ''),
@@ -197,13 +207,39 @@
       tel.tipo ? 'Telhado: ' + tel.tipo + (tel.incl != null ? ', ' + n(tel.incl, 0) + '°' : '') + (tel.az != null ? ', voltado para ' + A.pontosCardeais(tel.az) : '') : '',
       r.kwpNecessario != null ? 'Sistema: ' + r.placasNecessarias + ' placas de ' + n(r.placaW, 0) + ' W (' + n(r.kwpProposto, 2) + ' kWp)' : '',
       r.cabem != null ? 'Cabem no telhado: cerca de ' + r.cabem + ' placas' : '',
-      r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' : '',
+      r.geracaoMes ? 'Geração estimada: ' + n(r.geracaoMes, 0) + ' kWh/mês' + (r.geracaoMeses ? ' (de ' + n(Math.min(...r.geracaoMeses), 0) + ' no inverno a ' + n(Math.max(...r.geracaoMeses), 0) + ' no verão)' : '') : '',
       mo ? 'Mão de obra da instalação: ' + mo.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' (' + mo.placas + ' placas' + (mo.inversor ? ' + inversor' : '') + ')' : '',
       est.perdaAnual > 0.05 ? 'Perda estimada por sombra: ' + n(est.perdaAnual, 1) + '% no ano' : '',
       v.lat != null ? mapaURL(v) : ''
     ].filter(Boolean).join('\n');
     return r;
   }
+  // Sol médio do local (NASA POWER), guardado na ficha para funcionar sem internet
+
+  async function buscarSol(forcar) {
+    const v = editando; if (!v || !window.Clima) return;
+    const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon;
+    if (lat == null || lon == null) return;
+    if (solFicha !== v.id) { solFicha = v.id; solEstado = null; }
+    solEstado = 'buscando';
+    try {
+      const x = await window.Clima.buscar(lat, lon, forcar);
+      if (editando !== v) return;
+      v.solLocal = x; solEstado = 'ok'; G.salvarVisita();
+      if (forcar) G.aviso('Sol do local atualizado.');
+    } catch (e) {
+      if (editando === v) { solEstado = 'falhou'; if (forcar) G.aviso('Não consegui buscar agora. Confira a internet.'); }
+    }
+    if (editando === v) orcamento();
+  }
+  function graficoMeses(kwh, alvo) {
+    const nomes = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const max = Math.max(...kwh, alvo || 0) || 1;
+    const barras = kwh.map((k, i) => `<div class="mes${alvo != null && k < alvo ? ' abaixo' : ''}" title="${G.num(k, 0)} kWh"><b>${G.num(k, 0)}</b><span style="height:${Math.round(k / max * 100)}px"></span><i>${nomes[i]}</i></div>`).join('');
+    const linha = alvo != null ? `<div class="alvo" style="bottom:${(16 + alvo / max * 100).toFixed(1)}px"></div>` : '';
+    return `<div class="meses">${barras}${linha}</div><p class="nota">Geração por mês (kWh).${alvo != null ? ' A linha é o que o cliente precisa compensar (' + G.num(alvo, 0) + ' kWh). Barras em laranja ficam abaixo dela.' : ''}</p>`;
+  }
+  $('edSol').onclick = () => buscarSol(true);
   $('edCopiar').onclick = async () => {
     orcamento();
     try { await navigator.clipboard.writeText(ultimoResumo); G.aviso('Resumo copiado.'); }

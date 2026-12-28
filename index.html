@@ -154,6 +154,7 @@
   <div class="mapa-dica" id="mapaDica" hidden></div>
   <div class="mapa-contorno" id="mapaContorno" hidden>
     <span id="contornoInfo">0 cantos</span>
+    <button type="button" id="contOSM">Puxar do mapa</button>
     <button type="button" id="contDesfazer">Desfazer</button>
     <button type="button" id="contConcluir" class="sel">Concluir</button>
     <button type="button" id="contCancelar">Cancelar</button>
@@ -317,6 +318,7 @@
       <div id="edOrc" class="orc"></div>
       <div class="botoes">
         <button type="button" class="btn sec" id="edContorno">Desenhar o telhado no mapa</button>
+        <button type="button" class="btn sec" id="edSol">Atualizar sol do local</button>
         <button type="button" class="btn sec" id="edCopiar">Copiar resumo</button>
         <button type="button" class="btn sec" id="edPrecos">Preços da mão de obra</button>
       </div>
@@ -394,7 +396,8 @@
 <script src="js/astro.js"></script>
 <script src="js/sombra.js"></script>
 <script src="js/carta.js"></script>
-<script src="js/orcamento.js"></script>
+  <script src="js/clima.js"></script>
+  <script src="js/orcamento.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/app.js"></script>
 <script src="js/camera.js"></script>

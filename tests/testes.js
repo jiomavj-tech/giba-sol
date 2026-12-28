@@ -2,7 +2,7 @@
    Conferem o cálculo do sol com o Sun Locator Pro em Florianópolis e as contas de sombra e orçamento. */
 const path = require('path');
 global.window = global; global.Dados = { ler: () => null };
-for (const f of ['js/astro.js', 'js/sombra.js', 'js/orcamento.js']) require(path.join(__dirname, '..', f));
+for (const f of ['js/astro.js', 'js/sombra.js', 'js/clima.js', 'js/orcamento.js']) require(path.join(__dirname, '..', f));
 const A = window.Astro, S = window.Sombra, O = window.Orcamento;
 let falhas = 0, total = 0;
 function perto(nome, valor, esperado, tol) {
@@ -57,5 +57,20 @@ perto('mão de obra cerâmica por placa (padrão do Jio)', mo.porPlaca, 400, 0);
 perto('inversor longe do quadro (padrão do Jio)', mo.inversor, 800, 0);
 perto('fibrocimento por placa (padrão do Jio)', O.maoDeObra({ telhado: { tipo: 'Fibrocimento' } }, 1).porPlaca, 300, 0);
 perto('inversor perto do quadro', O.maoDeObra({ telhado: {}, distQuadro: 5 }, 1).inversor, 0, 0);
+// Sol médio do local (formato da NASA POWER). Valores aproximados de Florianópolis, só para conferir as contas.
+const amostra = { properties: { parameter: {
+  ALLSKY_SFC_SW_DWN: { JAN: 5.9, FEB: 5.6, MAR: 4.9, APR: 4.0, MAY: 3.2, JUN: 2.7, JUL: 2.9, AUG: 3.5, SEP: 3.9, OCT: 4.9, NOV: 5.8, DEC: 6.1, ANN: 4.45 },
+  ALLSKY_SFC_SW_DIFF: { JAN: 2.4, FEB: 2.3, MAR: 2.0, APR: 1.6, MAY: 1.3, JUN: 1.1, JUL: 1.2, AUG: 1.5, SEP: 1.8, OCT: 2.1, NOV: 2.4, DEC: 2.5, ANN: 1.85 } } } };
+const sol = window.Clima.lerResposta(amostra);
+perto('leitura da NASA: dezembro', sol.ghi[11], 6.1, 0);
+let ok = true; try { window.Clima.lerResposta({ properties: { parameter: { ALLSKY_SFC_SW_DWN: { JAN: -999 } } } }); ok = false; } catch (e) { /* esperado */ }
+perto('recusa dado inválido da NASA', ok ? 1 : 0, 1, 0);
+H = S.montarHorizonte({ obstaculos: [] });
+const eh = S.estimativa(H, lat, lon, 0, 0, 2026);
+perto('placa deitada recebe o mesmo que o chão (jun)', S.planoMensal(eh, sol.ghi, sol.dif)[5], 2.7, 0.01);
+const e25 = S.estimativa(H, lat, lon, 25, 0, 2026), pl = S.planoMensal(e25, sol.ghi, sol.dif);
+total++; if (pl[5] > sol.ghi[5] && pl[11] < sol.ghi[11]) console.log('ok    placa a 25° para o norte ganha no inverno e perde um pouco no verão'); else { falhas++; console.log('FALHA inclinação no inverno/verão', pl[5], pl[11]); }
+const dimN = O.dimensionar({ consumo: 620, ligacao: 'bi', kwp: 1, solLocal: sol }, e25);
+perto('kWh por kWp no ano em Florianópolis (PVGIS dá perto de 1.350)', dimN.porKwpMes.reduce((a, b) => a + b, 0), 1350, 120);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

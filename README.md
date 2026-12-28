@@ -16,7 +16,7 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 ## Precisão
 - Posição do sol: algoritmo do NOAA (erro bem abaixo de 0,1° no ano todo). Conferido com o Sun Locator em Florianópolis em 27/12/2026: nascer 05:18 (117°), meio-dia 12:15 (85,7°), pôr 19:11 (243°).
 - Solstícios e equinócios: Meeus, cap. 27 (erro de cerca de 1 minuto).
-- Perda por sombra: estimativa de triagem com céu limpo e 42% de luz difusa. O número de geração em kWh deve sair do PVGIS.
+- Perda por sombra: estimativa de triagem com céu limpo e 42% de luz difusa. Com o sol médio da NASA, a geração mês a mês usa a luz direta e difusa reais do local; mesmo assim, confira no PVGIS antes de fechar.
 - Relevo: modelo de terreno Copernicus de 90 m pela API gratuita da Open-Meteo.
 
 ## Créditos e licenças (pasta `vendor/licencas`)
@@ -26,4 +26,5 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (Natural Earth, domínio público) — ISC
 - [SuryaCheck](https://github.com/SwastikKaushal1/SuryaCheck) — MIT, ideia da arrumação das placas no telhado (fileiras alinhadas ao telhado, várias posições de partida)
 - [SunCalc](https://github.com/mourner/suncalc) — BSD-2-Clause, usado para a Lua (fase, nascer e pôr) e como conferência nos testes
-- Mapas: © OpenStreetMap e Esri World Imagery. Endereços: Nominatim (OpenStreetMap).
+- Mapas: © OpenStreetMap e Esri World Imagery. Endereços: Nominatim (OpenStreetMap). Contorno das casas: Overpass API, dados © colaboradores do OpenStreetMap (ODbL).
+- Sol médio do local: NASA POWER (NASA Langley Research Center), climatologia mensal de ALLSKY_SFC_SW_DWN e ALLSKY_SFC_SW_DIFF. Geração no plano do telhado pelo método de Liu e Jordan (céu isotrópico), com a sombra medida na visita.

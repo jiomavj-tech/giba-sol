@@ -79,6 +79,7 @@
     const dni = bh / Math.max(se, 0.05);
     const cosT = se * Math.cos(incl * RAD) + Math.cos(p.el * RAD) * Math.sin(incl * RAD) * Math.cos((p.az - azPlaca) * RAD);
     return {
+      dni,
       direta: Math.max(0, dni * cosT),
       difusa: dh * (1 + Math.cos(incl * RAD)) / 2 + ghi * ALBEDO * (1 - Math.cos(incl * RAD)) / 2
     };
@@ -93,7 +94,7 @@
   function estimativa(H, lat, lon, incl, azPlaca, ano) {
     ano = ano || new Date().getFullYear();
     const bloq = ceuBloqueado(H);
-    const meses = Array.from({ length: 12 }, () => ({ livre: 0, sombra: 0 }));
+    const meses = Array.from({ length: 12 }, () => ({ livre: 0, sombra: 0, bHor: 0, bPlano: 0, bSol: 0 }));
     const sul = lat < 0, azIdeal = sul ? 0 : 180;
     const inclTeste = []; for (let i = 0; i <= 50; i += 2) inclTeste.push(i);
     const somaTeste = inclTeste.map(() => 0);
@@ -110,6 +111,8 @@
         const sombra = temSombra(H, p);
         const recebido = (sombra ? 0 : r.direta) + r.difusa * (1 - bloq);
         meses[mes].livre += total; meses[mes].sombra += total - recebido;
+        const mm = meses[mes], seEl = Math.sin(p.el * RAD);
+        mm.bHor += r.dni * seEl; mm.bPlano += r.direta; if (!sombra) mm.bSol += r.direta;
         if (dia % 3 === 0) somaAtual3 += total;
         if (dia % 3 === 0) inclTeste.forEach((ii, k) => { const q = irradiancia(p, ii, azIdeal); somaTeste[k] += q.direta + q.difusa; });
       }
@@ -121,8 +124,23 @@
       perdaMes: meses.map(m => m.livre ? m.sombra / m.livre * 100 : 0),
       inclIdeal: inclTeste[melhor],
       azIdeal,
-      aproveitamento: somaTeste[melhor] ? Math.min(100, somaAtual3 / somaTeste[melhor] * 100) : 0
+      aproveitamento: somaTeste[melhor] ? Math.min(100, somaAtual3 / somaTeste[melhor] * 100) : 0,
+      // Para o cálculo mensal com dados reais de sol (método de Liu e Jordan / Klein):
+      rb: meses.map(m => m.bHor ? m.bPlano / m.bHor : 1),          // quanto a luz direta rende no plano em relação ao chão
+      sombraDireta: meses.map(m => m.bPlano ? 1 - m.bSol / m.bPlano : 0), // parte da luz direta perdida por sombra
+      bloq, incl
     };
+  }
+
+  // Irradiação média diária no plano da placa, mês a mês (kWh/m² por dia),
+  // a partir da irradiação no chão (ghi) e da difusa (dif) de cada mês.
+  function planoMensal(est, ghi, dif) {
+    const c = Math.cos((est.incl || 0) * RAD);
+    return ghi.map((H, m) => {
+      const Hd = dif && dif[m] != null && dif[m] >= 0 ? Math.min(dif[m], H) : H * FRACAO_DIFUSA;
+      const Hb = Math.max(0, H - Hd);
+      return Hb * est.rb[m] * (1 - est.sombraDireta[m]) + Hd * (1 + c) / 2 * (1 - est.bloq) + H * ALBEDO * (1 - c) / 2;
+    });
   }
 
   // Horizonte em 36 valores (10 em 10 graus, a partir do Norte, sentido horário) para o PVGIS
@@ -132,5 +150,5 @@
   }
   function aspectoPVGIS(az) { let a = A.mod(az - 180 + 180, 360) - 180; if (a === -180) a = 180; return Math.round(a); }
 
-  window.Sombra = { montarHorizonte, alturaEm, fonteEm, temSombra, temHorizonte, janelasDeSombra, estimativa, horizontePVGIS, aspectoPVGIS, irradiancia, ceuBloqueado };
+  window.Sombra = { montarHorizonte, alturaEm, fonteEm, temSombra, temHorizonte, janelasDeSombra, estimativa, planoMensal, horizontePVGIS, aspectoPVGIS, irradiancia, ceuBloqueado };
 })();

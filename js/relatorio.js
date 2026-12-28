@@ -182,8 +182,16 @@
       if (dim.areaNecessaria != null) ls.push(['Área necessária', 'cerca de ' + G.num(dim.areaNecessaria, 0) + ' m²']);
       if (dim.cabem != null) ls.push(['Placas que cabem', 'cerca de ' + dim.cabem + ' (' + G.num(dim.kwpMaximo, 2) + ' kWp)' + (dim.areaReal ? ' em ' + G.num(dim.areaReal, 0) + ' m² de telhado' : '')]);
       if (dim.geracaoMes) ls.push(['Geração estimada', G.num(dim.geracaoMes, 0) + ' kWh/mês com ' + G.num(dim.kwpUsado, 2) + ' kWp']);
-      ls.push(['Base do cálculo', G.num(dim.hsp, 1) + ' h de sol pleno por dia, rendimento de 78%, sombra e orientação estimadas acima']);
+      if (dim.geracaoMeses) ls.push(['Base do cálculo', 'sol médio do local da ' + dim.fonteSol + ' (' + G.num(dim.hspChao, 2) + ' kWh/m² por dia no chão, ' + G.num(dim.hspPlano, 2) + ' no plano do telhado), rendimento de 78%, sombra estimada acima']);
+      else ls.push(['Base do cálculo', G.num(dim.hsp, 1) + ' h de sol pleno por dia, rendimento de 78%, sombra e orientação estimadas acima']);
       tabelaId(ls);
+      if (dim.geracaoMeses) {
+        cabe(30);
+        fonte(9.5, 'bold', AZUL); pdf.text('Geração estimada por mês (kWh)', M, y); y += 3;
+        tabela(G.MESES.map(m => m), [dim.geracaoMeses.map(x => G.num(x, 0))], new Array(12).fill(1));
+        const menor = Math.min(...dim.geracaoMeses), maior = Math.max(...dim.geracaoMeses);
+        paragrafo('Total no ano: cerca de ' + G.num(dim.geracaoMeses.reduce((a, b) => a + b, 0), 0) + ' kWh. A geração varia de ' + G.num(menor, 0) + ' kWh em ' + G.MESES[dim.geracaoMeses.indexOf(menor)] + ' a ' + G.num(maior, 0) + ' kWh em ' + G.MESES[dim.geracaoMeses.indexOf(maior)] + '. Os créditos dos meses de sobra compensam os meses de falta.', 8.5);
+      }
       if (dim.cabeTudo === false) paragrafo('O telhado desenhado não comporta todas as placas sugeridas. Vale avaliar outra água do telhado ou placas de maior potência.');
       if (desenho) {
         cabe(100);

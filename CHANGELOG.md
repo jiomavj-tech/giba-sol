@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 1.4.0 — 28/12/2026
+- Sol médio do local buscado na NASA POWER (média de mais de 20 anos, mês a mês). A ficha calcula a geração de cada mês no plano do telhado, já com a inclinação, a direção e a sombra medidas, e mostra um gráfico com a linha do que o cliente precisa compensar. Fica guardado na ficha para usar sem internet; botão Atualizar sol do local.
+- O relatório em PDF ganhou a tabela de geração por mês e o total do ano.
+- Contorno do telhado: botão Puxar do mapa, que traz o contorno da casa do OpenStreetMap quando ela está desenhada lá.
+- Sem o dado da NASA, o cálculo continua com as horas de sol pleno do campo, como antes.
+
 ## 1.3.0 — 28/12/2026
 - Situação do cliente na ficha (a visitar, a orçar, orçamento enviado, fechado, instalado, perdido), com etiqueta colorida e filtro na lista de clientes.
 - Câmera: botão Gravar varrendo, que marca o contorno dos obstáculos sozinho enquanto você passa o celular pelo horizonte.

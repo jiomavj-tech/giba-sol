@@ -93,7 +93,7 @@
   function dica(txt) { const e = $('mapaDica'); e.hidden = !txt; e.textContent = txt || ''; }
   function usarFerramenta(f) {
     ferramenta = ferramenta === f ? null : f; pontoTelhado = null; cantos = [];
-    $('mapaContorno').hidden = ferramenta !== 'contorno'; $('contornoInfo').textContent = 'Toque em cada canto da água do telhado onde vão as placas.';
+    $('mapaContorno').hidden = ferramenta !== 'contorno'; $('contornoInfo').textContent = 'Toque em cada canto da água do telhado onde vão as placas, ou em Puxar do mapa para usar o contorno da casa.';
     document.querySelectorAll('#mapaFerr button[data-f]').forEach(b => b.classList.toggle('sel', b.dataset.f === ferramenta));
     dica({ contorno: null, mover: 'Toque no mapa onde fica o telhado.', obstaculo: 'Toque na árvore, prédio ou caixa d\'água que pode fazer sombra.', telhado: 'Toque primeiro na cumeeira (parte alta) e depois no beiral (parte baixa) da água do telhado onde vão as placas.' }[ferramenta]);
     desenhar();
@@ -153,6 +153,44 @@
       };
     } catch (e) { caixa.textContent = 'Sem internet para buscar agora.'; }
   }
+  /* ---------- Contorno da casa puxado do OpenStreetMap (Overpass API) ---------- */
+  function dentro(pt, poly) { // ponto dentro do polígono (lat, lon)
+    let d = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [yi, xi] = poly[i], [yj, xj] = poly[j];
+      if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < (xj - xi) * (pt[0] - yi) / (yj - yi) + xi) d = !d;
+    }
+    return d;
+  }
+  async function contornoOSM() {
+    const lat = G.est.lat, lon = G.est.lon;
+    $('contornoInfo').textContent = 'Buscando o contorno da casa no OpenStreetMap…';
+    const q = '[out:json][timeout:20];way(around:45,' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')["building"];out geom;';
+    let j = null;
+    for (const srv of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+      try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+        const r = await fetch(srv, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
+        clearTimeout(t);
+        if (r.ok) { j = await r.json(); break; }
+      } catch (e) { /* tenta o próximo servidor */ }
+    }
+    if (!j) { $('contornoInfo').textContent = 'Sem resposta do OpenStreetMap agora. Desenhe tocando nos cantos.'; return; }
+    const casas = (j.elements || []).filter(e => e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length >= 4)
+      .map(e => { const p = e.geometry.map(g => [g.lat, g.lon]); if (p.length > 3 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1]) p.pop(); return p; })
+      .filter(p => p.length >= 3);
+    if (!casas.length) { $('contornoInfo').textContent = 'Esta casa não está desenhada no OpenStreetMap. Desenhe tocando nos cantos.'; return; }
+    const centro = p => [p.reduce((a, c) => a + c[0], 0) / p.length, p.reduce((a, c) => a + c[1], 0) / p.length];
+    let melhor = casas.find(p => dentro([lat, lon], p));
+    if (!melhor) melhor = casas.map(p => ({ p, d: A.distancia(lat, lon, ...centro(p)) })).sort((a, b) => a.d - b.d)[0].p;
+    if (melhor.length > 24) { G.aviso('O contorno achado tem muitos cantos. Confira antes de concluir.'); }
+    cantos = melhor.map(c => [c[0], c[1]]);
+    const a = window.Orcamento.area(window.Orcamento.paraMetros(cantos, cantos[0]));
+    $('contornoInfo').textContent = 'Contorno do OpenStreetMap (© colaboradores do OSM): ' + cantos.length + ' cantos, ' + G.num(a, 0) + ' m² vistos de cima. É a parede da casa inteira: se as placas vão só numa água, cancele e toque nos cantos dela. Se estiver certo, toque em Concluir.';
+    mapa.fitBounds(L.latLngBounds(cantos), { padding: [60, 60], maxZoom: 21 });
+    desenhar();
+  }
+  $('contOSM').onclick = contornoOSM;
   $('contDesfazer').onclick = () => { cantos.pop(); $('contornoInfo').textContent = cantos.length + ' cantos'; desenhar(); };
   $('contCancelar').onclick = () => usarFerramenta(null);
   $('contConcluir').onclick = () => {

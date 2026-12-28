@@ -83,8 +83,20 @@
     const lig = v.ligacao || 'bi';
     const minimo = DISPONIBILIDADE[lig] || 50;
     const fator = (1 - ((est && est.perdaAnual) || 0) / 100) * (((est && est.aproveitamento) || 100) / 100);
-    const porKwp = hsp * 30 * PADRAO.rendimento * fator; // kWh por mês para cada kWp
+    let porKwp = hsp * 30 * PADRAO.rendimento * fator; // kWh por mês para cada kWp
     const r = { hsp, minimo, lig, placaW: pl.w, porKwp, fator };
+    // Com o sol médio do local (NASA), calcula mês a mês no plano do telhado, já com sombra e orientação
+    const sol = v.solLocal;
+    if (sol && Array.isArray(sol.ghi) && sol.ghi.length === 12 && est && est.rb && window.Sombra && window.Sombra.planoMensal) {
+      const dias = (window.Clima && window.Clima.DIAS) || [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      const plano = window.Sombra.planoMensal(est, sol.ghi, sol.dif);
+      const porKwpMes = plano.map((h, m) => h * dias[m] * PADRAO.rendimento);
+      porKwp = porKwpMes.reduce((a, b) => a + b, 0) / 12;
+      r.porKwp = porKwp; r.porKwpMes = porKwpMes; r.planoMes = plano;
+      r.hspPlano = plano.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
+      r.hspChao = sol.ghi.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
+      r.fonteSol = sol.fonte || 'NASA POWER';
+    }
     if (v.consumo != null && v.consumo > 0) {
       r.compensar = Math.max(0, v.consumo - minimo);
       r.kwpNecessario = r.compensar / porKwp;
@@ -97,7 +109,7 @@
     else if (v.telhado && v.telhado.area) r.cabem = Math.floor(v.telhado.area / (pl.comp * pl.larg * 1.15));
     if (r.cabem != null) r.kwpMaximo = r.cabem * pl.w / 1000;
     const kwp = r.kwpProposto || v.kwp || null;
-    if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; }
+    if (kwp) { r.kwpUsado = kwp; r.geracaoMes = kwp * porKwp; if (r.porKwpMes) r.geracaoMeses = r.porKwpMes.map(x => x * kwp); }
     if (r.placasNecessarias != null && r.cabem != null) r.cabeTudo = r.cabem >= r.placasNecessarias;
     return r;
   }
