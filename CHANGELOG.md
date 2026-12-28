@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.8 — 28/12/2026
+- Resumo para o cliente (WhatsApp): usa os mesmos números da proposta em PDF (placas, kWp, geração pelo sol da NASA), mostra os microinversores quando for o caso e a economia estimada por ano e por mês. Continua sem preço e sem mão de obra. Tirei a frase que dizia que a geração fica abaixo do consumo, que nem sempre é verdade.
+
 ## 2.2.7 — 28/12/2026
 - Proposta e ficha: quando a economia não paga o investimento em 25 anos, mostra "mais de 25 anos" e avisa na ficha para conferir o consumo.
 - Ficha: aviso acima de 75 kW (minigeração tem outras regras).

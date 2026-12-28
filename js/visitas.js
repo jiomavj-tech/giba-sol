@@ -290,16 +290,21 @@
       v.lat != null ? mapaURL(v) : ''
     ].filter(Boolean).join('\n');
     // Versão para o cliente: sem o valor da mão de obra (que vai embutido no orçamento) e sem o nome dele no topo
-    const kwpCli = nOrc ? nOrc * r.placaW / 1000 : r.kwpProposto, gerCli = kwpCli ? kwpCli * r.porKwp : null;
+    // mesmos números da proposta em PDF (sol da NASA mês a mês, quando houver), para o cliente não ver dois valores
+    const P = window.Proposta ? window.Proposta.numeros(v) : null, nCli = (P && P.n) || nOrc || r.placasNecessarias;
+    const kwpCli = P && P.kwp ? P.kwp : (nOrc ? nOrc * r.placaW / 1000 : r.kwpProposto);
+    const gerCli = P && P.geracaoMes ? P.geracaoMes.reduce((a, b) => a + b, 0) / 12 : (kwpCli ? kwpCli * r.porKwp : null);
+    const fin = P && P.fin;
     resumoCliente = [
       'Estudo solar' + (v.endereco ? ' - ' + v.endereco.split(',').slice(0, 2).join(',') : ''),
       '#',
       v.consumo ? 'Seu consumo médio: ' + n(v.consumo, 0) + ' kWh por mês' : '',
-      kwpCli ? 'Sistema sugerido: ' + (nOrc || r.placasNecessarias) + ((nOrc || r.placasNecessarias) === 1 ? ' placa de ' : ' placas de ') + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
-      r.inversorKw ? 'Inversor: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
-      gerCli ? 'Geração estimada: cerca de ' + n(gerCli, 0) + ' kWh por mês na média do ano' + (r.geracaoMeses ? ' (menos no inverno, mais no verão)' : '') : '',
-      gerCli && v.consumo ? 'A conta continua com o valor mínimo da ligação (' + r.minimo + ' kWh), por isso a geração fica abaixo do consumo.' : '',
-      r.areaNecessaria != null ? 'Espaço no telhado: cerca de ' + n(r.areaNecessaria, 0) + ' m²' : '',
+      kwpCli ? 'Sistema sugerido: ' + nCli + (nCli === 1 ? ' placa de ' : ' placas de ') + n(r.placaW, 0) + ' W (' + n(kwpCli, 2) + ' kWp)' : '',
+      r.micro ? 'Inversor: ' + r.micro.qtd + ' microinversores' : r.inversorKw ? 'Inversor: cerca de ' + n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1) + ' kW' : '',
+      gerCli ? 'Geração estimada: cerca de ' + n(gerCli, 0) + ' kWh por mês na média do ano' + (r.geracaoMeses || (P && P.comNASA) ? ' (menos no inverno, mais no verão)' : '') : '',
+      gerCli && v.consumo ? 'A conta continua com o valor mínimo da ligação (' + r.minimo + ' kWh por mês).' : '',
+      fin && fin.economiaAno > 0 ? 'Economia estimada: cerca de ' + fin.economiaAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' por ano (' + (fin.economiaAno / 12).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' por mês), com a tarifa de hoje' : '',
+      r.areaNecessaria != null ? 'Espaço no telhado: cerca de ' + n((P && P.area) || r.areaNecessaria, 0) + ' m²' : '',
       est.perdaAnual >= 1 ? 'Sombra no local: cerca de ' + n(est.perdaAnual, 0) + '% de perda no ano' : '',
       '#',
       'Valores estimados na visita. A proposta final sai depois do projeto.',
