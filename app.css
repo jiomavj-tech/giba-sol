@@ -262,3 +262,6 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .ger-real::placeholder{color:#a9b4c0;font-style:italic}
 .ger-ok{color:var(--ok)!important;font-weight:600}.ger-baixa{color:var(--perigo)!important;font-weight:600}
 .ger-limp{display:block;margin-bottom:.5rem}.ger-limp input{display:block;margin-top:.25rem}
+.dp-ir{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-1px;z-index:2;background:var(--cartao);padding:6px 0}
+.dp-ir button{border:1px solid var(--linha);background:transparent;border-radius:16px;padding:6px 10px;min-height:34px;font:inherit;font-size:.85em;color:var(--azul)}
+.dp-sec{scroll-margin-top:60px}

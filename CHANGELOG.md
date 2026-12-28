@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.14.2 — 28/12/2026
+- Dados da proposta: botões fixos no topo (Empresa, Textos, Entrega, Cálculo e Fio B) para ir direto à parte, sem rolar a janela inteira.
+
 ## 2.14.1 — 28/12/2026
 - Janela de novidades: depois de muitas versões de uma vez, mostra primeiro as grandes novidades, na ordem em que chegaram, e guarda as outras em "Ver as outras melhorias".
 

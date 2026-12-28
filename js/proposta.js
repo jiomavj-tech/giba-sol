@@ -751,7 +751,7 @@
     const P = O.dadosProposta(), e = G.esc; logoNova = undefined; assNova = undefined;
     const prDados = G.dialogo({
       titulo: 'Dados da proposta comercial',
-      html: `<h4 class="dp-sec">Empresa</h4><div class="grade2">
+      html: `<div class="dp-ir" role="navigation" aria-label="Ir para a parte"><button type="button" data-ir="dpS1">Empresa</button><button type="button" data-ir="dpS2">Textos</button><button type="button" data-ir="dpS3">Entrega</button><button type="button" data-ir="dpS4">Cálculo e Fio B</button></div><h4 class="dp-sec" id="dpS1">Empresa</h4><div class="grade2">
         <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
         <label>CNPJ<input id="dpCnpj" value="${e(P.cnpj)}" placeholder="Opcional"></label><label>E-mail<input id="dpEmail" value="${e(P.email)}" placeholder="Opcional"></label>
         <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label>
@@ -761,18 +761,18 @@
         <label class="larga">Sua assinatura (opcional): desenhe com o dedo. Sai na proposta e no termo de entrega, sobre a linha da empresa.</label>
         <canvas id="dpAssPad" width="600" height="260" style="width:100%;height:auto;touch-action:none;background:#fff;border:1px solid #b9c3cf;border-radius:8px;display:block"></canvas>
         <p><button type="button" class="link" id="dpAssLimpar">Limpar a assinatura</button></p>
-        <h4 class="dp-sec">Textos da proposta</h4>
+        <h4 class="dp-sec" id="dpS2">Textos da proposta</h4>
         <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
         <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
         <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
         <label>Etapas até o sistema gerar (uma por linha)<textarea id="dpEtapas" rows="5">${e(P.etapas)}</textarea></label>
         <label>Prazo<textarea id="dpPrazo" rows="2">${e(P.prazo)}</textarea></label>
         <label>Serviços opcionais (um por linha; vazio = não sai na proposta)<textarea id="dpOpc" rows="3" placeholder="Ex.: Limpeza das placas a cada 6 meses">${e(P.opcionais || '')}</textarea></label>
-        <h4 class="dp-sec">Termo de entrega</h4>
+        <h4 class="dp-sec" id="dpS3">Termo de entrega</h4>
         <label>Termo de entrega: conferências (uma por linha)<textarea id="dpConf" rows="5">${e(P.conferencias)}</textarea></label>
         <label>Termo de entrega: orientações ao cliente (uma por linha)<textarea id="dpOrient" rows="6">${e(P.orientacoes)}</textarea></label>
         <label>Garantias (uma por linha, "item: garantia")<textarea id="dpGar" rows="4">${e(P.garantias)}</textarea></label>
-        <h4 class="dp-sec">Cálculo, financiamento e Fio B</h4>
+        <h4 class="dp-sec" id="dpS4">Cálculo, financiamento e Fio B</h4>
         <div class="grade2">
           <label>Validade (dias)<input type="number" id="dpVal" value="${P.validadeDias}"></label>
           <label>Tarifa padrão (R$/kWh)<input type="number" step="0.01" id="dpTarifa" value="${P.tarifa == null ? '' : P.tarifa}"></label>
@@ -813,6 +813,7 @@
     catch (e) { G.aviso('Não consegui abrir essa imagem. Tente uma foto ou um PNG.'); }
   });
   document.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.dataset && ev.target.dataset.ir && $(ev.target.dataset.ir)) { $(ev.target.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (ev.target && ev.target.id === 'dpLogoTirar') { logoNova = null; $('dpLogoPrev').innerHTML = '<p class="nota">Sem logo: a capa usa o círculo amarelo.</p>'; if ($('dpLogo')) $('dpLogo').value = ''; return; }
     if (ev.target && ev.target.id === 'dpPadrao') {
       const P = O.PROPOSTA_PADRAO;
