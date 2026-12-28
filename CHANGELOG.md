@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.21.1 — 28/12/2026
+- Lista de clientes mais rápida com muitos clientes instalados e geração anotada: a geração prevista de cada um fica guardada no celular até a ficha mudar, e o que falta é calculado aos poucos depois que a lista aparece. Antes, com 100 clientes assim, a lista podia levar vários segundos para abrir num celular simples.
+
 ## 2.21.0 — 28/12/2026
 - **Como usar, do começo ao fim**: na tela Clientes, um passo a passo em 9 itens do caminho de cada cliente no app (na rua, visita, orçamento, proposta, fechamento, projeto, instalação, depois e cópia de segurança).
 

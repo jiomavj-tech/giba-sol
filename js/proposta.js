@@ -44,7 +44,11 @@
     if (R && R.dim && R.dim.abaixoDoMinimo) return 'o consumo de ' + num(v.consumo, 0) + ' kWh por mês não passa do mínimo que a Celesc cobra nesta ligação (' + num(R.dim.minimo, 0) + ' kWh), então não sobra energia para compensar. Confira o consumo ou digite as placas no orçamento (item 4) para propor mesmo assim';
     return 'preencha o consumo médio do cliente no item 1 ou as placas no orçamento (item 4)';
   }
-  function numeros(v) {
+  // só a geração prevista mês a mês (rápido: sem conta de luz, retorno nem mão de obra), para listas
+  function previstoMes(v) {
+    const r = numeros(v, true); return r.n ? r.geracaoMes : null;
+  }
+  function numeros(v, soGeracao) {
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tel = v.telhado || {};
     const incl = tel.incl != null ? tel.incl : Math.round(Math.abs(lat) * 0.8), az = tel.az != null ? tel.az : (lat < 0 ? 0 : 180);
     const est = S.estimativa(S.montarHorizonte(v), lat, lon, incl, az);
@@ -56,6 +60,7 @@
     r.area = n * pl.comp * pl.larg * 1.08;
     r.geracaoMes = dim.porKwpMes ? dim.porKwpMes.map(x => x * r.kwp) : DIAS.map(d => r.kwp * dim.porKwp * d / (365.25 / 12));
     r.comNASA = !!dim.porKwpMes;
+    if (soGeracao) return r;
     const cm = Array.isArray(v.consumoMes) && v.consumoMes.length === 12 && v.consumoMes.every(x => x > 0) ? v.consumoMes : null;
     r.consumoMes = cm || (v.consumo > 0 ? new Array(12).fill(v.consumo) : null);
     if (r.consumoMes && v.consumoExtra > 0) r.consumoMes = r.consumoMes.map(x => x + v.consumoExtra); // aumento previsto em todos os meses
@@ -876,5 +881,5 @@
     }
   });
 
-  window.Proposta = { numeros, semNumeros, mensagemProposta, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
+  window.Proposta = { numeros, previstoMes, semNumeros, mensagemProposta, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
 })();

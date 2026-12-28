@@ -64,7 +64,7 @@
     let ultimoHtml = '';
     function mostrar() {
       const v = atual(); if (!v) return;
-      let prev = null; try { const R = window.Proposta.numeros(v); prev = R.n ? R.geracaoMes : null; } catch (e) { prev = null; }
+      let prev = null; try { prev = window.Proposta.previstoMes(v); } catch (e) { prev = null; }
       const real = v.geracaoReal || {}, lista = ultimosMeses();
       const c = prev ? comparar(real, prev) : null, n = (x, k) => G.num(x, k);
       const campos = '<div class="grade-meses">' + lista.map(k => '<label>' + nomeMes(k) + '<input type="number" inputmode="decimal" step="1" class="ger-real" data-m="' + k + '" value="' + (real[k] > 0 ? real[k] : '') + '"' + (prev ? ' placeholder="' + n(prev[+k.slice(5) - 1], 0) + '"' : '') + '></label>').join('') + '</div>';
@@ -136,7 +136,7 @@
       }
       if (!ev.target || ev.target.id !== 'gerMsg') return;
       const v = atual(); if (!v) return;
-      let prev = null; try { prev = window.Proposta.numeros(v).geracaoMes; } catch (e) { prev = null; }
+      let prev = null; try { prev = window.Proposta.previstoMes(v); } catch (e) { prev = null; }
       const c = prev ? comparar(v.geracaoReal || {}, prev) : null;
       const cfg = window.Orcamento.dadosProposta(), ml = mesesDesde(v.ultimaLimpeza);
       if (!c || (c.situacao === 'bom' && ml != null && ml >= LIMPEZA_MESES)) {
