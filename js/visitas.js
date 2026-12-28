@@ -105,7 +105,7 @@
   /* ---------- Planilha ---------- */
   $('btnCSV').onclick = async () => {
     const l = await D.Visitas.todas();
-    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Placas sugeridas', 'kWp sugerido', 'Geração estimada (kWh/mês)', 'Mão de obra (R$)', 'Última proposta', 'Investimento (R$)', 'Economia por ano (R$)', 'Obstáculos', 'Observações', 'Mapa'];
+    const cab = ['Cliente', 'Telefone', 'Endereço', 'Latitude', 'Longitude', 'Data', 'Situação', 'Tipo de telhado', 'Inclinação (°)', 'Azimute (°)', 'Área (m²)', 'Consumo (kWh/mês)', 'Potência (kWp)', 'Placas sugeridas', 'kWp sugerido', 'Geração estimada (kWh/mês)', 'Mão de obra (R$)', 'Última proposta', 'Investimento (R$)', 'Economia por ano (R$)', 'Obstáculos', 'Observações', 'Mapa', 'UC', 'Placa', 'Inversor', 'Ligação das placas'];
     // orçamento rápido de cada cliente, para a planilha (mesma conta da ficha)
     const orc = (v) => {
       try {
@@ -119,7 +119,7 @@
           ult ? ult.num + ' v' + ult.versao : (v.propostaNum || null), P && P.investimento ? Math.round(P.investimento) : null, P && P.fin && P.fin.economiaAno != null ? Math.round(P.fin.economiaAno) : null];
       } catch (e) { return [null, null, null, null, null, null, null]; }
     };
-    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), SIT[v.situacao || 'orcar'] || v.situacao || '', (v.telhado || {}).tipo, (v.telhado || {}).incl, (v.telhado || {}).az, (v.telhado || {}).area, v.consumo, v.kwp, ...orc(v), (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '']);
+    const linhas = l.map(v => [v.cliente, v.telefone, v.endereco, v.lat, v.lon, fmtISO(v.dataVisita), SIT[v.situacao || 'orcar'] || v.situacao || '', (v.telhado || {}).tipo, (v.telhado || {}).incl, (v.telhado || {}).az, (v.telhado || {}).area, v.consumo, v.kwp, ...orc(v), (v.obstaculos || []).map(o => o.nome).join(', '), v.observacoes, v.lat != null ? mapaURL(v) : '', v.uc || '', v.modulo || '', v.inversorModelo || '', (() => { try { const r = window.Eletrico ? window.Eletrico.calcular(window.Eletrico.entrada(v)) : null; return r && r.arranjo ? r.arranjo.entradas.map((e, i) => 'MPPT ' + (i + 1) + ': ' + (e.strings > 1 ? e.strings + 'x' : '') + e.placas).join(' / ') : ''; } catch (e) { return ''; } })()]);
     const csv = '\ufeff' + [cab, ...linhas].map(r => r.map(x => { const s = x == null ? '' : String(x).replace('.', /^-?\d+\.\d+$/.test(String(x)) ? ',' : '.'); return '"' + s.replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
     const p = A.partes(Date.now(), G.est.tz);
     await compartilharOuBaixar(new Blob([csv], { type: 'text/csv' }), `giba-sol-clientes-${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}.csv`, 'Clientes do Giba Sol');

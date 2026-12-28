@@ -203,7 +203,7 @@
     const nomeP = x.modulo || (x.placaW ? x.placaW + ' W' : ''), nomeI = x.inversor || (r.pCA ? String(r.pCA).replace('.', ',') + ' kW' : '');
     add(r.n, 'un', /^(placa|m[oó]dulo)/i.test(nomeP) ? nomeP : 'Módulo fotovoltaico ' + nomeP);
     if (r.micro) add(x.micro.qtd, 'un', (/^micro/i.test(x.inversor) ? x.inversor : 'Microinversor ' + (x.inversor || (x.micro.w + ' W'))) + ' com cabos de ligação');
-    else add(1, 'un', (/^inversor/i.test(nomeI) ? nomeI : 'Inversor ' + nomeI) + (r.fases === 'tri' ? ', trifásico 380 V' : ', monofásico 220 V'));
+    else add(1, 'un', (/^inversor/i.test(nomeI) ? nomeI : 'Inversor ' + nomeI) + (/trif|monof/i.test(nomeI) ? '' : (r.fases === 'tri' ? ', trifásico 380 V' : ', monofásico 220 V')));
     const tel = { 'Cerâmica': 'telhado cerâmico (ganchos)', 'Fibrocimento': 'telhado de fibrocimento (parafuso estrutural)', 'Metálico (zinco)': 'telhado metálico (mini trilho)', 'Metálico (sanduíche)': 'telha sanduíche (mini trilho)', 'Laje': 'laje (triângulo)', 'Solo': 'solo (estrutura de chão)' }[x.telhado];
     add(r.n, 'placas', 'Kit de estrutura de fixação ' + (tel ? 'para ' + tel : '(falta o tipo de telhado na ficha)') + ', com trilhos, emendas, grampos e terminais');
     if (!r.micro && r.arranjo) {
