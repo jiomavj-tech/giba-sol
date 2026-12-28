@@ -83,5 +83,14 @@ const baixo = O.dimensionar({ consumo: 40, ligacao: 'bi' }, { perdaAnual: 0, apr
 perto('consumo abaixo do mínimo não sugere placas', baixo.placasNecessarias == null && baixo.abaixoDoMinimo ? 1 : 0, 1, 0);
 perto('placa com 0 W usa o padrão de 610 W', O.dimensionar({ consumo: 500, ligacao: 'bi', placa: { w: 0, comp: null } }, { perdaAnual: 0, aproveitamento: 100 }).placasNecessarias, 8, 0);
 perto('contorno com placa sem medida não quebra', O.arrumar(contorno, { incl: 20, az: 0 }, { comp: null, larg: 0 }).n, 28, 2);
+// Outras cidades: posição do sol confere com o SunCalc (BSD-2) em Manaus, Natal, Porto Alegre, Lisboa e Oslo
+const SC = require(path.join(__dirname, '..', 'vendor', 'suncalc.js'));
+let pior = 0;
+for (const [la, lo] of [[-3.119, -60.022], [-5.79, -35.21], [-30.03, -51.23], [38.72, -9.14], [59.91, 10.75]]) for (const d of ['2026-06-21', '2026-12-21', '2026-03-20']) for (const h of [12, 15, 19]) {
+  const tt = Date.parse(d + 'T' + String(h).padStart(2, '0') + ':00:00Z'), pp = A.posicao(tt, la, lo), q = SC.getPosition(new Date(tt), la, lo);
+  if (pp.el < 5) continue;
+  pior = Math.max(pior, Math.abs(pp.el - q.altitude * 180 / Math.PI));
+}
+perto('maior diferença de elevação para o SunCalc em 5 cidades (°)', pior, 0, 0.3);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);
