@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.21.2 — 28/12/2026
+- Planilha dos clientes: o botão mostra "Montando a planilha… X de Y" enquanto calcula, e a tela não trava. Cada cliente é calculado uma vez só (antes eram três), então a planilha também sai mais rápido.
+
 ## 2.21.1 — 28/12/2026
 - Lista de clientes mais rápida com muitos clientes instalados e geração anotada: a geração prevista de cada um fica guardada no celular até a ficha mudar, e o que falta é calculado aos poucos depois que a lista aparece. Antes, com 100 clientes assim, a lista podia levar vários segundos para abrir num celular simples.
 

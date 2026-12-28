@@ -258,8 +258,8 @@
   }
 
   // ---------- dados da ficha ----------
-  function entrada(v) {
-    const R = window.Proposta.numeros(v), d = R.dim;
+  function entrada(v, Rpronto) {
+    const R = Rpronto || window.Proposta.numeros(v), d = R.dim;
     return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, telhado: (v.telhado || {}).tipo || '', modulo: v.modulo || '', inversor: v.inversorModelo || '', n2: d.agua2 ? d.agua2.placas : 0, R };
   }
 
