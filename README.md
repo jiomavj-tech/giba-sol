@@ -19,6 +19,9 @@ App de celular (PWA) da **Giba Soluções** para visitas técnicas de energia so
 - **Na visita:** roteiro com 11 pontos para conferir no local (sai no relatório), índice no topo da ficha para pular entre as partes, e duplicar a ficha para montar outra opção para o mesmo cliente.
 - **Instalação:** tensão em aberto esperada de cada string, com a medida anotada no dia e conferida, no termo de entrega.
 - **Depois de instalado:** geração real de cada mês comparada com a prevista, com aviso para oferecer limpeza das placas ou revisão.
+- **Assinaturas na tela:** o cliente assina com o dedo no celular o aceite da proposta (vale só para a versão assinada) e o termo de entrega; a sua assinatura fica salva em Dados da proposta e sai nos dois PDFs.
+- **Mostrar ao cliente:** os números grandes da proposta em tela cheia (sistema, geração, conta hoje e com o sistema, economia, investimento, retorno e parcelas), com o gráfico mês a mês.
+- **Limpeza das placas:** data da última limpeza na ficha, filtro "Oferecer limpeza" na lista (geração abaixo do previsto ou limpeza há 6 meses ou mais), mensagem pronta para o cliente e lembrete da próxima limpeza na agenda do celular.
 - **Visitas:** ficha do cliente com endereço e GPS, telhado, obstáculos, fotos e observações, guardada só no celular; cópia de segurança em arquivo; **relatório em PDF** no padrão do Relatório 01 (capa com foto, seções numeradas, tabelas, fotos em grade e assinatura).
 
 ## Precisão
