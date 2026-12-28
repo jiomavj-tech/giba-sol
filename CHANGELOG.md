@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.2.6 — 28/12/2026
+- Ficha: Calcular a tarifa pela conta de luz. Você digita o total da conta, a iluminação pública, outros itens que não são energia e o consumo em kWh, e o app preenche a tarifa com impostos.
+- Correção: o aviso depois de Marcar como orçamento enviado não aparecia.
+
 ## 2.2.5 — 28/12/2026
 - Proposta e ficha: Rendimento do investimento (taxa interna de retorno da economia de 25 anos, ao mês e ao ano), para o cliente comparar com uma aplicação.
 - Ficha: nomes da ligação mais curtos (Mono, Bi, Tri), que não cortam mais na tela do celular.

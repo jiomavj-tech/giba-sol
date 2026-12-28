@@ -460,7 +460,7 @@
       $('edPropInfo').textContent = (r === 'compartilhado' ? 'Proposta compartilhada.' : r === 'baixado' ? 'Proposta salva em Downloads: ' + nome : '') + ' Número ' + v.propostaNum + ', versão ' + v.propostaVersao + '.';
       if (r !== 'cancelado' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) {
         const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sec'; bt.textContent = 'Marcar como orçamento enviado';
-        bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.toast && G.toast('Situação: orçamento enviado'); };
+        bt.onclick = async () => { v.situacao = 'enviado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'enviado'; bt.remove(); G.aviso('Situação: orçamento enviado'); };
         $('edPropInfo').append(' ', bt);
       }
       historico(v);

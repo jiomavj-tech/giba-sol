@@ -209,6 +209,15 @@
   };
   for (const [i, k] of Object.entries(camposPlaca)) $(i).addEventListener('change', () => { if (!editando) return; editando.placa = editando.placa || {}; editando.placa[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); G.mudou('telhado'); });
   $('edLigacao').onchange = () => { editando.ligacao = $('edLigacao').value; G.salvarVisita(); orcamento(); };
+  // tarifa com impostos a partir da conta: (total − iluminação pública − outros serviços) ÷ kWh
+  $('edTarifaConta').onclick = async (e) => {
+    e.preventDefault();
+    const r = await G.dialogo({ titulo: 'Tarifa pela conta de luz', html: '<p class="nota">Use uma conta recente do cliente, sem crédito de placa solar.</p><label>Valor total da conta (R$)<input type="number" id="tcTotal" inputmode="decimal" step="0.01"></label><label>Iluminação pública (R$)<input type="number" id="tcIp" inputmode="decimal" step="0.01" placeholder="0"></label><label>Outros itens que não são energia, como seguro ou doação (R$)<input type="number" id="tcOutros" inputmode="decimal" step="0.01" placeholder="0"></label><label>Consumo da conta (kWh)<input type="number" id="tcKwh" inputmode="numeric"></label>',
+      botoes: [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Usar', v: () => { const n = id => parseFloat(String($(id).value).replace(',', '.')) || 0; const t = (n('tcTotal') - n('tcIp') - n('tcOutros')) / n('tcKwh'); return isFinite(t) && t > 0.2 && t < 3 ? Math.round(t * 1000) / 1000 : 0; } }] });
+    if (r === null || r === undefined) return;
+    if (!r) { G.aviso('Confira os valores: a tarifa deu fora do normal (entre R$ 0,20 e R$ 3,00 por kWh)'); return; }
+    $('edTarifa').value = r; $('edTarifa').dispatchEvent(new Event('change')); G.aviso('Tarifa: R$ ' + G.num(r, 3) + ' por kWh');
+  };
   $('edTipoInv').onchange = () => { editando.tipoInversor = $('edTipoInv').value; G.salvarVisita(); orcamento(); };
 
   /* ---------- Orçamento rápido ---------- */
