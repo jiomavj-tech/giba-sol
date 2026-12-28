@@ -416,7 +416,7 @@
         fonte(9, 'normal'); pdf.text('média de ' + brl(val / 12) + ' por mês', x + bw2 / 2, y + 30.5, { align: 'center' });
       });
       y += 42;
-      linhasInv.push(['Economia por ano', brl(f.economiaAno) + ' (média de ' + brl(f.economiaAno / 12) + ' por mês)', true]);
+      linhasInv.push(['Economia por ano', brl(f.economiaAno) + ' (média de ' + brl(f.economiaAno / 12) + ' por mês)' + (f.economiaAnoSeguinte > f.economiaAno * 1.01 ? ' no 1º ano, e cerca de ' + brl(f.economiaAnoSeguinte, 0) + ' do 2º ano em diante, com o crédito que sobra no verão' : ''), true]);
     }
     if (R.investimento) {
       linhasInv.push(['Investimento total', brl(R.investimento), true]);
@@ -441,6 +441,7 @@
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA, no plano do telhado' : num(dim.hsp, 1) + ' horas de sol pleno por dia'],
       ['Rendimento do sistema', dim.rendimentoMes ? num(Math.min(...dim.rendimentoMes) * 100, 0) + '% a ' + num(Math.max(...dim.rendimentoMes) * 100, 0) + '%, conforme o calor de cada mês' : '78% (perdas no inversor, cabos, sujeira e calor)'],
       ['Sombra', !visitaFeita ? 'a medir na visita técnica' : R.est.perdaAnual >= 0.5 ? 'perda de ' + num(R.est.perdaAnual, 1) + '% no ano, já descontada' : 'sem perda relevante pelos obstáculos medidos'],
+      ['Créditos de energia', 'o que sobra num mês abate os meses seguintes; o que sobra no fim do ano é usado no ano seguinte (o crédito vale 5 anos)'],
       ['Perda das placas', num(cfg.degradacao, 1) + '% ao ano'],
       ['Reajuste da tarifa', cfg.reajuste > 0 ? num(cfg.reajuste, 1) + '% ao ano' : 'sem reajuste (tarifa de hoje)'],
       ['Uso da rede (Fio B)', cfg.fioB > 0 ? brl(cfg.fioB, 2) + ' por kWh compensado hoje, subindo até 2028 (depois, 100% no cálculo)' : 'não incluído']

@@ -111,6 +111,9 @@ perto('Disjuntor 50 A bi libera 22 kW', O.dimensionar({ consumo: 400, ligacao: '
 // TIR: investimento 1000 com 25 anos de 100 por ano dá cerca de 8,8% ao ano
 perto('TIR de 25 anos', O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 0, geracaoMes: new Array(12).fill(500), tarifa: 100 / 6000, investimento: 1000, cfg: { degradacao: 0, reajuste: 0 } }).tir, 8.78, 0.05);
 perto('Aumento previsto entra no consumo a compensar', O.dimensionar({ consumo: 400, consumoExtra: 150, ligacao: 'bi' }, { perdaAnual: 0 }).compensar, 500, 0.01);
+// crédito de dezembro usado no ano seguinte: verão sobra, inverno falta
+{ const ger = [700,650,600,450,350,300,300,350,450,550,650,700], fin = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(550), minimo: 50, geracaoMes: ger, tarifa: 1, investimento: 20000, cfg: { degradacao: 0, reajuste: 0 } });
+  total++; if (fin.economiaAnoSeguinte > fin.economiaAno) console.log('ok    crédito de dezembro aumenta a economia do 2º ano (' + Math.round(fin.economiaAno) + ' → ' + Math.round(fin.economiaAnoSeguinte) + ')'); else { falhas++; console.log('FALHA crédito ano seguinte', fin.economiaAno, fin.economiaAnoSeguinte); } }
 perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

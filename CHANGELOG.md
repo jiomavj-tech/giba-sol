@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.6.0 — 28/12/2026
+- Cálculo: do 2º ano em diante, o crédito que sobrou em dezembro é usado nos meses fracos do ano seguinte (o crédito vale 5 anos). Antes o app recomeçava todo ano do zero, o que deixava a economia, o retorno e o rendimento um pouco piores que o real quando sobra energia no verão e falta no inverno. O 1º ano continua igual na proposta.
+- Proposta: a economia por ano mostra o 1º ano e o valor do 2º ano em diante quando eles são diferentes, e as premissas explicam os créditos.
+
 ## 2.5.3 — 28/12/2026
 - Ficha: lista "Para a proposta ficar completa" com o que ainda falta (nome, tipo de telhado, endereço, modelo da placa e do inversor, CNPJ). Nada disso impede de gerar a proposta.
 - Ficha: o resumo da proposta acompanha o que é digitado no nome, endereço e modelos, sem precisar mexer em outro campo.

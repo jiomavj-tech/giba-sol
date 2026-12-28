@@ -291,6 +291,19 @@
       r.fioBAno = cfg.fioB > 0 ? usadoAno * cfg.fioB : 0; // parte do uso da rede sobre a energia compensada
       r.contaSem = semAno * f.tarifa; r.contaCom = comAno * f.tarifa + r.fioBAno; r.economiaAno = r.contaSem - r.contaCom;
     }
+    // 2º ano em diante: o crédito que sobrou em dezembro é usado nos meses fracos do ano seguinte (crédito vale 5 anos)
+    let ecoSeguinte = r.economiaAno;
+    if (f.tarifa > 0 && saldo > 0) {
+      let s2 = saldo, com2 = 0, usado2 = 0;
+      for (let m = 0; m < 12; m++) {
+        const consumo = Math.max(0, f.consumoMes[m] || 0), ger = Math.max(0, f.geracaoMes[m] || 0), compensavel = Math.max(0, consumo - f.minimo);
+        const disp = ger + s2, usado = Math.min(disp, compensavel); s2 = disp - usado;
+        com2 += Math.max(consumo - usado, Math.min(consumo, f.minimo)); usado2 += usado;
+      }
+      const fioB2 = cfg.fioB > 0 ? usado2 * cfg.fioB : 0;
+      ecoSeguinte = r.contaSem - (com2 * f.tarifa + fioB2);
+      r.economiaAnoSeguinte = ecoSeguinte; r.fioBAnoSeguinte = fioB2;
+    }
     // 25 anos com perda de potência das placas e reajuste da tarifa
     const deg = cfg.degradacao / 100, reaj = cfg.reajuste / 100, anoBase = f.ano || new Date().getFullYear();
     let ger25 = 0, eco = 0, retorno = null; const fluxo = []; // saldo acumulado ano a ano (economia menos investimento)
@@ -300,7 +313,8 @@
       if (r.economiaAno != null && f.investimento > 0) {
         // Fio B sobe ano a ano pela Lei 14.300 (60% em 2026, 75% em 2027, 90% em 2028, 100% depois): o valor digitado vale para este ano
         const escalaFioB = pctFioB(anoBase + a) / pctFioB(anoBase);
-        const ecoAno = ((r.economiaAno + (r.fioBAno || 0)) - (r.fioBAno || 0) * escalaFioB) * fator * Math.pow(1 + reaj, a);
+        const ecoBase = a === 0 ? r.economiaAno : ecoSeguinte, fioBBase = a === 0 ? (r.fioBAno || 0) : (r.fioBAnoSeguinte != null ? r.fioBAnoSeguinte : (r.fioBAno || 0));
+        const ecoAno = ((ecoBase + fioBBase) - fioBBase * escalaFioB) * fator * Math.pow(1 + reaj, a);
         if (retorno == null && eco + ecoAno >= f.investimento) retorno = a + (f.investimento - eco) / ecoAno;
         eco += ecoAno; fluxo.push(eco - f.investimento);
       }
