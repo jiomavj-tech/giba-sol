@@ -514,7 +514,10 @@
     paragrafo('Declaro que li e aceito esta proposta.');
     const ac = aceiteValido(v) ? v.aceite : null;
     cabe(ac ? 56 : 40); y += ac ? 32 : 18;
+    const assE = window.Entrega && window.Entrega.assinaturaOk(cfg.assinatura) ? cfg.assinatura : null;
+    if (assE && !ac) { cabe(56); y += 14; }
     if (ac) { try { pdf.addImage(ac.png, 'PNG', W - M - 72, y - 29.6, 66, 28.6); } catch (e) { /* imagem estragada: segue sem */ } }
+    if (assE) { try { pdf.addImage(assE, 'PNG', M + 6, y - 29.6, 66, 28.6); } catch (e) { /* segue sem */ } }
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
     pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (nomeCli ? ' · ' + nomeCli : ''), W - M - 78, y + 5);
@@ -734,6 +737,7 @@
 
   /* ---------- Dados da proposta (valem para todas) ---------- */
   let logoNova; // undefined = não mexeu; null = tirou; texto = nova logo
+  let assNova;  // assinatura da empresa: undefined = não mexeu; null = tirou; texto = nova
   // logo reduzida (até 480 px, PNG com fundo transparente) para caber nos dados do celular
   async function lerLogo(arq) {
     const url = await G.D.blobParaDataURL(arq);
@@ -744,8 +748,8 @@
     return c.toDataURL('image/png');
   }
   async function editarDados() {
-    const P = O.dadosProposta(), e = G.esc; logoNova = undefined;
-    const ok = await G.dialogo({
+    const P = O.dadosProposta(), e = G.esc; logoNova = undefined; assNova = undefined;
+    const prDados = G.dialogo({
       titulo: 'Dados da proposta comercial',
       html: `<h4 class="dp-sec">Empresa</h4><div class="grade2">
         <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
@@ -754,6 +758,9 @@
         <label>Responsável técnico<input id="dpResp" value="${e(P.responsavel)}" placeholder="Nome de quem assina a ART"></label><label>Registro (CREA ou CFT)<input id="dpReg" value="${e(P.registro)}" placeholder="Opcional"></label></div>
         <label>Logo da empresa (sai na capa da proposta)<input type="file" id="dpLogo" accept="image/*"></label>
         <div id="dpLogoPrev" class="logo-prev">${P.logo ? '<img src="' + e(P.logo) + '" alt="Logo atual"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>' : ''}</div>
+        <label class="larga">Sua assinatura (opcional): desenhe com o dedo. Sai na proposta e no termo de entrega, sobre a linha da empresa.</label>
+        <canvas id="dpAssPad" width="600" height="260" style="width:100%;height:auto;touch-action:none;background:#fff;border:1px solid #b9c3cf;border-radius:8px;display:block"></canvas>
+        <p><button type="button" class="link" id="dpAssLimpar">Limpar a assinatura</button></p>
         <h4 class="dp-sec">Textos da proposta</h4>
         <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
         <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
@@ -782,12 +789,21 @@
         <button type="button" class="btn sec" id="dpPadrao">Voltar aos textos padrão</button>`,
       botoes: [{ txt: 'Cancelar', v: false, sec: true }, { txt: 'Salvar', v: true }]
     });
+    if ($('dpAssPad') && window.Entrega) {
+      const cv = $('dpAssPad');
+      if (window.Entrega.assinaturaOk(P.assinatura)) { const im = new Image(); im.onload = () => cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); im.src = P.assinatura; }
+      const limpar = window.Entrega.ligarPad(cv, () => { assNova = 'riscou'; });
+      $('dpAssLimpar').onclick = () => { limpar(); assNova = null; };
+    }
+    const ok = await prDados;
+    if (ok && assNova === 'riscou' && $('dpAssPad')) assNova = $('dpAssPad').toDataURL('image/png');
     if (!ok) return;
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade, responsavel: $('dpResp') ? t('dpResp') : (P.responsavel || ''), registro: $('dpReg') ? t('dpReg') : (P.registro || ''),
       apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, conferencias: $('dpConf') ? t('dpConf') : P.conferencias, orientacoes: $('dpOrient') ? t('dpOrient') : P.orientacoes, prazo: t('dpPrazo') || P.prazo, opcionais: $('dpOpc') ? t('dpOpc') : (P.opcionais || ''), garantias: t('dpGar'),
       validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: (t('dpMeses').match(/\d+/g) || []).join(', ') || null, fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;
+    novo.assinatura = assNova === undefined ? (P.assinatura || null) : assNova;
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
   }
   $('btnDadosProposta').onclick = editarDados;

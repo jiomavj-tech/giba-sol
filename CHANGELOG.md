@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.14.0 — 28/12/2026
+- **Sua assinatura nos PDFs**: em Dados da proposta, desenhe a sua assinatura com o dedo uma vez. Ela sai na proposta (aceite) e no termo de entrega, sobre a linha da empresa. "Limpar a assinatura" e Salvar tira.
+
 ## 2.13.0 — 28/12/2026
 - **Aceite da proposta assinado na tela**: depois de gerar a proposta, o botão "Cliente aceitou: assinar na tela" pega a assinatura do cliente. Gerando de novo, a proposta sai com a assinatura e a data no aceite. A assinatura vale só para aquela versão: se o valor mudar, a versão nova pede nova assinatura.
 - Depois de assinar, aparece o atalho "Marcar como fechado".

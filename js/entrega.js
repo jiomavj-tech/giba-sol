@@ -159,7 +159,10 @@
     paragrafo('Declaro que recebi o sistema de energia solar instalado e funcionando, com as orientações acima.');
     const ass = assinaturaOk(v.assinaturaEntrega) ? v.assinaturaEntrega : null;
     cabe(ass ? 56 : 40); y += ass ? 32 : 18;
+    const assE = assinaturaOk(cfg.assinatura) ? cfg.assinatura : null;
+    if (assE && !ass) { cabe(56); y += 14; }
     if (ass) { try { pdf.addImage(ass, 'PNG', W - M - 72, y - 29.6, 66, 28.6); } catch (e) { /* imagem estragada: segue sem */ } }
+    if (assE) { try { pdf.addImage(assE, 'PNG', M + 6, y - 29.6, 66, 28.6); } catch (e) { /* segue sem */ } }
     pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
     pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
     fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + v.cliente : ''), W - M - 78, y + 5);
@@ -201,6 +204,17 @@
     const b = $('edAssinar'); if (!b) return;
     b.textContent = G.visitaReal && assinaturaOk(G.visita.assinaturaEntrega) ? 'Assinatura do cliente: feita (refazer)' : 'Assinatura do cliente na tela';
   }
+  // liga o desenho com o dedo num canvas; aoRiscar() é chamado no primeiro traço
+  function ligarPad(cv, aoRiscar) {
+    const ctx = cv.getContext('2d');
+    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#10243e'; ctx.fillStyle = '#10243e';
+    let desenhando = false, ult = null;
+    const ponto = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = (e) => { e.preventDefault(); desenhando = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } ult = ponto(e); ctx.beginPath(); ctx.arc(ult[0], ult[1], 2, 0, 2 * Math.PI); ctx.fill(); if (aoRiscar) aoRiscar(); };
+    cv.onpointermove = (e) => { if (!desenhando) return; e.preventDefault(); const p = ponto(e); ctx.beginPath(); ctx.moveTo(ult[0], ult[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ult = p; };
+    cv.onpointerup = cv.onpointercancel = () => { desenhando = false; };
+    return () => ctx.clearRect(0, 0, cv.width, cv.height);
+  }
   // quadro para assinar com o dedo: devolve PNG (data URL), 'apagar', 'vazia' ou null (cancelou)
   async function pad(titulo, texto, tem) {
     let riscou = false;
@@ -211,14 +225,8 @@
         '<p><button type="button" class="link" id="assLimpar">Limpar e assinar de novo</button></p>',
       botoes: [].concat(tem ? [{ txt: 'Apagar assinatura', v: 'apagar', sec: true, perigo: true }] : [], [{ txt: 'Cancelar', v: null, sec: true }, { txt: 'Salvar assinatura', v: () => (riscou ? $('assPad').toDataURL('image/png') : 'vazia') }])
     });
-    const cv = $('assPad'), ctx = cv.getContext('2d');
-    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#10243e'; ctx.fillStyle = '#10243e';
-    let desenhando = false, ult = null;
-    const ponto = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-    cv.onpointerdown = (e) => { e.preventDefault(); desenhando = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } ult = ponto(e); ctx.beginPath(); ctx.arc(ult[0], ult[1], 2, 0, 2 * Math.PI); ctx.fill(); riscou = true; };
-    cv.onpointermove = (e) => { if (!desenhando) return; e.preventDefault(); const p = ponto(e); ctx.beginPath(); ctx.moveTo(ult[0], ult[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ult = p; };
-    cv.onpointerup = cv.onpointercancel = () => { desenhando = false; };
-    $('assLimpar').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); riscou = false; };
+    const limpar = ligarPad($('assPad'), () => { riscou = true; });
+    $('assLimpar').onclick = () => { limpar(); riscou = false; };
     return pr;
   }
   async function assinar() {
@@ -231,5 +239,5 @@
   }
   if ($('edAssinar')) { $('edAssinar').onclick = assinar; G.aoMudar(() => botaoAssinar()); }
 
-  window.Entrega = { gerar, assinaturaOk, botaoAssinar, pad };
+  window.Entrega = { gerar, assinaturaOk, botaoAssinar, pad, ligarPad };
 })();
