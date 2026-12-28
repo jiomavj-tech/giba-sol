@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.3.5 — 28/12/2026
+- Proposta e relatório em PDF: título, assunto e autor (Giba Soluções) gravados no arquivo, e idioma português. É o nome que aparece no leitor de PDF do cliente.
+
 ## 2.3.4 — 28/12/2026
 - Microinversores: o texto diz "até 4 placas em cada", porque nem sempre todas as entradas ficam ocupadas (ex.: 6 placas em 2 micros).
 

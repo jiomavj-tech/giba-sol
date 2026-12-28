@@ -20,6 +20,8 @@
   async function gerar(v) {
     const { jsPDF } = await carregarJsPDF();
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    pdf.setProperties({ title: 'Relatório de visita técnica – ' + (v.cliente || 'cliente'), subject: 'Estudo do local para energia solar', author: 'Giba Soluções', creator: 'Giba Sol' });
+    try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga do gerador */ }
     const W = 210, H = 297, M = 16, LW = W - 2 * M;
     let y = 0;
     const lat = v.lat != null ? v.lat : G.est.lat, lon = v.lon != null ? v.lon : G.est.lon, tz = G.est.tz;

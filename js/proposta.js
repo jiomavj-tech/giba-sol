@@ -175,6 +175,9 @@
     const hoje = G.data(Date.now());
     const validade = G.data(Date.now() + (cfg.validadeDias || 15) * 864e5);
     const numero = v.propostaNum || '—', versao = v.propostaVersao || 1;
+    // título e autor que aparecem no leitor de PDF e no WhatsApp
+    pdf.setProperties({ title: 'Proposta ' + numero + ' – energia solar – ' + (v.cliente || 'cliente'), subject: 'Proposta comercial de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
+    try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga do gerador */ }
     const fonte = (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
     const rodape = () => {
       pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
