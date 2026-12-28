@@ -752,6 +752,8 @@
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 
   contar();
+  // ao voltar para o app (por exemplo no dia seguinte), refaz o número de visitas de hoje
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) contar(); });
   G.aoMudar(m => {
     if (m === 'visita' || m === 'tela') contar();
     if (G.tela !== 'visitas') return;
