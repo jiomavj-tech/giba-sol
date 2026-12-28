@@ -459,7 +459,13 @@
     ], 52);
     subtitulo('Formas de pagamento', 30);
     paragrafo(cfg.pagamento);
-    if (R.investimento) tabelaId([['Pagamento à vista', brl(R.investimento), true]].concat(f.parcela ? [['Simulação de financiamento', f.mesesFin + ' parcelas de cerca de ' + brl(f.parcela) + ' (juros de ' + num(f.taxaFin, 2) + '% ao mês; a condição final depende da análise do banco)']] : []), 78);
+    if (R.investimento) {
+      const ecoMes = f.economiaAno != null ? f.economiaAno / 12 : null;
+      const linhasPag = [['Pagamento à vista', brl(R.investimento), true]];
+      (f.parcelas || []).forEach(p => linhasPag.push(['Financiado em ' + p.meses + ' meses', p.meses + ' parcelas de cerca de ' + brl(p.parcela) + (ecoMes ? (p.parcela <= ecoMes ? ', menos que a economia média de ' + brl(ecoMes, 0) + ' por mês' : ', contra economia média de ' + brl(ecoMes, 0) + ' por mês') : '')]));
+      tabelaId(linhasPag, 78);
+      if (f.parcelas && f.parcelas.length) paragrafo('Simulação com juros de ' + num(f.taxaFin, 2) + '% ao mês. A condição final depende da análise do banco.', 8.5, SUAVE);
+    }
 
     /* 5. Condições */
     titulo('Condições', 50);
@@ -611,7 +617,7 @@
           <label>Reajuste da tarifa (% ao ano)<input type="number" step="0.1" id="dpReaj" value="${P.reajuste}"></label>
           <label>Perda das placas (% ao ano)<input type="number" step="0.1" id="dpDeg" value="${P.degradacao}"></label>
           <label>Financiamento: juros (% ao mês)<input type="number" step="0.01" id="dpTaxa" value="${P.taxaFin == null ? '' : P.taxaFin}" placeholder="Vazio = sem simulação"></label>
-          <label>Financiamento: meses<input type="number" id="dpMeses" value="${P.mesesFin == null ? '' : P.mesesFin}"></label>
+          <label>Financiamento: prazos em meses<input id="dpMeses" inputmode="numeric" value="${P.mesesFin == null ? '' : e(String(P.mesesFin))}" placeholder="Ex.: 36, 48, 60"></label>
           <label>Microinversor: placas em cada<input type="number" id="dpMicroP" value="${P.microPlacas}"></label>
           <label>Microinversor: potência (W)<input type="number" id="dpMicroW" value="${P.microW}"></label>
           <label>Uso da rede / Fio B deste ano (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
@@ -625,7 +631,7 @@
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
       apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, conferencias: $('dpConf') ? t('dpConf') : P.conferencias, orientacoes: $('dpOrient') ? t('dpOrient') : P.orientacoes, prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
-      validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
+      validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: (t('dpMeses').match(/\d+/g) || []).join(', ') || null, fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
   }

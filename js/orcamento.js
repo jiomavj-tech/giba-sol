@@ -261,7 +261,7 @@
     microPlacas: 4, microW: 2250, // microinversor padrão: placas por micro e potência
     logo: null,           // imagem da logo (PNG em texto), opcional
     fioB: null,           // R$ por kWh compensado cobrado pelo uso da rede (Lei 14.300); vazio = não entra na conta
-    taxaFin: null, mesesFin: null, // financiamento (% ao mês e meses); vazio = não mostra simulação
+    taxaFin: null, mesesFin: null, // financiamento (% ao mês e prazos em meses, ex.: "36, 48, 60"); vazio = não mostra simulação
     tarifa: null          // R$/kWh com impostos, último usado
   };
   function dadosProposta() {
@@ -335,9 +335,12 @@
       r.investimento = f.investimento;
       r.kwhGerado = ger25 ? f.investimento / ger25 : null; // custo de cada kWh que o sistema vai gerar em 25 anos
       if (r.economiaAno != null) { r.economia25 = eco; r.retornoAnos = retorno; }
-      if (cfg.taxaFin > 0 && cfg.mesesFin > 0) {
-        const i = cfg.taxaFin / 100, n = cfg.mesesFin;
-        r.parcela = f.investimento * i / (1 - Math.pow(1 + i, -n)); r.mesesFin = n; r.taxaFin = cfg.taxaFin;
+      // financiamento: um ou vários prazos (ex.: "36, 48, 60"), parcela fixa pela tabela Price
+      const prazos = String(cfg.mesesFin == null ? '' : cfg.mesesFin).match(/\d+/g) || [];
+      if (cfg.taxaFin > 0 && prazos.length) {
+        const i = cfg.taxaFin / 100;
+        r.parcelas = prazos.map(Number).filter(n => n > 0 && n <= 240).slice(0, 4).map(n => ({ meses: n, parcela: f.investimento * i / (1 - Math.pow(1 + i, -n)) }));
+        if (r.parcelas.length) { r.parcela = r.parcelas[0].parcela; r.mesesFin = r.parcelas[0].meses; r.taxaFin = cfg.taxaFin; }
       }
     }
     return r;

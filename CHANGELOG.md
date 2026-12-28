@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.7.4 — 28/12/2026
+- Proposta: simulação de financiamento em até 4 prazos de uma vez (em Dados da proposta, escreva por exemplo "36, 48, 60"). Cada prazo mostra a parcela e se ela fica abaixo da economia média por mês. Quem já tinha um prazo salvo continua igual.
+
 ## 2.7.3 — 28/12/2026
 - Proposta: linha Gasto com energia em 25 anos, comparando o que o cliente pagaria só em contas de luz com o que gasta com o sistema, já contando o investimento.
 

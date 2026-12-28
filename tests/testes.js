@@ -117,6 +117,10 @@ perto('Aumento previsto entra no consumo a compensar', O.dimensionar({ consumo: 
 { const fin = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: 10000, cfg: { degradacao: 0, reajuste: 0 } });
   perto('Gasto em 25 anos sem o sistema', fin.total25Sem, 6000 * 25, 0.5);
   perto('Gasto em 25 anos com o sistema = investimento + contas', fin.total25Com, 10000 + 1200 * 25, 0.5); }
+{ const fin = O.financeiro({ ano: 2026, consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: 10000, cfg: { degradacao: 0, reajuste: 0, taxaFin: 1.5, mesesFin: '36, 60' } });
+  perto('Financiamento em vários prazos (2 prazos)', fin.parcelas.length, 2, 0);
+  perto('Parcela Price 10 mil, 1,5% a.m., 60 meses', fin.parcelas[1].parcela, 253.93, 0.05);
+  perto('Prazo antigo em número continua funcionando', O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: 10000, cfg: { taxaFin: 1.5, mesesFin: 60 } }).parcela, 253.93, 0.05); }
 perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);
