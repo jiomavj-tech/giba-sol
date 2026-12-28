@@ -44,6 +44,11 @@
     });
     const q = ($('buscaVisita').value || '').toLowerCase().trim();
     let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (filtroSit === 'abaixo' ? gerAbaixo(v) : (v.situacao || 'orcar') === filtroSit)));
+    if (filtroSit === 'abaixo' && ordem === 'recentes') {
+      // quem mais precisa primeiro: geração mais baixa, depois a limpeza mais antiga
+      const pct = (v) => { const c = gerComp(v); return c ? c.pct : 100; }, meses = (v) => (window.Desempenho && window.Desempenho.mesesDesde(v.ultimaLimpeza)) || 0;
+      f.sort((a, b) => (pct(a) - pct(b)) || (meses(b) - meses(a)));
+    }
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;

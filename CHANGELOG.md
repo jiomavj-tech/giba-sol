@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.19.1 — 28/12/2026
+- Filtro "Oferecer limpeza": quem mais precisa vem primeiro (geração mais baixa, depois a limpeza mais antiga).
+- Texto do item 8 da ficha explica as três coisas para anotar: geração, última limpeza e serviços.
+
 ## 2.19.0 — 28/12/2026
 - **Copiar mensagem da proposta**: no bloco da proposta, copia um texto curto para mandar no WhatsApp junto com o PDF (sistema, geração por mês, conta de luz antes e depois, investimento e retorno, e a parcela quando houver financiamento). O texto não leva o nome do cliente colado.
 
