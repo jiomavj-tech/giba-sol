@@ -62,6 +62,9 @@
     // tabela de duas colunas (rótulo | valor)
     const tabelaId = (linhas, larg1) => {
       larg1 = larg1 || 52;
+      // tabela curta não se divide entre duas páginas
+      const alturas = linhas.map(([, b, d]) => { fonte(9.5, d ? 'bold' : 'normal'); return Math.max(7.5, pdf.splitTextToSize(String(b == null || b === '' ? '—' : b), LW - larg1 - 4).length * 4.4 + 3.2); });
+      const total = alturas.reduce((a, b) => a + b, 0); if (total <= 90) cabe(total);
       for (const [a, b] of linhas) {
         fonte(9.5, 'normal'); const lv = pdf.splitTextToSize(String(b == null || b === '' ? '—' : b), LW - larg1 - 4);
         const h = Math.max(7.5, lv.length * 4.4 + 3.2);

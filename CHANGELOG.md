@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.12 — 28/12/2026
+- Proposta e relatório: tabela curta não se divide mais entre duas páginas (antes uma linha podia ficar sozinha no topo da página seguinte). Conferido com textos bem longos em Dados da proposta.
+
 ## 2.2.11 — 28/12/2026
 - Proposta: gerar de novo a mesma proposta (mesmas placas, valor, tarifa e consumo), por exemplo depois de cancelar o envio, não cria mais uma versão nova. A versão só sobe quando algo muda.
 
