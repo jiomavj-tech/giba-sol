@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.14.1 — 28/12/2026
+- Janela de novidades: depois de muitas versões de uma vez, mostra primeiro as grandes novidades, na ordem em que chegaram, e guarda as outras em "Ver as outras melhorias".
+
 ## 2.14.0 — 28/12/2026
 - **Sua assinatura nos PDFs**: em Dados da proposta, desenhe a sua assinatura com o dedo uma vez. Ela sai na proposta (aceite) e no termo de entrega, sobre a linha da empresa. "Limpar a assinatura" e Salvar tira.
 

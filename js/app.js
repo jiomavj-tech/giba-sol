@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.14.0';
+  const VERSAO = '2.14.1';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -570,15 +570,20 @@
     if (!vista || vista === VERSAO) return; // primeira vez no aparelho, ou nada novo
     const n = (t) => t.split('.').map(Number), maior = (a, b) => { const x = n(a), y = n(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
     fetch('CHANGELOG.md').then(r => r.ok ? r.text() : '').then(txt => {
-      const itens = [];
+      const itens = [], blocos = [];
       for (const bloco of txt.split(/^## /m).slice(1)) {
         const ver = bloco.split(/\s/)[0];
         if (!/^\d+\.\d+\.\d+$/.test(ver) || !maior(ver, vista)) continue;
-        bloco.split('\n').filter(l => l.startsWith('- ')).forEach(l => itens.push(l.slice(2)));
+        const b = bloco.split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2));
+        blocos.push(b); itens.push(...b);
       }
       if (!itens.length) return;
-      const mostrar = itens.slice(0, 8);
-      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(i => '<li>' + esc(i).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</li>').join('') + '</ul>' + (itens.length > mostrar.length ? '<p class="nota">E mais ' + (itens.length - mostrar.length) + ' melhorias.</p>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
+      // as grandes novidades (marcadas em negrito no histórico) vêm primeiro; o resto fica em "ver as outras"
+      // (as grandes na ordem em que chegaram, da mais antiga para a mais nova, como uma história)
+      const grandes = blocos.slice().reverse().flatMap(b => b.filter(i => /\*\*/.test(i))), outras = itens.filter(i => !/\*\*/.test(i));
+      const ordem = grandes.concat(outras), mostrar = ordem.slice(0, 10), resto = ordem.slice(10);
+      const li = (i) => '<li>' + esc(i).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</li>';
+      G.dialogo({ titulo: 'Novidades da versão ' + VERSAO, html: '<ul class="novidades">' + mostrar.map(li).join('') + '</ul>' + (resto.length ? '<details><summary>Ver as outras ' + resto.length + ' melhorias</summary><ul class="novidades">' + resto.map(li).join('') + '</ul></details>' : ''), botoes: [{ txt: 'Entendi', v: true }] });
     }).catch(() => { });
   })();
 
