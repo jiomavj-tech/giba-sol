@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 1.8.2 — 28/12/2026
+- Campo Geração do PVGIS na ficha: depois de conferir no PVGIS, digite o total do ano e o app mostra a diferença para a estimativa dele (e avisa se passar de 12%). O valor entra no PDF como Conferência PVGIS.
+
 ## 1.8.1 — 28/12/2026
 - Levar para o PVGIS: a potência vem do orçamento rápido do cliente (placas no orçamento ou sistema sugerido) quando a ficha não tem a potência preenchida, em vez de sempre 1 kWp. Assim o PVGIS já devolve a geração do sistema do cliente para comparar.
 

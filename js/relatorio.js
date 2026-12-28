@@ -179,6 +179,7 @@
       if (v.consumo) ls.push(['Consumo médio', G.num(v.consumo, 0) + ' kWh/mês (ligação ' + lig + ', mínimo de ' + dim.minimo + ' kWh)']);
       if (dim.compensar != null) ls.push(['Energia a compensar', G.num(dim.compensar, 0) + ' kWh/mês']);
       if (dim.kwpNecessario != null) ls.push(['Sistema sugerido', dim.placasNecessarias + ' placas de ' + G.num(dim.placaW, 0) + ' W = ' + G.num(dim.kwpProposto, 2) + ' kWp']);
+      if (v.pvgisAno) ls.push(['Conferência PVGIS', G.num(v.pvgisAno, 0) + ' kWh por ano (' + G.num(v.pvgisAno / 12, 0) + ' kWh/mês na média), calculado no PVGIS da Comissão Europeia']);
       if (dim.inversorKw) ls.push(['Inversor sugerido', 'cerca de ' + G.num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (a confirmar no projeto)']);
       if (dim.areaNecessaria != null) ls.push(['Área necessária', 'cerca de ' + G.num(dim.areaNecessaria, 0) + ' m²']);
       if (dim.cabem != null) ls.push(['Placas que cabem', 'cerca de ' + dim.cabem + ' (' + G.num(dim.kwpMaximo, 2) + ' kWp)' + (dim.areaReal ? ' em ' + G.num(dim.areaReal, 0) + ' m² de telhado' : '')]);

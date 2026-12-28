@@ -143,7 +143,7 @@
 
   const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
-  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc' };
+  const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
@@ -211,6 +211,10 @@
       if (solEstado === 'buscando') L.push('<p class="nota">Buscando o sol médio do local na NASA…</p>');
       else if (navigator.onLine === false && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) L.push('<p class="nota">Sem internet agora: usei as horas de sol pleno do campo acima. Quando abrir a ficha com internet, o app busca o sol médio do local.</p>');
       else if (solEstado === 'falhou' && (!v.situacao || v.situacao === 'visitar' || v.situacao === 'orcar')) L.push('<p class="nota">Não consegui buscar o sol médio do local agora. Usei as horas de sol pleno do campo acima. Tente de novo com internet.</p>');
+    }
+    if (v.pvgisAno && r.geracaoMes) {
+      const app = r.geracaoMes * 12, dif = (app - v.pvgisAno) / v.pvgisAno * 100;
+      L.push(`<p>Conferência com o PVGIS: <b>${n(v.pvgisAno, 0)} kWh por ano</b> (${n(v.pvgisAno / 12, 0)} por mês). O app estima ${n(app, 0)} kWh por ano, ${Math.abs(dif) < 1 ? 'praticamente igual' : n(Math.abs(dif), 0) + '% ' + (dif > 0 ? 'a mais' : 'a menos')}.${Math.abs(dif) > 12 ? ' Diferença grande: confira se a potência e a inclinação no PVGIS são as mesmas da ficha.' : ''}</p>`);
     }
     L.push('<p class="nota">Estimativa para o orçamento. Confira a geração no PVGIS antes de fechar.</p>');
     // Busca sozinho só enquanto o orçamento não foi enviado, para não mudar números já passados ao cliente
