@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.3 — 28/12/2026
+- Proposta: gráfico do retorno com valores redondos em reais (R$ 0, R$ 25 mil, R$ 50 mil...). A linha Endereço some da capa quando o cliente não tem endereço.
+
 ## 2.2.2 — 28/12/2026
 - Ficha: campo Disjuntor de entrada (A). O app calcula a potência que a entrada libera (rede 380/220 V: 220 V × A por fase) e avisa se o inversor passa dela, porque a distribuidora só aprova geração até a potência disponibilizada (Lei 14.300/2022); aí é pedir aumento de carga ou usar inversor menor.
 

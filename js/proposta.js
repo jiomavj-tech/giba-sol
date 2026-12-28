@@ -112,9 +112,14 @@
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     const v = [-fin.investimento].concat(fin.fluxo), m = { e: 120, d: 30, t: 30, b: 80 }, aw = W - m.e - m.d, ah = H - m.t - m.b;
-    const min = Math.min(...v), max = Math.max(...v, 0), esc = (x) => m.t + ah - (x - min) / (max - min || 1) * ah, bw = aw / v.length;
+    // marcas redondas (5, 10, 20, 25, 50 mil...) para o cliente ler fácil
+    const bruto = (Math.max(...v, 0) - Math.min(...v, 0)) / 5, pot = Math.pow(10, Math.floor(Math.log10(bruto || 1)));
+    const passo = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k >= bruto) || pot * 10;
+    const min = Math.floor(Math.min(...v, 0) / passo) * passo, max = Math.ceil(Math.max(...v, 0) / passo) * passo;
+    const esc = (x) => m.t + ah - (x - min) / (max - min || 1) * ah, bw = aw / v.length;
+    const rot = (x) => x === 0 ? '0' : (Math.abs(x) >= 1000 ? (x / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : String(Math.round(x)));
     g.font = '20px sans-serif'; g.textAlign = 'right'; g.fillStyle = '#667'; g.strokeStyle = '#e3e8ee'; g.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) { const x = min + (max - min) * i / 4, y = esc(x); g.beginPath(); g.moveTo(m.e, y); g.lineTo(W - m.d, y); g.stroke(); g.fillText(Math.round(x / 1000) + ' mil', m.e - 10, y + 7); }
+    for (let x = min; x <= max + passo / 2; x += passo) { const y = esc(x); g.beginPath(); g.moveTo(m.e, y); g.lineTo(W - m.d, y); g.stroke(); g.fillText('R$ ' + rot(x).replace('-', '−'), m.e - 10, y + 7); }
     const y0 = esc(0);
     v.forEach((x, i) => { const y = esc(x); g.fillStyle = x < 0 ? '#e8590c' : '#2f9e44'; g.fillRect(m.e + i * bw + bw * 0.15, Math.min(y, y0), bw * 0.7, Math.abs(y - y0)); });
     g.strokeStyle = '#0e2a47'; g.lineWidth = 2; g.beginPath(); g.moveTo(m.e, y0); g.lineTo(W - m.d, y0); g.stroke();
@@ -250,7 +255,7 @@
       fonte(8.5, 'normal', [220, 228, 238]); pdf.text(rot, x + dw / 2, y + 13.5, { align: 'center' });
     });
     y += 24;
-    tabelaId([['Cliente', v.cliente], ['Endereço', v.endereco], ['Proposta', numero + ' · versão ' + versao], ['Data', hoje], ['Válida até', validade]], 42);
+    tabelaId([['Cliente', v.cliente], v.endereco ? ['Endereço', v.endereco] : null, ['Proposta', numero + ' · versão ' + versao], ['Data', hoje], ['Válida até', validade]].filter(Boolean), 42);
     rodape();
 
     /* Carta ao cliente */
