@@ -91,7 +91,9 @@
       const html = limp + limpAgenda + campos + txt + servicos;
       if (html === ultimoHtml) return;
       const ae = document.activeElement, foco = ae && ae.classList && ae.classList.contains('ger-real') ? ae.dataset.m : null;
+      const guardado = ['svData', 'svTipo', 'svValor', 'svObs'].map(id => [id, $(id) ? $(id).value : null]); // o que já foi digitado no serviço novo
       ultimoHtml = html; $('edGeracao').innerHTML = html;
+      guardado.forEach(([id, val]) => { if (val && $(id) && !(id === 'svTipo' && val === 'limpeza')) $(id).value = val; });
       if (foco) { const f = $('edGeracao').querySelector('.ger-real[data-m="' + foco + '"]'); if (f) f.focus(); }
     }
     $('edGeracao').addEventListener('click', async (ev) => {
@@ -102,6 +104,7 @@
         const valor = G.lerNum($('svValor').value), tipo = $('svTipo').value || 'outro', obs = $('svObs').value.trim().slice(0, 200);
         v.servicos = (v.servicos || []).concat([{ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data, tipo, valor: valor > 0 ? valor : null, obs }]);
         if (tipo === 'limpeza' && (!v.ultimaLimpeza || data > v.ultimaLimpeza)) v.ultimaLimpeza = data;
+        ['svData', 'svValor', 'svObs'].forEach(id => { if ($(id)) $(id).value = ''; }); if ($('svTipo')) $('svTipo').value = 'limpeza';
         await G.salvarVisita(true); mostrar(); G.aviso('Serviço anotado.'); return;
       }
       if (ev.target && ev.target.dataset && ev.target.dataset.pdfServ) {

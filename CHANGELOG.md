@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.24.2 — 28/12/2026
+- Pós-venda: o que já foi digitado num serviço novo não se perde se você anotar a geração de um mês antes de tocar em "Anotar serviço".
+
 ## 2.24.1 — 28/12/2026
 - Janela de novidades depois de muitas versões: mostra o total de melhorias e o nome de cada novidade principal numa lista curta; os detalhes ficam em "Ver tudo com os detalhes".
 
