@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.36.0 — 28/12/2026
+- **Salvar nos contatos**: na ficha, o botão "Salvar nos contatos" gera o contato do cliente (nome, telefone com +55, endereço e a UC na observação) para guardar na agenda de contatos do celular. Assim ele já aparece com nome no WhatsApp.
+
 ## 2.35.2 — 28/12/2026
 - Rota do dia: leva no máximo 4 visitas por vez, porque o Google Maps no celular só aceita 3 paradas no meio do caminho. Com mais visitas, o botão diz quantas ficaram para depois; ao marcar "Já visitei", a rota se refaz com as próximas.
 

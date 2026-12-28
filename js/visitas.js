@@ -331,6 +331,22 @@
     const r = await compartilharOuBaixar(new Blob([window.Desempenho.icsVisita(v, window.Orcamento.dadosProposta())], { type: 'text/calendar' }), nome, 'Visita marcada');
     if (r === 'baixado') G.aviso('Visita salva em Downloads. Abra o arquivo para pôr na agenda.');
   };
+  // cartão de contato (.vcf) para guardar o cliente na agenda de contatos do celular
+  function vcard(v) {
+    const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const nome = (v.cliente || 'Cliente').trim();
+    return ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + esc(nome), 'N:' + esc(nome) + ';;;;',
+      telLimpo(v) ? 'TEL;TYPE=CELL:' + (/^55\d{10,11}$/.test(telWA(v)) ? '+' + telWA(v) : telLigar(v)) : null, v.endereco ? 'ADR;TYPE=HOME:;;' + esc(v.endereco) + ';;;;' : null,
+      v.lat != null && v.lon != null ? 'GEO:' + v.lat + ';' + v.lon : null,
+      'NOTE:' + esc('Cliente de energia solar (Giba Sol)' + (v.uc ? '. UC ' + v.uc : '')), 'END:VCARD'].filter(Boolean).join('\r\n') + '\r\n';
+  }
+  $('edContato').onclick = async () => {
+    const v = editando; if (!v) return;
+    if (!v.cliente && !telLimpo(v)) { G.aviso('Preencha o nome ou o telefone do cliente primeiro.'); return; }
+    const nome = 'contato-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.vcf';
+    const r = await compartilharOuBaixar(new Blob([vcard(v)], { type: 'text/vcard' }), nome, 'Contato do cliente');
+    if (r === 'baixado') G.aviso('Contato salvo em Downloads. Abra o arquivo para pôr nos contatos.');
+  };
   function preencher() {
     const v = editando; if (!v) return;
     setTimeout(agendaVisivel, 0);
