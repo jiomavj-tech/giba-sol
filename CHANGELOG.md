@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.9.1 — 28/12/2026
+- Consumo igual ou abaixo do mínimo da ligação: em vez de "0 placas", a ficha avisa que a conta não cai com placas.
+- Campo da placa apagado ou com zero (potência, comprimento, largura) volta ao padrão em vez de travar a conta e o desenho do telhado.
+
 ## 1.9.0 — 28/12/2026
 - Botão Voltar do celular: com uma janela, a folha de data ou a ficha do cliente aberta, o Voltar fecha só ela em vez de sair do app. Numa confirmação de apagar, o Voltar cancela.
 - Acessibilidade: avisos lidos pelo leitor de tela, aba atual marcada, desenho da Lua e gráfico de geração com descrição em texto.

@@ -78,5 +78,10 @@ const solT = Object.assign({}, sol, { t2m: [25.0, 25.3, 24.4, 22.4, 19.8, 17.6, 
 const dimT = O.dimensionar({ consumo: 620, ligacao: 'bi', kwp: 1, solLocal: solT }, e25);
 total++; if (dimT.rendimentoMes[0] < dimT.rendimentoMes[6]) console.log('ok    placa rende menos em janeiro (calor) que em julho'); else { falhas++; console.log('FALHA rendimento por temperatura'); }
 perto('kWh por kWp no ano com temperatura', dimT.porKwpMes.reduce((a, b) => a + b, 0), 1350, 120);
+// Casos raros
+const baixo = O.dimensionar({ consumo: 40, ligacao: 'bi' }, { perdaAnual: 0, aproveitamento: 100 });
+perto('consumo abaixo do mínimo não sugere placas', baixo.placasNecessarias == null && baixo.abaixoDoMinimo ? 1 : 0, 1, 0);
+perto('placa com 0 W usa o padrão de 610 W', O.dimensionar({ consumo: 500, ligacao: 'bi', placa: { w: 0, comp: null } }, { perdaAnual: 0, aproveitamento: 100 }).placasNecessarias, 8, 0);
+perto('contorno com placa sem medida não quebra', O.arrumar(contorno, { incl: 20, az: 0 }, { comp: null, larg: 0 }).n, 28, 2);
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

@@ -35,9 +35,15 @@
   /* Arruma as placas dentro do contorno.
      contorno: [[lat,lon],...]; tel: {incl, az}; placa: {comp, larg}
      Devolve { areaPlanta, areaReal, placas: [[[lat,lon]x4], ...], n, angulo } */
+  // Placa com valores válidos (campos vazios ou zerados voltam ao padrão)
+  function placaOk(placa) {
+    const pl = { w: PADRAO.placaW, comp: PADRAO.comp, larg: PADRAO.larg };
+    for (const k of ['w', 'comp', 'larg']) { const x = placa && placa[k]; if (typeof x === 'number' && x > 0) pl[k] = x; }
+    return pl;
+  }
   function arrumar(contorno, tel, placa) {
     if (!contorno || contorno.length < 3) return null;
-    placa = Object.assign({ comp: PADRAO.comp, larg: PADRAO.larg }, placa || {});
+    placa = placaOk(placa);
     const o = contorno[0];
     const xy = paraMetros(contorno, o);
     const areaPlanta = area(xy);
@@ -78,8 +84,9 @@
   /* Dimensionamento rápido.
      v: visita; est: estimativa de sombra {perdaAnual, aproveitamento} */
   function dimensionar(v, est) {
-    const pl = Object.assign({ w: PADRAO.placaW, comp: PADRAO.comp, larg: PADRAO.larg }, v.placa || {});
-    const hsp = v.hsp || PADRAO.hsp;
+    // valores da placa: só aceita números positivos; o que faltar ou vier errado usa o padrão
+    const pl = placaOk(v.placa);
+    const hsp = v.hsp > 0 && v.hsp < 12 ? v.hsp : PADRAO.hsp;
     const lig = v.ligacao || 'bi';
     const minimo = DISPONIBILIDADE[lig] || 50;
     const fator = (1 - ((est && est.perdaAnual) || 0) / 100) * (((est && est.aproveitamento) || 100) / 100);
@@ -101,7 +108,8 @@
       r.hspChao = sol.ghi.reduce((a, h, m) => a + h * dias[m], 0) / 365.25;
       r.fonteSol = sol.fonte || 'NASA POWER';
     }
-    if (v.consumo != null && v.consumo > 0) {
+    if (v.consumo != null && v.consumo > 0 && v.consumo <= minimo) r.abaixoDoMinimo = true;
+    if (v.consumo != null && v.consumo > minimo) {
       r.compensar = Math.max(0, v.consumo - minimo);
       r.kwpNecessario = r.compensar / porKwp;
       r.placasNecessarias = Math.ceil(r.kwpNecessario * 1000 / pl.w);
@@ -127,7 +135,7 @@
 
   // Desenho do telhado com as placas (para o PDF e para a ficha)
   function desenharTelhado(v, tam) {
-    const t = v.telhado || {}, pl = Object.assign({ comp: PADRAO.comp, larg: PADRAO.larg }, v.placa || {});
+    const t = v.telhado || {}, pl = placaOk(v.placa);
     if (!t.contorno || t.contorno.length < 3) return null;
     const res = arrumar(t.contorno, t, pl);
     const o = t.contorno[0];
@@ -223,5 +231,5 @@
     return c.toDataURL('image/png');
   }
 
-  window.Orcamento = { graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  window.Orcamento = { placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();

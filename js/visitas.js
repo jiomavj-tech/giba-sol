@@ -191,7 +191,8 @@
       L.push(`<p class="grande">${r.placasNecessarias} placas de ${n(r.placaW, 0)} W = ${n(r.kwpProposto, 2)} kWp</p>`);
       L.push(`<p>Para compensar ${n(r.compensar, 0)} kWh/mês (consumo de ${n(v.consumo, 0)} menos o mínimo de ${r.minimo} kWh da ligação ${{ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[r.lig]}).</p>`);
       L.push(`<p>Precisa de cerca de ${n(r.areaNecessaria, 0)} m² de telhado.</p>`);
-    } else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
+    } else if (r.abaixoDoMinimo) L.push(`<p class="aviso">O consumo de ${n(v.consumo, 0)} kWh não passa do mínimo da ligação (${r.minimo} kWh): a conta não cai com placas. Confira o consumo na conta de luz.</p>`);
+    else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
     if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
