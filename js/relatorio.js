@@ -180,7 +180,9 @@
       if (dim.compensar != null) ls.push(['Energia a compensar', G.num(dim.compensar, 0) + ' kWh/mês']);
       if (dim.kwpNecessario != null) ls.push(['Sistema sugerido', dim.placasNecessarias + (dim.placasNecessarias === 1 ? ' placa de ' : ' placas de ') + G.num(dim.placaW, 0) + ' W = ' + G.num(dim.kwpProposto, 2) + ' kWp']);
       if (v.pvgisAno) ls.push(['Conferência PVGIS', G.num(v.pvgisAno, 0) + ' kWh por ano (' + G.num(v.pvgisAno / 12, 0) + ' kWh/mês na média), calculado no PVGIS da Comissão Europeia']);
-      if (dim.inversorKw) ls.push(['Inversor sugerido', 'cerca de ' + G.num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (a confirmar no projeto)']);
+      if (dim.micro) ls.push(['Inversor sugerido', dim.micro.qtd + ' microinversores de ' + G.num(dim.micro.w, 0) + ' W, ' + dim.micro.porMicro + ' placas em cada (a confirmar no projeto)']);
+      else if (dim.inversorKw) ls.push(['Inversor sugerido', 'cerca de ' + G.num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (a confirmar no projeto)']);
+      if (dim.limiteRede) { const pInst = dim.micro ? dim.micro.qtd * dim.micro.w / 1000 : (dim.inversorKw || 0); ls.push(['Entrada de energia', 'disjuntor de ' + G.num(v.disjuntor, 0) + ' A, libera cerca de ' + G.num(dim.limiteRede, 1) + ' kW' + (pInst > dim.limiteRede ? ': o inversor passa disso, precisa de aumento de carga ou inversor menor' : ': o inversor cabe')]); }
       if (dim.areaNecessaria != null) ls.push(['Área necessária', 'cerca de ' + G.num(dim.areaNecessaria, 0) + ' m²']);
       if (dim.cabem != null) ls.push(['Placas que cabem', 'cerca de ' + dim.cabem + ' (' + G.num(dim.kwpMaximo, 2) + ' kWp)' + (dim.areaReal ? ' em ' + G.num(dim.areaReal, 0) + ' m² de telhado' : '')]);
       if (dim.geracaoMes) ls.push(['Geração estimada', G.num(dim.geracaoMes, 0) + ' kWh/mês com ' + G.num(dim.kwpUsado, 2) + ' kWp']);

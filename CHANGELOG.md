@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.2.9 — 28/12/2026
+- Relatório técnico: mostra os microinversores e a conferência do disjuntor de entrada.
+- Planilha de clientes: colunas novas Última proposta, Investimento e Economia por ano.
+
 ## 2.2.8 — 28/12/2026
 - Resumo para o cliente (WhatsApp): usa os mesmos números da proposta em PDF (placas, kWp, geração pelo sol da NASA), mostra os microinversores quando for o caso e a economia estimada por ano e por mês. Continua sem preço e sem mão de obra. Tirei a frase que dizia que a geração fica abaixo do consumo, que nem sempre é verdade.
 
