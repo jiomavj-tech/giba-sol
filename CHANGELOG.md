@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.34.0 — 28/12/2026
+- **Soma das propostas no filtro**: nos filtros Enviado, Fechado e Instalado, a lista mostra quantas são, o valor somado da última proposta de cada cliente e os kWp. Em Enviado também diz quantas já venceram e valem um retorno.
+
 ## 2.33.2 — 28/12/2026
 - Tela do Sol: o nome da linha "Sol útil (acima de 15°)" ficou mais curto, para caber melhor no celular.
 

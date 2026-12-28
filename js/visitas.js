@@ -138,6 +138,20 @@
       $('rotaDiaBox').hidden = !r;
       if (r) { $('rotaDia').href = r.url; $('rotaDia').textContent = 'Rota com as ' + r.ordem.length + ' visitas de hoje'; $('rotaDiaOrdem').textContent = 'Ordem: ' + r.ordem.map(v => v.cliente || 'Sem nome').join(' → ') + (G.ultimoGPS ? ' (a partir de onde você está)' : ''); }
     }
+    {
+      // soma das propostas do filtro (valor da última proposta gerada de cada cliente)
+      const nomes = { enviado: ['proposta enviada', 'propostas enviadas'], fechado: ['venda fechada', 'vendas fechadas'], instalado: ['sistema instalado', 'sistemas instalados'] };
+      const el = $('resumoFiltro'), nm = nomes[filtroSit];
+      if (nm && f.length) {
+        const val = (v) => { const u = (v.propostas || []).slice(-1)[0]; return u && u.investimento > 0 ? u.investimento : 0; };
+        const soma = f.reduce((a, v) => a + val(v), 0), semValor = f.filter(v => !val(v)).length;
+        const kwp = f.reduce((a, v) => { const u = (v.propostas || []).slice(-1)[0]; return a + (u && u.kwp > 0 ? u.kwp : 0); }, 0);
+        const dias = (window.Orcamento.dadosProposta().validadeDias || 15);
+        const vencidas = filtroSit === 'enviado' ? f.filter(v => { const u = (v.propostas || []).slice(-1)[0]; return u && u.em && Date.now() > u.em + dias * 864e5; }).length : 0;
+        el.textContent = f.length + ' ' + nm[f.length === 1 ? 0 : 1] + (soma ? ': R$ ' + G.num(soma, 0) + (kwp ? ' · ' + G.num(kwp, 1) + ' kWp' : '') : '') + (semValor ? ' (' + semValor + ' sem proposta gerada)' : '') + (vencidas ? ' · ' + vencidas + ' vencida(s), vale um retorno' : '') + '.';
+        el.hidden = false;
+      } else el.hidden = true;
+    }
     $('visitasVazio').hidden = lista.length > 0;
     // lembrete de cópia: os clientes só existem neste celular
     const ub = D.ler('ultimoBackup', null), dias = ub ? (Date.now() - ub) / 864e5 : null;
