@@ -7,10 +7,10 @@
   const num = (x, c) => G.num(x, c);
   const maiuscula = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 
-  async function gerar(v) {
+  async function gerar(v, sv) {
     const { jsPDF } = await window.Relatorio.carregarJsPDF();
     const R = window.Proposta.numeros(v), cfg = O.dadosProposta(), dim = R.dim;
-    if (!R.n) throw new Error(window.Proposta.semNumeros(v, R));
+    if (!R.n && !sv) throw new Error(window.Proposta.semNumeros(v, R));
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     pdf.setProperties({ title: 'Termo de entrega – energia solar – ' + (v.cliente || 'cliente'), subject: 'Entrega da instalação do sistema de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
     try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga do gerador */ }
@@ -21,7 +21,7 @@
     const cabecalho = () => {
       pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 10, 'F');
       fonte(8.5, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 6.6);
-      fonte(8.5, 'normal', [255, 255, 255]); pdf.text('Termo de entrega · Energia solar', W - M, 6.6, { align: 'right' });
+      fonte(8.5, 'normal', [255, 255, 255]); pdf.text((sv ? 'Relatório de serviço' : 'Termo de entrega') + ' · Energia solar', W - M, 6.6, { align: 'right' });
       y = 20;
     };
     const novaPagina = () => { pdf.addPage(); cabecalho(); };
@@ -68,9 +68,91 @@
     // fotos que abrem como imagem; as mais recentes costumam ser as da instalação
     const fotos = [];
     for (const ft of await G.D.Fotos.daVisita(v.id)) {
-      try { const u = await G.D.blobParaDataURL(ft.blob); const ok = await new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }); if (ok) fotos.push({ url: u, legenda: ft.legenda || '' }); } catch (e) { /* fica de fora */ }
+      try { const u = await G.D.blobParaDataURL(ft.blob); const ok = await new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }); if (ok) fotos.push({ url: u, legenda: ft.legenda || '', em: ft.criadaEm }); } catch (e) { /* fica de fora */ }
     }
     const recentes = fotos.slice(-5).reverse();
+    if (sv) return relatorioServico();
+
+    // ---------- relatório de um serviço feito depois da instalação (limpeza, revisão…) ----------
+    async function relatorioServico() {
+      const TIPOS = { limpeza: 'Limpeza das placas', revisao: 'Revisão do sistema', manutencao: 'Manutenção', outro: 'Serviço' };
+      const nomeSv = TIPOS[sv.tipo] || 'Serviço', dataBr = String(sv.data || '').split('-').reverse().join('/');
+      const doDia = fotos.filter(f => { if (!f.em) return false; const d = new Date(f.em); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') === sv.data; });
+      const fs = (doDia.length ? doDia : []).slice(0, 7);
+      // capa
+      pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 44, 'F');
+      let comLogo = false;
+      if (cfg.logo) { pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 34, 6, 34, 32, 2, 2, 'F'); comLogo = (await imagemCaixa(cfg.logo, W - M - 32, 8, 30, 28)) > 0; }
+      if (!comLogo) { pdf.setFillColor(...AZUL); pdf.rect(W - M - 36, 4, 38, 36, 'F'); pdf.setFillColor(...AMARELO); pdf.circle(W - M - 10, 22, 9, 'F'); }
+      fonte(24, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 21);
+      fonte(10.5, 'normal', [220, 228, 238]); pdf.text('Energia solar · Elétrica · Segurança eletrônica · Refrigeração', M, 29);
+      pdf.text(cfg.telefone + (cfg.email ? ' · ' + cfg.email : ''), M, 35.5);
+      y = 60;
+      fonte(24, 'bold', AZUL); pdf.text('Relatório de serviço', M, y); y += 9;
+      fonte(13, 'normal', SUAVE); pdf.text(nomeSv + (R.n ? ' · sistema de energia solar de ' + num(R.kwp, 2) + ' kWp' : ''), M, y); y += 8;
+      pdf.setFillColor(...AMARELO); pdf.rect(M, y, 30, 1.6, 'F'); y += 8;
+      pdf.setFillColor(...CINZA); pdf.rect(M, y, LW, 92, 'F');
+      if (fs.length) await imagemCaixa(fs[0].url, M, y, LW, 92);
+      else { fonte(10, 'normal', SUAVE); pdf.text('Sem foto do dia do serviço na ficha', W / 2, y + 47, { align: 'center' }); }
+      y += 98;
+      tabelaId([['Cliente', v.cliente], v.endereco ? ['Endereço', v.endereco] : null, v.telefone ? ['Telefone', v.telefone] : null, ['Data do serviço', dataBr]].filter(Boolean), 46);
+
+      novaPagina();
+      titulo('Serviço feito');
+      tabelaId([
+        ['Serviço', nomeSv],
+        ['Data', dataBr],
+        R.n ? ['Sistema', R.n + (R.n === 1 ? ' placa de ' : ' placas de ') + num(R.pl.w, 0) + ' W (' + num(R.kwp, 2) + ' kWp)' + (v.inversorModelo ? ', inversor ' + v.inversorModelo : '')] : null,
+        sv.obs ? ['Observações', sv.obs] : null
+      ].filter(Boolean), 46);
+      if (sv.tipo === 'limpeza') paragrafo('Sujeira, maresia, folhas e fezes de pássaros tiram geração todos os dias. A limpeza periódica ajuda o sistema a gerar o previsto.', 9.5);
+
+      if (fs.length > 1) {
+        titulo('Fotos do serviço', 80);
+        const cw = (LW - 6) / 2, ch = 58, gr = fs.slice(1);
+        for (let i = 0; i < gr.length; i += 2) {
+          cabe(ch + 10);
+          for (let k = 0; k < 2 && i + k < gr.length; k++) {
+            const x = M + k * (cw + 6); pdf.setFillColor(...CINZA); pdf.rect(x, y, cw, ch, 'F'); await imagemCaixa(gr[i + k].url, x, y, cw, ch);
+            if (gr[i + k].legenda) { fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize(gr[i + k].legenda, cw), x, y + ch + 4); }
+          }
+          y += ch + 9;
+        }
+      }
+
+      // geração anotada (se houver)
+      let c = null; try { c = R.geracaoMes && window.Desempenho ? window.Desempenho.comparar(v.geracaoReal || {}, R.geracaoMes) : null; } catch (e) { c = null; }
+      if (c) {
+        titulo('Geração do sistema', 40);
+        paragrafo('Nos ' + (c.meses.length === 1 ? 'último mês anotado' : c.meses.length + ' meses anotados') + ', o sistema gerou ' + num(c.somaReal, 0) + ' kWh, ' + num(c.pct, 0) + '% do previsto (' + num(c.somaPrevisto, 0) + ' kWh). ' + (c.situacao === 'bom' ? 'Está gerando como esperado.' : 'Está abaixo do previsto; vale acompanhar os próximos meses depois deste serviço.'));
+      }
+
+      titulo('Próximos passos', 40);
+      const prox = [];
+      if (sv.tipo === 'limpeza' && window.Desempenho) prox.push('Próxima limpeza recomendada por volta de ' + window.Desempenho.proximaLimpeza(sv.data).split('-').reverse().join('/') + ' (perto do mar, a cada 6 meses).');
+      prox.push('Acompanhe a geração pelo aplicativo do inversor. Se ela cair num dia de sol, chame a ' + cfg.empresa + '.');
+      prox.push('Não suba no telhado nem lave as placas com produtos ou água sob pressão.');
+      lista(prox);
+
+      titulo('Recebimento', 62);
+      paragrafo('Declaro que o serviço acima foi feito.');
+      const assE = assinaturaOk(cfg.assinatura) ? cfg.assinatura : null;
+      cabe(assE ? 56 : 40); y += assE ? 32 : 18;
+      if (assE) { try { pdf.addImage(assE, 'PNG', M + 6, y - 29.6, 66, 28.6); } catch (e) { /* segue sem */ } }
+      pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.3);
+      pdf.line(M, y, M + 78, y); pdf.line(W - M - 78, y, W - M, y);
+      fonte(9, 'normal'); pdf.text(cfg.empresa + (cfg.cnpj ? ' · CNPJ ' + cfg.cnpj : ''), M, y + 5); pdf.text('Cliente' + (v.cliente ? ' · ' + G.curto(v.cliente, 30) : ''), W - M - 78, y + 5);
+      y += 14; pdf.text((cfg.cidade || '') + ', ' + dataBr + '.', M, y);
+
+      const n = pdf.getNumberOfPages();
+      for (let i = 1; i <= n; i++) {
+        pdf.setPage(i);
+        pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
+        fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · ' + nomeSv + ' · ' + G.curto(v.cliente, 35), M, H - 9);
+        if (i > 1) pdf.text(i + ' / ' + n, W - M, H - 9, { align: 'right' });
+      }
+      return pdf;
+    }
 
     /* Capa */
     pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 44, 'F');

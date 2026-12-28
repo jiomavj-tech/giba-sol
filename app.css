@@ -283,3 +283,4 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .ger-novo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .ger-novo .larga,.ger-novo button{grid-column:1/-1}
 .ger-novo input,.ger-novo select{width:100%}
+.ger-serv-acoes{display:flex;gap:12px;flex-shrink:0}

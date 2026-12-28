@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.18.0 — 28/12/2026
+- **Relatório de serviço em PDF**: em cada serviço anotado depois da instalação, o botão "Relatório" gera o PDF no padrão dos relatórios da Giba (capa com foto, serviço feito, fotos do dia, geração anotada, próxima limpeza recomendada e recebimento). Entram as fotos tiradas na ficha no dia do serviço. Funciona mesmo sem consumo na ficha.
+
 ## 2.17.0 — 28/12/2026
 - **Serviços feitos depois da instalação**: no item 8 da ficha (agora "Depois de instalado", e "Pós-venda" no índice), anote cada limpeza, revisão ou manutenção com a data, o valor cobrado e uma observação. Anotar uma limpeza já atualiza a data da última limpeza.
 - Planilha dos clientes ganhou o número de serviços feitos e o valor somado.

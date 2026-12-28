@@ -83,7 +83,7 @@
       const TIPOS = { limpeza: 'Limpeza das placas', revisao: 'Revisão', manutencao: 'Manutenção', outro: 'Outro serviço' };
       const sv = (v.servicos || []).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
       const servicos = '<h4 class="ger-sub">Serviços feitos depois da instalação</h4>' +
-        (sv.length ? '<ul class="ger-serv">' + sv.map(x => '<li><span><b>' + G.esc(String(x.data || '').split('-').reverse().join('/')) + '</b> · ' + G.esc(TIPOS[x.tipo] || x.tipo || '') + (x.valor > 0 ? ' · ' + G.esc(x.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) : '') + (x.obs ? '<small>' + G.esc(x.obs) + '</small>' : '') + '</span><button type="button" class="link" data-tirar-serv="' + G.esc(x.id) + '" aria-label="Tirar este serviço">Tirar</button></li>').join('') + '</ul>' : '<p class="nota">Nenhum serviço anotado ainda.</p>') +
+        (sv.length ? '<ul class="ger-serv">' + sv.map(x => '<li><span><b>' + G.esc(String(x.data || '').split('-').reverse().join('/')) + '</b> · ' + G.esc(TIPOS[x.tipo] || x.tipo || '') + (x.valor > 0 ? ' · ' + G.esc(x.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) : '') + (x.obs ? '<small>' + G.esc(x.obs) + '</small>' : '') + '</span><span class="ger-serv-acoes"><button type="button" class="link" data-pdf-serv="' + G.esc(x.id) + '">Relatório</button><button type="button" class="link" data-tirar-serv="' + G.esc(x.id) + '" aria-label="Tirar este serviço">Tirar</button></span></li>').join('') + '</ul>' : '<p class="nota">Nenhum serviço anotado ainda.</p>') +
         '<div class="ger-novo"><label>Data (vazio = hoje)<input type="date" id="svData"></label><label>Serviço<select id="svTipo">' + Object.keys(TIPOS).map(k => '<option value="' + k + '">' + TIPOS[k] + '</option>').join('') + '</select></label>' +
         '<label>Valor cobrado (R$)<input type="number" inputmode="decimal" step="0.01" id="svValor" placeholder="Opcional"></label><label class="larga">Observação<input id="svObs" placeholder="Opcional"></label>' +
         '<button type="button" class="btn sec" id="svAnotar">Anotar serviço</button></div>';
@@ -102,6 +102,18 @@
         v.servicos = (v.servicos || []).concat([{ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data, tipo, valor: valor > 0 ? valor : null, obs }]);
         if (tipo === 'limpeza' && (!v.ultimaLimpeza || data > v.ultimaLimpeza)) v.ultimaLimpeza = data;
         await G.salvarVisita(true); mostrar(); G.aviso('Serviço anotado.'); return;
+      }
+      if (ev.target && ev.target.dataset && ev.target.dataset.pdfServ) {
+        const v = atual(); if (!v || !window.Entrega) return;
+        const sv = (v.servicos || []).find(x => x.id === ev.target.dataset.pdfServ); if (!sv) return;
+        const b = ev.target; b.disabled = true; b.textContent = 'Gerando…';
+        try {
+          const pdf = await window.Entrega.gerar(v, sv);
+          const nome = 'Relatorio-servico-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + sv.data + '.pdf';
+          const r = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, 'Relatório de serviço');
+          if (r === 'baixado') G.aviso('Relatório salvo em Downloads: ' + nome);
+        } catch (e) { console.error(e); G.aviso('Não consegui gerar o relatório: ' + e.message); }
+        b.disabled = false; b.textContent = 'Relatório'; return;
       }
       if (ev.target && ev.target.dataset && ev.target.dataset.tirarServ) {
         const v = atual(); if (!v) return;
