@@ -688,20 +688,23 @@
     const P = O.dadosProposta(), e = G.esc; logoNova = undefined;
     const ok = await G.dialogo({
       titulo: 'Dados da proposta comercial',
-      html: `<div class="grade2">
+      html: `<h4 class="dp-sec">Empresa</h4><div class="grade2">
         <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
         <label>CNPJ<input id="dpCnpj" value="${e(P.cnpj)}" placeholder="Opcional"></label><label>E-mail<input id="dpEmail" value="${e(P.email)}" placeholder="Opcional"></label>
         <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label></div>
         <label>Logo da empresa (sai na capa da proposta)<input type="file" id="dpLogo" accept="image/*"></label>
         <div id="dpLogoPrev" class="logo-prev">${P.logo ? '<img src="' + e(P.logo) + '" alt="Logo atual"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>' : ''}</div>
+        <h4 class="dp-sec">Textos da proposta</h4>
         <label>Apresentação da empresa<textarea id="dpApres" rows="4">${e(P.apresentacao)}</textarea></label>
         <label>Formas de pagamento<textarea id="dpPag" rows="3">${e(P.pagamento)}</textarea></label>
         <label>Itens não incluídos (um por linha)<textarea id="dpNao" rows="5">${e(P.naoInclusos)}</textarea></label>
         <label>Etapas até o sistema gerar (uma por linha)<textarea id="dpEtapas" rows="5">${e(P.etapas)}</textarea></label>
         <label>Prazo<textarea id="dpPrazo" rows="2">${e(P.prazo)}</textarea></label>
+        <h4 class="dp-sec">Termo de entrega</h4>
         <label>Termo de entrega: conferências (uma por linha)<textarea id="dpConf" rows="5">${e(P.conferencias)}</textarea></label>
         <label>Termo de entrega: orientações ao cliente (uma por linha)<textarea id="dpOrient" rows="6">${e(P.orientacoes)}</textarea></label>
         <label>Garantias (uma por linha, "item: garantia")<textarea id="dpGar" rows="4">${e(P.garantias)}</textarea></label>
+        <h4 class="dp-sec">Cálculo, financiamento e Fio B</h4>
         <div class="grade2">
           <label>Validade (dias)<input type="number" id="dpVal" value="${P.validadeDias}"></label>
           <label>Tarifa padrão (R$/kWh)<input type="number" step="0.01" id="dpTarifa" value="${P.tarifa == null ? '' : P.tarifa}"></label>

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.8.2 — 28/12/2026
+- Dados da proposta: campos separados em 4 partes com título (Empresa, Textos da proposta, Termo de entrega, Cálculo, financiamento e Fio B), para achar mais rápido.
+
 ## 2.8.1 — 28/12/2026
 - Ficha: o bloco do relatório se chama Relatório e entrega, porque agora tem também o termo de entrega.
 

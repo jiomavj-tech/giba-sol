@@ -238,3 +238,5 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 /* prévia da logo em Dados da proposta */
 .logo-prev{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
 .logo-prev img{max-height:64px;max-width:160px;background:#fff;border:1px solid #d7dee6;border-radius:6px;padding:4px}
+/* seções do diálogo Dados da proposta */
+.dp-sec{margin:14px 0 4px;font-size:.95em;color:var(--azul);border-bottom:2px solid var(--amarelo);padding-bottom:2px}
