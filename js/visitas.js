@@ -257,8 +257,18 @@
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
   const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor', edConsExtra: 'consumoExtra' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
+  // botão de agenda só quando há data e o cliente ainda está para visitar
+  function agendaVisivel() { const v = editando; $('edAgendaBox').hidden = !(v && v.dataVisita && (v.situacao || 'orcar') === 'visitar'); }
+  ['edData', 'edSituacao'].forEach(id => { $(id).addEventListener('change', () => setTimeout(agendaVisivel, 0)); $(id).addEventListener('input', () => setTimeout(agendaVisivel, 0)); });
+  $('edAgendaVisita').onclick = async () => {
+    const v = editando; if (!v || !v.dataVisita) return;
+    const nome = 'visita-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
+    const r = await compartilharOuBaixar(new Blob([window.Desempenho.icsVisita(v, window.Orcamento.dadosProposta())], { type: 'text/calendar' }), nome, 'Visita marcada');
+    if (r === 'baixado') G.aviso('Visita salva em Downloads. Abra o arquivo para pôr na agenda.');
+  };
   function preencher() {
     const v = editando; if (!v) return;
+    setTimeout(agendaVisivel, 0);
     for (const [i, k] of Object.entries(campos)) if (document.activeElement !== $(i)) $(i).value = v[k] || (k === 'situacao' ? 'orcar' : '');
     for (const [i, k] of Object.entries(camposTel)) if (document.activeElement !== $(i)) $(i).value = v.telhado[k] == null ? '' : v.telhado[k];
     for (const [i, k] of Object.entries(camposNum)) if (document.activeElement !== $(i)) $(i).value = v[k] == null ? '' : v[k];

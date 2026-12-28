@@ -204,6 +204,10 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   perto('Lembrete .ics: começa e termina o calendário', /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/.test(ics) ? 1 : 0, 1, 0);
   perto('Lembrete .ics: vírgula e ponto e vírgula escapados no nome', /SUMMARY:Limpeza das placas: Cliente\\; Teste\\, A/.test(ics) ? 1 : 0, 1, 0);
   perto('Lembrete .ics: dia inteiro de 1 dia', (() => { const a = ics.match(/DTSTART;VALUE=DATE:(\d{8})/), b = ics.match(/DTEND;VALUE=DATE:(\d{8})/); if (!a || !b) return 0; const d = (x) => new Date(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6)); return Math.round((d(b[1]) - d(a[1])) / 864e5); })(), 1, 0);
+  const iv = D2.icsVisita({ id: 'v1', cliente: 'Ana, B', dataVisita: '2026-12-31', endereco: 'Rua B; 2', lat: -27.6, lon: -48.5 }, { empresa: 'E' });
+  perto('Visita .ics: dia certo, até o dia seguinte', /DTSTART;VALUE=DATE:20261231/.test(iv) && /DTEND;VALUE=DATE:20270101/.test(iv) ? 1 : 0, 1, 0);
+  perto('Visita .ics: nome e endereço escapados, com GEO', /SUMMARY:Visita solar: Ana\\, B/.test(iv) && /LOCATION:Rua B\\; 2/.test(iv) && /GEO:-27.6;-48.5/.test(iv) ? 1 : 0, 1, 0);
+  perto('Visita .ics: sem data não gera arquivo', D2.icsVisita({ id: 'v2', dataVisita: '' }, {}) === '' ? 1 : 0, 1, 0);
   perto('Últimos 12 meses terminam no mês atual', D2.ultimosMeses(new Date(2026, 11, 28)).slice(-1)[0] === '2026-12' && D2.ultimosMeses(new Date(2026, 11, 28))[0] === '2026-01' ? 1 : 0, 1, 0);
 }
 // Listas de conferência: chaves únicas (cada caixinha guarda numa chave própria da ficha)

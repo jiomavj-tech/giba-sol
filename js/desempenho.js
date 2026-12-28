@@ -53,6 +53,20 @@
       'UID:limpeza-' + (v.id || 'x') + '-' + dia + '@giba-sol', 'DTSTAMP:' + agora, 'DTSTART;VALUE=DATE:' + dia, 'DTEND;VALUE=DATE:' + fim,
       'SUMMARY:' + esc('Limpeza das placas: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Oferecer limpeza das placas'), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
+  }
+  // visita marcada (dia inteiro, aviso às 7h do dia)
+  function icsVisita(v, cfg) {
+    const dia = String(v.dataVisita || '').replace(/-/g, ''); if (!/^\d{8}$/.test(dia)) return '';
+    const d2 = new Date(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6) + 1);
+    const fim = d2.getFullYear() + String(d2.getMonth() + 1).padStart(2, '0') + String(d2.getDate()).padStart(2, '0');
+    const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const desc = ['Visita técnica de energia solar.', v.telefone ? 'Telefone: ' + v.telefone : '', v.lat != null && v.lon != null ? 'Mapa: https://www.google.com/maps?q=' + v.lat + ',' + v.lon : ''].filter(Boolean).join('\n');
+    const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + esc(cfg && cfg.empresa) + '//Giba Sol//PT', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:visita-' + (v.id || 'x') + '-' + dia + '@giba-sol', 'DTSTAMP:' + agora, 'DTSTART;VALUE=DATE:' + dia, 'DTEND;VALUE=DATE:' + fim,
+      'SUMMARY:' + esc('Visita solar: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
+      v.lat != null && v.lon != null ? 'GEO:' + v.lat + ';' + v.lon : null,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Visita: ' + (v.cliente || 'cliente')), 'TRIGGER:PT7H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
   } // intervalo usual de limpeza perto do mar (maresia)
   // sem limpeza anotada, conta da instalação
   const limpezaVencida = (v, hoje) => { const m = mesesDesde(v && (v.ultimaLimpeza || v.instaladoEm), hoje); return m != null && m >= LIMPEZA_MESES; };
@@ -178,6 +192,6 @@
     window.Desempenho.mostrar = mostrar;
   }
 
-  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, proximaLimpeza, diaLembrete, icsLimpeza, mostrar: () => {} };
+  window.Desempenho = { comparar, ultimosMeses, mesesDesde, limpezaVencida, LIMPEZA_MESES, proximaLimpeza, diaLembrete, icsLimpeza, icsVisita, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciar();
 })();

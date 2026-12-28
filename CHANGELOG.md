@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.29.0 — 28/12/2026
+- **Visita na agenda**: na ficha de quem está como Visitar e já tem data, o botão "Pôr a visita na agenda" gera um lembrete do dia, com endereço, telefone e o ponto no mapa, que abre na agenda do celular.
+
 ## 2.28.0 — 28/12/2026
 - **Visitas marcadas**: na lista de clientes, quem está como Visitar ganha a etiqueta Hoje, Amanhã ou Data passou. No filtro Visitar, a visita mais próxima aparece primeiro.
 
