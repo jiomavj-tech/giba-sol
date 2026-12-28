@@ -582,6 +582,97 @@
     el.innerHTML = l.length ? 'Propostas geradas:<br>' + l.map(p => G.esc(p.num + ' v' + p.versao) + ' · ' + new Date(p.em).toLocaleDateString('pt-BR') + ' · ' + num(p.kwp, 2) + ' kWp' + (p.investimento ? ' · ' + brl(p.investimento, 0) : '')).join('<br>') : '';
   }
 
+  /* ---------- Resumo da proposta em 1 página (para mandar rápido) ---------- */
+  async function gerarResumo(v) {
+    const { jsPDF } = await window.Relatorio.carregarJsPDF();
+    const R = numeros(v), cfg = R.cfg, f = R.fin;
+    if (!R.n) throw new Error('falta o consumo ou as placas no orçamento');
+    if (!f) throw new Error('falta o consumo médio do cliente');
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    pdf.setProperties({ title: 'Resumo da proposta – energia solar – ' + (v.cliente || 'cliente'), subject: 'Resumo da proposta de energia solar', author: cfg.empresa, creator: 'Giba Sol' });
+    try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga */ }
+    const W = 210, H = 297, M = 16, LW = W - 2 * M;
+    const fonte = (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
+    const imagem = async (url, x, yy, w, h) => {
+      const d = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0 ? [i.naturalWidth, i.naturalHeight] : null); i.onerror = () => ok(null); i.src = url; });
+      if (!d) return 0; const e = Math.min(w / d[0], h / d[1]);
+      try { pdf.addImage(url, url.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + (w - d[0] * e) / 2, yy + (h - d[1] * e) / 2, d[0] * e, d[1] * e, undefined, 'FAST'); } catch (err) { return 0; }
+      return d[1] * e;
+    };
+    // topo com a logo
+    pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 34, 'F');
+    let comLogo = false;
+    if (cfg.logo) { pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 28, 4, 28, 26, 2, 2, 'F'); comLogo = (await imagem(cfg.logo, W - M - 26, 6, 24, 22)) > 0; }
+    if (!comLogo) { pdf.setFillColor(...AMARELO); pdf.circle(W - M - 9, 17, 8, 'F'); }
+    fonte(20, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 16);
+    fonte(10, 'normal', [220, 228, 238]); pdf.text(cfg.telefone + (cfg.email ? ' · ' + cfg.email : ''), M, 24);
+    let y = 48;
+    fonte(18, 'bold', AZUL); pdf.text('Resumo da proposta de energia solar', M, y); y += 7;
+    fonte(11, 'normal', SUAVE); pdf.text((v.cliente ? v.cliente + ' · ' : '') + G.data(Date.now()) + (v.propostaNum ? ' · proposta ' + v.propostaNum : ''), M, y); y += 9;
+    // números principais
+    const dest = [[num(R.kwp, 2) + ' kWp', R.n + (R.n === 1 ? ' placa' : ' placas')], [num(f.geracaoAno / 12, 0) + ' kWh', 'geração por mês']];
+    if (f.economiaAno != null) dest.push([brl(f.economiaAno / 12, 0), 'economia por mês']);
+    if (f.retornoAnos != null) dest.push([num(f.retornoAnos, 1) + ' anos', 'retorno']);
+    const dw = (LW - (dest.length - 1) * 4) / dest.length;
+    dest.forEach(([a, b], i) => {
+      const x = M + i * (dw + 4);
+      pdf.setFillColor(...AZUL); pdf.rect(x, y, dw, 20, 'F'); pdf.setFillColor(...AMARELO); pdf.rect(x, y + 18.5, dw, 1.5, 'F');
+      fonte(14, 'bold', [255, 255, 255]); pdf.text(a, x + dw / 2, y + 9, { align: 'center' });
+      fonte(8.5, 'normal', [220, 228, 238]); pdf.text(b, x + dw / 2, y + 15, { align: 'center' });
+    });
+    y += 28;
+    // quadro sem e com o sistema
+    if (f.contaSem != null) {
+      const bw = (LW - 6) / 2;
+      [['SEM O SISTEMA', [201, 42, 42], f.contaSem], ['COM O SISTEMA', [47, 158, 68], f.contaCom]].forEach(([t, cor, val], i) => {
+        const x = M + i * (bw + 6);
+        pdf.setFillColor(...cor); pdf.rect(x, y, bw, 7, 'F'); fonte(9, 'bold', [255, 255, 255]); pdf.text(t, x + bw / 2, y + 4.8, { align: 'center' });
+        pdf.setFillColor(...CINZA); pdf.rect(x, y + 7, bw, 19, 'F');
+        fonte(15, 'bold', AZUL); pdf.text(brl(val / 12, 0) + ' por mês', x + bw / 2, y + 16, { align: 'center' });
+        fonte(8.5, 'normal', SUAVE); pdf.text('conta de luz, ' + brl(val, 0) + ' por ano', x + bw / 2, y + 22, { align: 'center' });
+      });
+      y += 32;
+    }
+    // gráfico consumo x geração
+    pdf.setFillColor(255, 255, 255); await imagem(grafico(f, 1400, 520), M, y, LW, 62); y += 66;
+    // tabela curta
+    const linhas = [];
+    if (R.investimento) linhas.push(['Investimento à vista', brl(R.investimento)]);
+    (f.parcelas || []).slice(0, 2).forEach(p => linhas.push(['Financiado em ' + p.meses + ' meses', p.meses + ' parcelas de cerca de ' + brl(p.parcela)]));
+    if (f.economia25 != null) linhas.push(['Economia em 25 anos', 'cerca de ' + brl(f.economia25, 0)]);
+    linhas.push(['Equipamentos', R.n + ' placas de ' + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + (R.dim.micro ? ' e ' + R.dim.micro.qtd + ' microinversores' : v.inversorModelo ? ', inversor ' + v.inversorModelo : '')]);
+    linhas.push(['Válida até', G.data(Date.now() + (cfg.validadeDias || 15) * 864e5)]);
+    for (const [a, b] of linhas) {
+      fonte(9.5); const lv = pdf.splitTextToSize(b, LW - 62), h = Math.max(7.5, lv.length * 4.4 + 3.2);
+      pdf.setFillColor(...CINZA); pdf.rect(M, y, 58, h, 'F'); pdf.setDrawColor(205, 212, 220); pdf.setLineWidth(0.2); pdf.rect(M, y, LW, h); pdf.line(M + 58, y, M + 58, y + h);
+      fonte(9, 'bold', AZUL); pdf.text(a, M + 2, y + 5); fonte(9.5); pdf.text(lv, M + 60, y + 5); y += h;
+    }
+    y += 6;
+    fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize('Valores estimados com a tarifa de ' + brl(R.tarifa, 2) + ' por kWh e o sol médio do local. A proposta completa traz o estudo do local, as premissas do cálculo, as condições e as garantias.', LW), M, y); y += 10;
+    // WhatsApp
+    const dig = String(cfg.telefone || '').replace(/\D/g, ''), wa = dig.length === 10 || dig.length === 11 ? '55' + dig : (dig.length >= 12 ? dig : null);
+    if (wa && y < H - 40) {
+      const url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá! Vi o resumo da proposta de energia solar' + (v.propostaNum ? ' ' + v.propostaNum : '') + ' e quero conversar.');
+      pdf.setFillColor(37, 160, 80); pdf.roundedRect(M, y, 92, 10, 2, 2, 'F'); fonte(10, 'bold', [255, 255, 255]); pdf.text('Falar com a ' + cfg.empresa + ' no WhatsApp', M + 46, y + 6.5, { align: 'center' }); pdf.link(M, y, 92, 10, { url });
+      try { const qrf = await carregarQR(); if (qrf) { const q = qrf(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), lado = 24, c = lado / n, qx = W - M - lado; pdf.setFillColor(0, 0, 0); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) pdf.rect(qx + k * c, y - 6 + r * c, c + 0.02, c + 0.02, 'F'); pdf.link(qx, y - 6, lado, lado, { url }); } } catch (e) { /* sem QR */ }
+    }
+    pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14);
+    fonte(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + ' · Resumo da proposta · ' + (v.cliente || ''), M, H - 9);
+    return pdf;
+  }
+  $('edResumoProp').onclick = async () => {
+    const b = $('edResumoProp'), v = G.visita; if (!G.visitaReal) return;
+    b.disabled = true; b.textContent = 'Gerando…'; $('edPropInfo').textContent = '';
+    try {
+      await G.salvarVisita(true);
+      const pdf = await gerarResumo(v);
+      const nome = 'Resumo-proposta-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf';
+      const r = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, 'Resumo da proposta');
+      $('edPropInfo').textContent = r === 'compartilhado' ? 'Resumo enviado.' : r === 'baixado' ? 'Resumo salvo em Downloads: ' + nome : '';
+    } catch (e) { console.error(e); $('edPropInfo').textContent = 'Não consegui gerar o resumo: ' + e.message; }
+    b.disabled = false; b.textContent = 'Resumo em 1 página (PDF)';
+  };
+
   /* ---------- Dados da proposta (valem para todas) ---------- */
   let logoNova; // undefined = não mexeu; null = tirou; texto = nova logo
   // logo reduzida (até 480 px, PNG com fundo transparente) para caber nos dados do celular
@@ -651,5 +742,5 @@
     }
   });
 
-  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR };
+  window.Proposta = { numeros, gerar, resumoFicha, grafico, appMonitor, semMicro, direcao, carregarQR, gerarResumo };
 })();

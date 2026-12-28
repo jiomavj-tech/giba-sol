@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.8.0 — 28/12/2026
+- Novo: Resumo em 1 página (botão abaixo da proposta). PDF de uma folha para mandar rápido no WhatsApp: logo, números principais, conta de luz por mês sem e com o sistema, gráfico do ano, investimento, financiamento, economia em 25 anos, equipamentos, validade, botão e QR code do WhatsApp. Não muda o número nem a versão da proposta.
+
 ## 2.7.4 — 28/12/2026
 - Proposta: simulação de financiamento em até 4 prazos de uma vez (em Dados da proposta, escreva por exemplo "36, 48, 60"). Cada prazo mostra a parcela e se ela fica abaixo da economia média por mês. Quem já tinha um prazo salvo continua igual.
 
