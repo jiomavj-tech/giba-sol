@@ -78,6 +78,11 @@
   </div>
 
   <div class="bloco">
+    <h3>Lua</h3>
+    <div class="lua"><canvas id="luaDesenho" width="96" height="96" aria-hidden="true"></canvas><dl class="tabela" id="tabLua"></dl></div>
+  </div>
+
+  <div class="bloco">
     <h3>Dia e noite no mundo</h3>
     <canvas id="mundo" class="mundo"></canvas>
     <p class="nota">Faixas azuis: crepúsculo civil, náutico e astronômico.</p>
@@ -115,6 +120,7 @@
     <div class="cam-marcando" id="camMarcando" hidden>
       <span id="camPontos">0 pontos</span>
       <button type="button" id="camPonto" class="btn">+ Ponto na mira</button>
+      <button type="button" id="camContinuo">Gravar varrendo</button>
       <button type="button" id="camDesfazer">Desfazer</button>
       <button type="button" id="camConcluir" class="btn">Concluir</button>
       <button type="button" id="camCancelar">Cancelar</button>
@@ -222,6 +228,7 @@
       <div class="agora-topo"><h2>Clientes e locais salvos</h2></div>
       <div class="botoes"><button type="button" class="btn grande" id="btnNovaVisita">Salvar local do cliente</button></div>
       <input type="search" id="buscaVisita" placeholder="Procurar cliente, endereço ou telefone">
+      <div class="chips" id="filtroSit"><button type="button" data-s="" class="sel">Todos</button><button type="button" data-s="visitar">Visitar</button><button type="button" data-s="orcar">Fazer orçamento</button><button type="button" data-s="enviado">Enviado</button><button type="button" data-s="fechado">Fechado</button><button type="button" data-s="instalado">Instalado</button></div>
       <div class="abas" id="ordemVisitas"><button type="button" data-o="recentes" class="sel">Recentes</button><button type="button" data-o="perto">Mais perto</button><button type="button" data-o="nome">Nome</button></div>
       <ul id="listaVisitas" class="lista-visitas"></ul>
       <p class="nota" id="visitasVazio" hidden>Nenhum cliente salvo ainda. No cliente, toque em Salvar local do cliente: o app pega o GPS e o endereço, e depois guarda ali as fotos, o telhado e as sombras.</p>
@@ -255,6 +262,7 @@
       </div>
       <div class="grade2">
         <label class="larga">Cliente<input id="edCliente" autocomplete="off"></label>
+        <label class="larga">Situação<select id="edSituacao"><option value="visitar">Visitar</option><option value="orcar">Fazer orçamento</option><option value="enviado">Orçamento enviado</option><option value="fechado">Fechado</option><option value="instalado">Instalado</option><option value="perdido">Não fechou</option></select></label>
         <label>Telefone do cliente<input id="edTelefone" inputmode="tel" autocomplete="off"></label>
         <label>Data da visita<input type="date" id="edData"></label>
         <label class="larga">Endereço<input id="edEndereco" autocomplete="off"></label>
@@ -382,6 +390,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/wmm.js"></script>
 <script src="vendor/terra.js"></script>
+<script src="vendor/suncalc.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/sombra.js"></script>
 <script src="js/carta.js"></script>

@@ -76,7 +76,7 @@
     const fotos = await Fotos.todas();
     const fotosOut = [];
     for (const f of fotos) fotosOut.push({ id: f.id, visitaId: f.visitaId, legenda: f.legenda || '', criadaEm: f.criadaEm, dados: await blobParaDataURL(f.blob) });
-    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, locais: ler('locais', []) };
+    return { app: 'giba-sol', formato: 1, criadoEm: new Date().toISOString(), visitas, fotos: fotosOut, locais: ler('locais', []), precos: ler('precos', null) };
   }
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
@@ -86,6 +86,7 @@
     const locais = ler('locais', []);
     for (const l of obj.locais || []) if (!locais.some(x => x.nome === l.nome && x.lat === l.lat && x.lon === l.lon)) locais.push(l);
     gravar('locais', locais);
+    if (obj.precos) gravar('precos', obj.precos);
     return { nv, nf };
   }
 

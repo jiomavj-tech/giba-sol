@@ -134,6 +134,12 @@
     for (const cv of est.curvas || []) {
       if (!est.mostrar[cv.chave]) continue;
       linha(cv.pts, cv.cor, cv.chave === 'hoje' ? 3 : 2.5);
+      if (G.S.temHorizonte(Hz)) {
+        let trecho = [];
+        const fim = () => { if (trecho.length > 1) linha(trecho, '#ff2d2d', 4, [5, 4]); trecho = []; };
+        for (const [az, el] of cv.pts) { if (el > 0 && el < G.S.alturaEm(Hz, az)) trecho.push([az, el]); else fim(); }
+        fim();
+      }
       for (const [az, el, r] of cv.horas) {
         const q = P(az, el); if (!q) continue;
         ctx.fillStyle = cv.cor; ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 7); ctx.fill();
@@ -147,6 +153,17 @@
       if (q) {
         ctx.fillStyle = 'rgba(255,212,59,.35)'; ctx.beginPath(); ctx.arc(q[0], q[1], 22, 0, 7); ctx.fill();
         ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#7a4b00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 12, 0, 7); ctx.fill(); ctx.stroke();
+      }
+    }
+    // gravação contínua: um ponto a cada 1,5° de giro
+    if (est.marcando && est.continuo) {
+      const mm = mira();
+      if (mm) {
+        const u = est.marcando[est.marcando.length - 1];
+        if (!u || Math.abs(A.mod(mm.az - u[0] + 180, 360) - 180) >= 1.5) {
+          est.marcando.push([mm.az, mm.el]);
+          $('camPontos').textContent = est.marcando.length + ' pontos · gravando, passe a mira pelo topo dos obstáculos';
+        }
       }
     }
     // pontos marcando
@@ -258,7 +275,7 @@
   };
 
   /* ---------- Marcar obstáculo ---------- */
-  function fecharMarcacao() { est.marcando = null; $('camMarcando').hidden = true; $('camBarra').hidden = false; }
+  function fecharMarcacao() { est.continuo = false; $('camContinuo').textContent = 'Gravar varrendo'; $('camContinuo').classList.remove('sel'); est.marcando = null; $('camMarcando').hidden = true; $('camBarra').hidden = false; }
   $('camMarcar').onclick = () => {
     est.marcando = []; $('camMarcando').hidden = false; $('camBarra').hidden = true; $('camPontos').textContent = 'Mire o topo do obstáculo da esquerda para a direita';
   };
@@ -267,6 +284,12 @@
     est.marcando.push([m.az, m.el]);
     if (navigator.vibrate) navigator.vibrate(30);
     $('camPontos').textContent = est.marcando.length + (est.marcando.length === 1 ? ' ponto' : ' pontos');
+  };
+  $('camContinuo').onclick = () => {
+    est.continuo = !est.continuo;
+    $('camContinuo').textContent = est.continuo ? 'Parar de gravar' : 'Gravar varrendo';
+    $('camContinuo').classList.toggle('sel', est.continuo);
+    if (est.continuo) G.aviso('Gire devagar, com a mira passando pelo topo das árvores e prédios.');
   };
   $('camDesfazer').onclick = () => { if (est.marcando) est.marcando.pop(); $('camPontos').textContent = (est.marcando || []).length + ' pontos'; };
   $('camCancelar').onclick = fecharMarcacao;

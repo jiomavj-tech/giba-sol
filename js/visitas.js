@@ -7,7 +7,8 @@
   function hojeISO() { const p = A.partes(Date.now(), G.est.tz); return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0'); }
   function fmtISO(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
 
-  let ordem = 'recentes';
+  let ordem = 'recentes', filtroSit = '';
+  const SIT = { visitar: 'Visitar', orcar: 'Fazer orçamento', enviado: 'Orçamento enviado', fechado: 'Fechado', instalado: 'Instalado', perdido: 'Não fechou' };
   const rotaURL = (v) => 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lon;
   const mapaURL = (v) => 'https://maps.google.com/?q=' + v.lat + ',' + v.lon;
   function distTxt(v) {
@@ -21,7 +22,7 @@
     lista = await D.Visitas.todas();
     contar();
     const q = ($('buscaVisita').value || '').toLowerCase().trim();
-    let f = lista.filter(v => !q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q));
+    let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (v.situacao || 'orcar') === filtroSit));
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
     if (ordem === 'perto' && G.ultimoGPS) f.sort((a, b) => (a.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, a.lat, a.lon)) - (b.lat == null ? 1e12 : A.distancia(G.ultimoGPS.lat, G.ultimoGPS.lon, b.lat, b.lon)));
     $('visitasVazio').hidden = lista.length > 0;
@@ -29,7 +30,7 @@
       const dist = distTxt(v), tel = v.telhado || {};
       const extra = [(v.obstaculos || []).length ? (v.obstaculos.length + ' obstáculo(s)') : '', (v.fotoIds || []).length ? v.fotoIds.length + ' foto(s)' : '', v.consumo ? G.num(v.consumo, 0) + ' kWh/mês' : '', tel.area ? G.num(tel.area, 0) + ' m²' : ''].filter(Boolean).join(' · ');
       return `<li><button type="button" data-id="${G.esc(v.id)}">
-      <b>${G.esc(v.cliente || 'Sem nome')}${G.visitaReal && G.visita.id === v.id ? ' <em>· aberta</em>' : ''}</b>
+      <b>${G.esc(v.cliente || 'Sem nome')}${G.visitaReal && G.visita.id === v.id ? ' <em>· aberta</em>' : ''} <span class="sit sit-${G.esc(v.situacao || 'orcar')}">${G.esc(SIT[v.situacao || 'orcar'])}</span></b>
       <small>${G.esc(fmtISO(v.dataVisita) || G.data(v.criadaEm))}${dist ? ' · <span class="dist">a ' + dist + '</span>' : ''}${v.telefone ? ' · ' + G.esc(v.telefone) : ''}</small>
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
@@ -38,6 +39,7 @@
     }).join('');
   }
   $('buscaVisita').oninput = listar;
+  $('filtroSit').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; filtroSit = b.dataset.s; document.querySelectorAll('#filtroSit button').forEach(x => x.classList.toggle('sel', x === b)); listar(); };
   $('ordemVisitas').onclick = (ev) => {
     const b = ev.target.closest('button'); if (!b) return; ordem = b.dataset.o;
     document.querySelectorAll('#ordemVisitas button').forEach(x => x.classList.toggle('sel', x === b));
@@ -127,13 +129,13 @@
   function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
-  const campos = { edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
+  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
   const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   function preencher() {
     const v = editando; if (!v) return;
-    for (const [i, k] of Object.entries(campos)) if (document.activeElement !== $(i)) $(i).value = v[k] || '';
+    for (const [i, k] of Object.entries(campos)) if (document.activeElement !== $(i)) $(i).value = v[k] || (k === 'situacao' ? 'orcar' : '');
     for (const [i, k] of Object.entries(camposTel)) if (document.activeElement !== $(i)) $(i).value = v.telhado[k] == null ? '' : v.telhado[k];
     for (const [i, k] of Object.entries(camposNum)) if (document.activeElement !== $(i)) $(i).value = v[k] == null ? '' : v[k];
     for (const [i, k] of Object.entries(camposPlaca)) if (document.activeElement !== $(i)) $(i).value = (v.placa || {})[k] != null ? v.placa[k] : window.Orcamento.PADRAO[k === 'w' ? 'placaW' : k];

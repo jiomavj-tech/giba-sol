@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## 1.3.0 — 28/12/2026
+- Situação do cliente na ficha (a visitar, a orçar, orçamento enviado, fechado, instalado, perdido), com etiqueta colorida e filtro na lista de clientes.
+- Câmera: botão Gravar varrendo, que marca o contorno dos obstáculos sozinho enquanto você passa o celular pelo horizonte.
+- Câmera: trechos da trajetória do sol que ficam na sombra aparecem em vermelho tracejado.
+- Aba Sol: fase da Lua, iluminação, nascer e pôr da Lua e direção (SunCalc, BSD-2).
+- O backup agora leva também os preços da mão de obra.
+- Testes automáticos dos cálculos (sol, estações, sombra, placas, preços) em tests/testes.js.
+
 ## 1.2.0 — 27/12/2026
 - Mão de obra no orçamento rápido: valor por placa conforme o tipo de telhado (cerâmica R$ 400, fibrocimento R$ 300) e a altura, e inversor conforme a distância até o quadro (R$ 800 acima de 10 m).
 - Campos novos na ficha: distância do inversor até o quadro e placas no orçamento.

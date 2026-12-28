@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '1.2.0';
+  const VERSAO = '1.3.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -172,7 +172,38 @@
     $('tabEst').innerHTML = est4.map(([n, te]) => linhaEst(n, te)).map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('');
 
     grafico();
+    lua();
     mundo();
+  }
+
+  /* ---------- Lua (SunCalc, BSD-2) ---------- */
+  function lua() {
+    if (!window.SunCalc) return;
+    const t = G.instante(), { lat, lon, tz } = G.est, d = new Date(t);
+    const il = SunCalc.getMoonIllumination(d), pos = SunCalc.getMoonPosition(d, lat, lon);
+    const pp = A.partes(t, tz), meio = new Date(A.localParaUTC(pp.year, pp.month, pp.day, 12, 0, tz));
+    const tm = SunCalc.getMoonTimes(meio, lat, lon);
+    const f = il.phase;
+    const nome = f < 0.03 || f > 0.97 ? 'Lua nova' : f < 0.22 ? 'Crescente' : f < 0.28 ? 'Quarto crescente' : f < 0.47 ? 'Crescente gibosa' : f < 0.53 ? 'Lua cheia' : f < 0.72 ? 'Minguante gibosa' : f < 0.78 ? 'Quarto minguante' : 'Minguante';
+    const az = A.mod(pos.azimuth / A.RAD + 180, 360), el = pos.altitude / A.RAD;
+    $('tabLua').innerHTML = [['Fase', nome + ' · ' + num(il.fraction * 100, 0) + '% iluminada'],
+      ['Posição', el > 0 ? 'azimute ' + graus(az, 0) + ' ' + A.pontosCardeais(az) + ' · ' + graus(el, 0) + ' de altura' : 'abaixo do horizonte'],
+      ['Nasce', tm.rise ? hora(+tm.rise) : '—'], ['Se põe', tm.set ? hora(+tm.set) : '—']]
+      .map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('');
+    // desenho da fase (hemisfério sul: o lado iluminado aparece invertido)
+    const c = $('luaDesenho'), g = c.getContext('2d'), r = 40, cx = 48, cy = 48;
+    g.clearRect(0, 0, 96, 96);
+    g.fillStyle = '#1f2f45'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+    const img = g.getImageData(0, 0, 96, 96), cf = Math.cos(f * 2 * Math.PI);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+      const ny = (y + 0.5 - cy) / r; let nx = (x + 0.5 - cx) / r;
+      if (nx * nx + ny * ny > 1) continue;
+      if (lat < 0) nx = -nx; // no hemisfério sul a Lua aparece espelhada
+      const w = Math.sqrt(1 - ny * ny);
+      const acesa = f <= 0.5 ? nx > w * cf : nx < -w * cf;
+      if (acesa) { const k = (y * 96 + x) * 4; img.data[k] = 244; img.data[k + 1] = 241; img.data[k + 2] = 222; img.data[k + 3] = 255; }
+    }
+    g.putImageData(img, 0, 0);
   }
 
   // chips de data
