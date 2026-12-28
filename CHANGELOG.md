@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.16.1 — 28/12/2026
+- Mostrar ao cliente na tela: com juros e prazos de financiamento em Dados da proposta, aparecem também as parcelas ao lado da economia por mês.
+
 ## 2.16.0 — 28/12/2026
 - **Mostrar ao cliente na tela**: no bloco da proposta, um botão abre em tela cheia os números grandes para apresentar na visita: o sistema, quanto gera por mês, a conta de luz hoje e com o sistema, a economia por ano e em 25 anos, o investimento e em quanto tempo volta, com o gráfico mês a mês. O voltar do celular fecha.
 

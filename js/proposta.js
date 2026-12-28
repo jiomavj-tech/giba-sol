@@ -618,7 +618,8 @@
       f.contaSem != null ? c('Conta de luz hoje', brl(f.contaSem / 12, 0), 'por mês, em média', 'tc-ruim') : '',
       f.contaCom != null ? c('Com o sistema', brl(f.contaCom / 12, 0), 'por mês, em média', 'tc-bom') : '',
       f.economiaAno != null ? c('Economia por ano', brl(f.economiaAno, 0), f.economia25 != null ? 'cerca de ' + brl(f.economia25, 0) + ' em 25 anos' : '', 'tc-bom') : '',
-      R.investimento ? c('Investimento', brl(R.investimento, 0), f.retornoAnos != null ? 'volta em cerca de ' + num(f.retornoAnos, 1) + ' anos' : '') : ''
+      R.investimento ? c('Investimento', brl(R.investimento, 0), f.retornoAnos != null ? 'volta em cerca de ' + num(f.retornoAnos, 1) + ' anos' : '') : '',
+      ...(f.parcelas || []).slice(0, 2).map(pc => c('Financiado em ' + pc.meses + ' meses', brl(pc.parcela, 0) + ' por mês', f.economiaAno != null ? 'economia de ' + brl(f.economiaAno / 12, 0) + ' por mês' : ''))
     ].join('');
     box.innerHTML = '<div class="tc-topo"><div><b>' + G.esc(cfg.empresa) + '</b><small>Energia solar para ' + G.esc(String(v.cliente || '').replace(/\s*\(opção [A-Z]\)\s*$/i, '') || 'você') + '</small></div><button type="button" class="tc-fechar" id="tcFechar" aria-label="Fechar">×</button></div>' +
       '<div class="tc-cards">' + cards + '</div>' + img +
