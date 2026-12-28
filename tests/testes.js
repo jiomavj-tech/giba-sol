@@ -188,6 +188,8 @@ perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
   const h = new Date(2026, 11, 28, 12);
   perto('Limpeza em 28/06 está vencida em 28/12 (6 meses)', D2.limpezaVencida({ ultimaLimpeza: '2026-06-27' }, h) ? 1 : 0, 1, 0);
   perto('Limpeza em 01/09 ainda não venceu', D2.limpezaVencida({ ultimaLimpeza: '2026-09-01' }, h) ? 1 : 0, 0, 0);
+  perto('Instalado há 7 meses e sem limpeza: vencida', D2.limpezaVencida({ instaladoEm: '2026-05-20' }, h) ? 1 : 0, 1, 0);
+  perto('Limpeza recente vale mais que instalação antiga', D2.limpezaVencida({ instaladoEm: '2025-01-10', ultimaLimpeza: '2026-12-01' }, h) ? 1 : 0, 0, 0);
   perto('Sem data de limpeza não vence', D2.limpezaVencida({}, h) ? 1 : 0, 0, 0);
   perto('Data estragada não vence', D2.limpezaVencida({ ultimaLimpeza: 'ontem' }, h) ? 1 : 0, 0, 0);
   perto('Próxima limpeza de 31/08 cai em 28/02', D2.proximaLimpeza('2026-08-31') === '2027-02-28' ? 1 : 0, 1, 0);

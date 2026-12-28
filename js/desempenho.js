@@ -44,17 +44,18 @@
   }
   // lembrete .ics (dia inteiro) que o celular abre na agenda
   function icsLimpeza(v, cfg) {
-    const dia = diaLembrete(v.ultimaLimpeza).replace(/-/g, ''), d2 = new Date(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6) + 1);
+    const base = v.ultimaLimpeza || v.instaladoEm, dia = diaLembrete(base).replace(/-/g, ''), d2 = new Date(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6) + 1);
     const fim = d2.getFullYear() + String(d2.getMonth() + 1).padStart(2, '0') + String(d2.getDate()).padStart(2, '0');
     const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-    const desc = ['Oferecer a limpeza das placas (última em ' + v.ultimaLimpeza.split('-').reverse().join('/') + ').', v.telefone ? 'Telefone: ' + v.telefone : '', v.endereco ? 'Endereço: ' + v.endereco : ''].filter(Boolean).join('\n');
+    const desc = ['Oferecer a limpeza das placas (' + (v.ultimaLimpeza ? 'última em ' : 'instalado em ') + base.split('-').reverse().join('/') + ').', v.telefone ? 'Telefone: ' + v.telefone : '', v.endereco ? 'Endereço: ' + v.endereco : ''].filter(Boolean).join('\n');
     const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + esc(cfg.empresa) + '//Giba Sol//PT', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
       'UID:limpeza-' + (v.id || 'x') + '-' + dia + '@giba-sol', 'DTSTAMP:' + agora, 'DTSTART;VALUE=DATE:' + dia, 'DTEND;VALUE=DATE:' + fim,
       'SUMMARY:' + esc('Limpeza das placas: ' + (v.cliente || 'cliente')), 'DESCRIPTION:' + esc(desc), v.endereco ? 'LOCATION:' + esc(v.endereco) : null,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Oferecer limpeza das placas'), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n') + '\r\n';
   } // intervalo usual de limpeza perto do mar (maresia)
-  const limpezaVencida = (v, hoje) => { const m = mesesDesde(v && v.ultimaLimpeza, hoje); return m != null && m >= LIMPEZA_MESES; };
+  // sem limpeza anotada, conta da instalação
+  const limpezaVencida = (v, hoje) => { const m = mesesDesde(v && (v.ultimaLimpeza || v.instaladoEm), hoje); return m != null && m >= LIMPEZA_MESES; };
 
   function iniciar() {
     const G = window.G, $ = (id) => document.getElementById(id);
@@ -75,11 +76,12 @@
         const msg = (c.situacao === 'bom' ? 'Gerando como previsto.' : c.situacao === 'atencao' ? 'Um pouco abaixo do previsto: vale conferir sujeira nas placas e sombra nova.' : 'Bem abaixo do previsto: ofereça a limpeza das placas e confira strings, sombra e o inversor.') + (c.meses.length < 3 && c.situacao !== 'bom' ? ' Com menos de 3 meses, um mês nublado pesa muito: confirme com mais meses.' : '');
         txt = '<p class="' + (c.situacao === 'baixo' ? 'aviso' : c.situacao === 'atencao' ? 'aviso-leve' : 'grande') + '">' + n(c.pct, 0) + '% do previsto em ' + c.meses.length + (c.meses.length === 1 ? ' mês' : ' meses') + '</p><p>' + n(c.somaReal, 0) + ' kWh gerados contra ' + n(c.somaPrevisto, 0) + ' kWh previstos. ' + msg + '</p><div class="botoes"><button type="button" class="btn sec" id="gerMsg">' + (c.situacao === 'bom' ? 'Copiar mensagem de acompanhamento para o cliente' : 'Copiar mensagem oferecendo a limpeza') + '</button></div>';
       }
-      const ml = mesesDesde(v.ultimaLimpeza);
-      const limp = '<label class="ger-limp">Última limpeza das placas<input type="date" id="gerLimpeza" value="' + G.esc(v.ultimaLimpeza || '') + '"></label>' +
-        (ml == null ? '' : '<p class="' + (ml >= LIMPEZA_MESES ? 'aviso-leve' : 'nota') + '">' + (ml < 1 ? 'Limpas há menos de um mês.' : 'Limpas há ' + Math.floor(ml) + (Math.floor(ml) === 1 ? ' mês' : ' meses') + '.') + (ml >= LIMPEZA_MESES ? ' Já dá para oferecer uma nova limpeza.' : '') + '</p>');
+      const base = v.ultimaLimpeza || v.instaladoEm, ml = mesesDesde(base), semLimpeza = !v.ultimaLimpeza;
+      const inst = '<label class="ger-limp">Instalado em<input type="date" id="gerInstalado" value="' + G.esc(v.instaladoEm || '') + '"></label>';
+      const limp = inst + '<label class="ger-limp">Última limpeza das placas<input type="date" id="gerLimpeza" value="' + G.esc(v.ultimaLimpeza || '') + '"></label>' +
+        (ml == null ? '' : '<p class="' + (ml >= LIMPEZA_MESES ? 'aviso-leve' : 'nota') + '">' + (semLimpeza ? (ml < 1 ? 'Instalado há menos de um mês, sem limpeza anotada.' : 'Instalado há ' + Math.floor(ml) + (Math.floor(ml) === 1 ? ' mês' : ' meses') + ', sem limpeza anotada.') : ml < 1 ? 'Limpas há menos de um mês.' : 'Limpas há ' + Math.floor(ml) + (Math.floor(ml) === 1 ? ' mês' : ' meses') + '.') + (ml >= LIMPEZA_MESES ? (semLimpeza ? ' Já dá para oferecer a primeira limpeza.' : ' Já dá para oferecer uma nova limpeza.') : '') + '</p>');
       if (!c && ml != null && ml >= LIMPEZA_MESES) txt += '<div class="botoes"><button type="button" class="btn sec" id="gerMsg">Copiar mensagem para o cliente</button></div>';
-      const limpAgenda = ml != null ? '<div class="botoes"><button type="button" class="btn sec" id="gerAgenda">Pôr a próxima limpeza na agenda (' + G.esc(diaLembrete(v.ultimaLimpeza).split('-').reverse().join('/')) + ')</button></div>' : '';
+      const limpAgenda = ml != null ? '<div class="botoes"><button type="button" class="btn sec" id="gerAgenda">Pôr a próxima limpeza na agenda (' + G.esc(diaLembrete(base).split('-').reverse().join('/')) + ')</button></div>' : '';
       const TIPOS = { limpeza: 'Limpeza das placas', revisao: 'Revisão', manutencao: 'Manutenção', outro: 'Outro serviço' };
       const sv = (v.servicos || []).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
       const servicos = '<h4 class="ger-sub">Serviços feitos depois da instalação</h4>' +
@@ -131,7 +133,7 @@
         await G.salvarVisita(true); mostrar(); return;
       }
       if (ev.target && ev.target.id === 'gerAgenda') {
-        const v = atual(); if (!v || !v.ultimaLimpeza) return;
+        const v = atual(); if (!v || !(v.ultimaLimpeza || v.instaladoEm)) return;
         const nome = 'limpeza-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
         const r = await window.Visitas.compartilharOuBaixar(new Blob([icsLimpeza(v, window.Orcamento.dadosProposta())], { type: 'text/calendar' }), nome, 'Lembrete de limpeza');
         if (r === 'baixado') G.aviso('Lembrete salvo em Downloads. Abra o arquivo para pôr na agenda.');
@@ -141,10 +143,10 @@
       const v = atual(); if (!v) return;
       let prev = null; try { prev = window.Proposta.previstoMes(v); } catch (e) { prev = null; }
       const c = prev ? comparar(v.geracaoReal || {}, prev) : null;
-      const cfg = window.Orcamento.dadosProposta(), ml = mesesDesde(v.ultimaLimpeza);
+      const cfg = window.Orcamento.dadosProposta(), ml = mesesDesde(v.ultimaLimpeza || v.instaladoEm);
       if (!c || (c.situacao === 'bom' && ml != null && ml >= LIMPEZA_MESES)) {
         if (ml == null || ml < LIMPEZA_MESES) return;
-        const t = 'Olá! Já faz ' + Math.floor(ml) + ' meses da última limpeza das placas do seu sistema de energia solar. Com o tempo, poeira, maresia e fezes de pássaros vão tirando geração todo dia. A ' + cfg.empresa + ' faz a limpeza das placas. Quer que eu agende uma visita?\n' + cfg.empresa + ' · ' + cfg.telefone;
+        const t = (v.ultimaLimpeza ? 'Olá! Já faz ' + Math.floor(ml) + ' meses da última limpeza das placas do seu sistema de energia solar.' : 'Olá! Já faz ' + Math.floor(ml) + ' meses que o seu sistema de energia solar foi instalado, e as placas ainda não foram limpas.') + ' Com o tempo, poeira, maresia e fezes de pássaros vão tirando geração todo dia. A ' + cfg.empresa + ' faz a limpeza das placas. Quer que eu agende uma visita?\n' + cfg.empresa + ' · ' + cfg.telefone;
         try { await navigator.clipboard.writeText(t); G.aviso('Mensagem copiada. Cole no WhatsApp do cliente.'); }
         catch (e) { await G.dialogo({ titulo: 'Mensagem para o cliente', html: '<textarea rows="8" readonly style="width:100%">' + G.esc(t) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
         return;
@@ -157,6 +159,11 @@
       catch (e) { await G.dialogo({ titulo: 'Mensagem para o cliente', html: '<textarea rows="8" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
     });
     $('edGeracao').addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'gerInstalado') {
+        const v = atual(); if (!v) return;
+        const val = ev.target.value; if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) v.instaladoEm = val; else delete v.instaladoEm;
+        G.salvarVisita(); mostrar(); return;
+      }
       if (ev.target && ev.target.id === 'gerLimpeza') {
         const v = atual(); if (!v) return;
         const val = ev.target.value; if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) v.ultimaLimpeza = val; else delete v.ultimaLimpeza;

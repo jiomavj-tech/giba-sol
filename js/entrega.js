@@ -277,7 +277,7 @@
       $('edPDFInfo').textContent = r === 'compartilhado' ? 'Termo de entrega enviado.' : r === 'baixado' ? 'Termo de entrega salvo em Downloads: ' + nome : '';
       if (r !== 'cancelado' && v.situacao === 'fechado') {
         const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sec'; bt.textContent = 'Marcar como instalado';
-        bt.onclick = async () => { v.situacao = 'instalado'; await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'instalado'; bt.remove(); G.aviso('Situação: instalado'); };
+        bt.onclick = async () => { v.situacao = 'instalado'; if (!v.instaladoEm) { const h = new Date(); v.instaladoEm = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); } await G.salvarVisita(true); if ($('edSituacao')) $('edSituacao').value = 'instalado'; bt.remove(); G.aviso('Situação: instalado'); };
         $('edPDFInfo').append(' ', bt);
       }
     } catch (e) { console.error(e); $('edPDFInfo').textContent = 'Não consegui gerar o termo de entrega: ' + e.message; }

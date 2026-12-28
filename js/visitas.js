@@ -63,7 +63,7 @@
   const gerAbaixo = (v) => { const c = gerComp(v); return (!!c && c.situacao !== 'bom') || limpVencida(v); };
   function gerTxt(v) {
     const c = gerComp(v), lv = limpVencida(v);
-    const limp = lv ? '<small class="ger-baixa">Última limpeza há ' + Math.floor(window.Desempenho.mesesDesde(v.ultimaLimpeza)) + ' meses · oferecer limpeza</small>' : '';
+    const limp = !lv ? '' : v.ultimaLimpeza ? '<small class="ger-baixa">Última limpeza há ' + Math.floor(window.Desempenho.mesesDesde(v.ultimaLimpeza)) + ' meses · oferecer limpeza</small>' : '<small class="ger-baixa">Instalado há ' + Math.floor(window.Desempenho.mesesDesde(v.instaladoEm)) + ' meses, sem limpeza anotada · oferecer limpeza</small>';
     if (!c) return limp;
     if (lv && c.situacao === 'bom') return '<small class="ger-ok">Geração: ' + G.num(c.pct, 0) + '% do previsto</small>' + limp;
     return '<small class="' + (c.situacao === 'bom' ? 'ger-ok' : 'ger-baixa') + '">Geração: ' + G.num(c.pct, 0) + '% do previsto' + (c.situacao === 'bom' ? '' : ' · oferecer limpeza') + '</small>';
@@ -82,7 +82,7 @@
     let f = lista.filter(v => (!q || [v.cliente, v.endereco, v.telefone, v.observacoes].join(' ').toLowerCase().includes(q)) && (!filtroSit || (filtroSit === 'abaixo' ? gerAbaixo(v) : (v.situacao || 'orcar') === filtroSit)));
     if (filtroSit === 'abaixo' && ordem === 'recentes') {
       // quem mais precisa primeiro: geração mais baixa, depois a limpeza mais antiga
-      const pct = (v) => { const c = gerComp(v); return c ? c.pct : 100; }, meses = (v) => (window.Desempenho && window.Desempenho.mesesDesde(v.ultimaLimpeza)) || 0;
+      const pct = (v) => { const c = gerComp(v); return c ? c.pct : 100; }, meses = (v) => (window.Desempenho && window.Desempenho.mesesDesde(v.ultimaLimpeza || v.instaladoEm)) || 0;
       f.sort((a, b) => (pct(a) - pct(b)) || (meses(b) - meses(a)));
     }
     if (ordem === 'nome') f.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
@@ -321,7 +321,8 @@
   });
   let tResumo = null; // o resumo da proposta acompanha o que é digitado (com um pequeno atraso)
   const resumoDepois = () => { clearTimeout(tResumo); tResumo = setTimeout(() => { if (editando) orcamento(); }, 600); };
-  for (const [i, k] of Object.entries(campos)) $(i).addEventListener('input', () => { if (!editando) return; editando[k] = $(i).value; G.salvarVisita(); if (['cliente', 'endereco', 'modulo', 'inversorModelo'].includes(k)) resumoDepois(); if (k === 'cliente') { $('faixaNome').textContent = editando.cliente || 'sem nome'; G.est.nome = editando.cliente || 'Visita'; $('chipNome').textContent = G.est.nome; } });
+  const hojeIso = () => { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); };
+  for (const [i, k] of Object.entries(campos)) $(i).addEventListener('input', () => { if (!editando) return; editando[k] = $(i).value; if (k === 'situacao' && editando.situacao === 'instalado' && !editando.instaladoEm) { editando.instaladoEm = hojeIso(); if (window.Desempenho) window.Desempenho.mostrar(); } G.salvarVisita(); if (['cliente', 'endereco', 'modulo', 'inversorModelo'].includes(k)) resumoDepois(); if (k === 'cliente') { $('faixaNome').textContent = editando.cliente || 'sem nome'; G.est.nome = editando.cliente || 'Visita'; $('chipNome').textContent = G.est.nome; } });
   for (const [i, k] of Object.entries(camposTel)) $(i).addEventListener('change', () => {
     if (!editando) return; let val = k === 'tipo' ? $(i).value : G.lerNum($(i).value);
     if (k === 'az' && val != null) val = A.mod(val, 360);
@@ -601,7 +602,7 @@
     await G.salvarVisita(true);
     const c = JSON.parse(JSON.stringify(editando));
     c.id = D.novoId(); c.criadaEm = c.atualizadaEm = Date.now(); c.cliente = nome; c.fotoIds = [];
-    delete c.propostaNum; delete c.propostaVersao; delete c.propostas; delete c.aceite; delete c.assinaturaEntrega; delete c.assinaturaEntregaEm; delete c.geracaoReal; delete c.ultimaLimpeza; delete c.servicos; delete c.seguranca;
+    delete c.propostaNum; delete c.propostaVersao; delete c.propostas; delete c.aceite; delete c.assinaturaEntrega; delete c.assinaturaEntregaEm; delete c.geracaoReal; delete c.ultimaLimpeza; delete c.servicos; delete c.seguranca; delete c.instaladoEm;
     for (const f of await D.Fotos.daVisita(editando.id)) {
       try { const nf = await D.Fotos.salvar({ visitaId: c.id, legenda: f.legenda || '', blob: f.blob, criadaEm: f.criadaEm }); c.fotoIds.push(nf.id); } catch (e) { /* foto estragada fica de fora */ }
     }
