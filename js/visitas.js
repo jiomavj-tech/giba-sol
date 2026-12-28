@@ -183,7 +183,9 @@
     const r = G.ultimaEstimativa;
     $('edResumoSombra').textContent = (n ? n + ' obstáculo(s) marcado(s)' : 'Nenhum obstáculo marcado') + (v.terreno ? ', relevo calculado' : '') + '.' + (r && n ? ' Perda estimada por sombra: ' + G.num(r.perdaAnual, 1) + '% no ano.' : '');
   }
-  for (const [i, k] of Object.entries(campos)) $(i).addEventListener('input', () => { if (!editando) return; editando[k] = $(i).value; G.salvarVisita(); if (k === 'cliente') { $('faixaNome').textContent = editando.cliente || 'sem nome'; G.est.nome = editando.cliente || 'Visita'; $('chipNome').textContent = G.est.nome; } });
+  let tResumo = null; // o resumo da proposta acompanha o que é digitado (com um pequeno atraso)
+  const resumoDepois = () => { clearTimeout(tResumo); tResumo = setTimeout(() => { if (editando) orcamento(); }, 600); };
+  for (const [i, k] of Object.entries(campos)) $(i).addEventListener('input', () => { if (!editando) return; editando[k] = $(i).value; G.salvarVisita(); if (['cliente', 'endereco', 'modulo', 'inversorModelo'].includes(k)) resumoDepois(); if (k === 'cliente') { $('faixaNome').textContent = editando.cliente || 'sem nome'; G.est.nome = editando.cliente || 'Visita'; $('chipNome').textContent = G.est.nome; } });
   for (const [i, k] of Object.entries(camposTel)) $(i).addEventListener('change', () => {
     if (!editando) return; let val = k === 'tipo' ? $(i).value : G.lerNum($(i).value);
     if (k === 'az' && val != null) val = A.mod(val, 360);

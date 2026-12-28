@@ -77,6 +77,15 @@
     if (falta.length) L.push('<p class="nota">Para a proposta mostrar investimento, economia e retorno, falta ' + falta.join(' e ') + '.</p>');
     if (!r.consumoPorMes) L.push('<p class="nota">Sem o consumo mês a mês, a proposta usa a média em todos os meses.</p>');
     if (!r.comNASA) L.push('<p class="nota">Sem o sol médio do local, a geração por mês usa as horas de sol pleno do item 4.</p>');
+    // o que deixa a proposta mais completa (nada disso impede de gerar)
+    const conf = [];
+    if (!v.cliente) conf.push('nome do cliente');
+    if (!(v.telhado || {}).tipo) conf.push('tipo de telhado (muda a estrutura e a mão de obra)');
+    if (!v.endereco) conf.push('endereço');
+    if (!v.modulo) conf.push('modelo da placa');
+    if (!v.inversorModelo) conf.push('modelo do inversor (mostra o aplicativo de acompanhamento certo)');
+    if (!O.dadosProposta().cnpj) conf.push('CNPJ em Dados da proposta');
+    if (conf.length) L.push('<p class="nota"><b>Para a proposta ficar completa:</b> ' + conf.map(G.esc).join(', ') + '.</p>');
     box.innerHTML = L.join('');
   }
 

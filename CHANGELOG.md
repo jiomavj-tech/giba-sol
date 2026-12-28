@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.5.3 — 28/12/2026
+- Ficha: lista "Para a proposta ficar completa" com o que ainda falta (nome, tipo de telhado, endereço, modelo da placa e do inversor, CNPJ). Nada disso impede de gerar a proposta.
+- Ficha: o resumo da proposta acompanha o que é digitado no nome, endereço e modelos, sem precisar mexer em outro campo.
+
 ## 2.5.2 — 28/12/2026
 - Proposta: nova parte Etapas até o sistema gerar (aceite, projeto e pedido na Celesc, equipamentos, instalação, vistoria e troca do medidor, sistema ligado). O texto pode ser mudado em Dados da proposta.
 - Proposta: o aceite, as assinaturas e o botão do WhatsApp ficam sempre juntos na mesma página.
