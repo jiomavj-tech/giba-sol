@@ -16,6 +16,8 @@
   }
   // telefone só com números; para o WhatsApp, com o 55 do Brasil na frente quando faltar
   function telLimpo(v) { const d = String(v.telefone || '').replace(/\D/g, ''); return d.length >= 8 ? d : ''; }
+  // visita marcada para hoje ou que já passou: um toque muda para Fazer orçamento
+  function jaPassou(v) { return (v.situacao || 'orcar') === 'visitar' && !!v.dataVisita && v.dataVisita <= hojeISO(); }
   function telLigar(v) { const d = telLimpo(v); return d.length >= 12 && d.startsWith('55') ? '+' + d : d; }
   function telWA(v) { const d = telLimpo(v).replace(/^0+/, ''); return d.length === 10 || d.length === 11 ? '55' + d : d; }
   function fmtISO(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
@@ -168,7 +170,7 @@
       ${v.endereco ? '<small>' + G.esc(v.endereco) + '</small>' : ''}
       ${v.observacoes ? '<small>' + G.esc(v.observacoes.slice(0, 120)) + (v.observacoes.length > 120 ? '…' : '') + '</small>' : ''}
       ${extra ? '<small>' + G.esc(extra) + '</small>' : ''}${gerTxt(v)}${retornoTxt(v)}</button>
-      ${v.lat != null || telLimpo(v) ? `<div class="acoes">${v.lat != null ? `<a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button>` : ''}${telLimpo(v) ? `<a href="tel:${telLigar(v)}">Ligar</a><a href="https://wa.me/${telWA(v)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}</li>`;
+      ${v.lat != null || telLimpo(v) || jaPassou(v) ? `<div class="acoes">${v.lat != null ? `<a href="${rotaURL(v)}" target="_blank" rel="noopener">Rota</a><button type="button" data-mapa="${G.esc(v.id)}">Mapa</button><button type="button" data-env="${G.esc(v.id)}">Enviar</button>` : ''}${jaPassou(v) ? `<button type="button" data-visitei="${G.esc(v.id)}">Já visitei</button>` : ''}${telLimpo(v) ? `<a href="tel:${telLigar(v)}">Ligar</a><a href="https://wa.me/${telWA(v)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}</li>`;
     }).join('') || (lista.length ? '<li class="nota">Nenhum cliente ' + (q ? 'com essa busca' : 'neste filtro') + '.</li>' : '');
     completarPrevistos();
   }
@@ -181,6 +183,16 @@
     listar();
   };
   $('listaVisitas').onclick = (ev) => {
+    const vi = ev.target.closest('button[data-visitei]');
+    if (vi) {
+      const v = lista.find(x => x.id === vi.dataset.visitei); if (!v) return;
+      // se esta ficha estiver aberta no app, muda lá também (senão ela voltaria a Visitar ao salvar)
+      const mudar = (sit) => { if (G.visitaReal && G.visita && G.visita.id === v.id) G.visita.situacao = sit; };
+      v.situacao = 'orcar'; mudar('orcar');
+      D.Visitas.salvar(v).then(() => { listar(); contar(); });
+      G.aviso((v.cliente || 'Cliente') + ' passou para Fazer orçamento.', 8000, { rotulo: 'Desfazer', fn: async () => { const a = await D.Visitas.pegar(v.id); if (a) { a.situacao = 'visitar'; mudar('visitar'); await D.Visitas.salvar(a); } listar(); contar(); } });
+      return;
+    }
     const m = ev.target.closest('button[data-mapa]'); if (m) { const v = lista.find(x => x.id === m.dataset.mapa); verNoMapa(v); return; }
     const e = ev.target.closest('button[data-env]'); if (e) { enviarLocal(lista.find(x => x.id === e.dataset.env)); return; }
     const b = ev.target.closest('button[data-id]'); if (b) editar(b.dataset.id);

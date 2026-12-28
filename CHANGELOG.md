@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.35.0 — 28/12/2026
+- **Já visitei**: na lista, a visita marcada para hoje (ou que já passou) tem o botão "Já visitei", que muda o cliente para Fazer orçamento com um toque. Tem Desfazer.
+
 ## 2.34.3 — 28/12/2026
 - O PDF do relatório de serviço agora tem o título certo nas propriedades do arquivo (antes aparecia como termo de entrega ao abrir em alguns leitores).
 
