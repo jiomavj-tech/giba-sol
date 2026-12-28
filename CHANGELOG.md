@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.9.2 — 28/12/2026
+- Mapa: os pontos dos clientes salvos têm a cor da situação (amarelo visitar, azul-escuro orçar, azul enviado, verde fechado/instalado, cinza não fechou), e o balão mostra a situação.
+- Testes: posição do sol conferida também em Manaus, Natal, Porto Alegre, Lisboa e Oslo.
+
 ## 1.9.1 — 28/12/2026
 - Consumo igual ou abaixo do mínimo da ligação: em vez de "0 placas", a ficha avisa que a conta não cai com placas.
 - Campo da placa apagado ou com zero (potência, comprimento, largura) volta ao padrão em vez de travar a conta e o desenho do telhado.

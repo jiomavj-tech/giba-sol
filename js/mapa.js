@@ -92,9 +92,13 @@
     camadaCli.clearLayers();
     const l = await G.D.Visitas.todas();
     l.filter(v => v.lat != null).forEach(v => {
-      const m = L.circleMarker([v.lat, v.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#0e2a47', fillOpacity: 1 }).addTo(camadaCli);
+      // cor do ponto conforme a situação do cliente
+      const COR = { visitar: '#f2b705', orcar: '#0e2a47', enviado: '#1c7ed6', fechado: '#2f9e44', instalado: '#1e6b2e', perdido: '#adb5bd' };
+      const NOME = { visitar: 'Visitar', orcar: 'Fazer orçamento', enviado: 'Orçamento enviado', fechado: 'Fechado', instalado: 'Instalado', perdido: 'Não fechou' };
+      const sit = v.situacao || 'orcar';
+      const m = L.circleMarker([v.lat, v.lon], { radius: 7, color: '#fff', weight: 2, fillColor: COR[sit] || '#0e2a47', fillOpacity: 1 }).addTo(camadaCli);
       const div = document.createElement('div'); div.className = 'pop-cli';
-      div.innerHTML = '<b>' + G.esc(v.cliente || 'Sem nome') + '</b><small>' + G.esc(v.endereco || '') + '</small><br>';
+      div.innerHTML = '<b>' + G.esc(v.cliente || 'Sem nome') + '</b><small>' + G.esc(NOME[sit] || '') + (v.endereco ? ' · ' + G.esc(v.endereco) : '') + '</small><br>';
       const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Abrir ficha'; b.onclick = () => window.Visitas.editar(v.id); div.appendChild(b);
       m.bindPopup(div); m.bindTooltip(v.cliente || '', { direction: 'top', offset: [0, -6] });
     });
