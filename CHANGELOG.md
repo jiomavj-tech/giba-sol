@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.33.2 — 28/12/2026
+- Tela do Sol: o nome da linha "Sol útil (acima de 15°)" ficou mais curto, para caber melhor no celular.
+
 ## 2.33.1 — 28/12/2026
 - Restaurar cópia: quando a ficha do celular é a mais nova, as fotos dela também ficam como estão (uma foto apagada depois da cópia não volta).
 
