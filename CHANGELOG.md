@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.5.1 — 28/12/2026
+- Proposta e relatório: quando uma tabela continua na página seguinte, o cabeçalho dela aparece de novo no topo, e o cabeçalho não fica mais sozinho no pé da página. Conferido com 45 obstáculos no relatório.
+
 ## 2.5.0 — 28/12/2026
 - Logo da empresa: em Clientes > Dados da proposta você escolhe uma imagem da logo da Giba Soluções. Ela aparece num quadro branco na capa da proposta e do relatório técnico. Sem logo, fica o círculo amarelo de antes. A logo vai junto na cópia de segurança.
 

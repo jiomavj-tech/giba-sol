@@ -230,17 +230,19 @@
     };
     const tabela = (cab, linhas, largs, ultimaNegrito) => {
       const total = largs.reduce((a, b) => a + b, 0), k = LW / total, ws = largs.map(x => x * k);
-      const linha = (cel, negrito, fundo, corTxt) => {
+      const linha = (cel, negrito, fundo, corTxt, ehCab) => {
         fonte(8.8, negrito ? 'bold' : 'normal', corTxt || TEXTO);
         const ls = cel.map((c, i) => pdf.splitTextToSize(String(c == null ? '—' : c), ws[i] - 3));
-        const h = Math.max(6.6, Math.max(...ls.map(l => l.length)) * 4 + 2.8); cabe(h);
+        const h = Math.max(6.6, Math.max(...ls.map(l => l.length)) * 4 + 2.8);
+        // cabeçalho nunca fica sozinho no pé da página; se a tabela continua na outra página, o cabeçalho se repete
+        if (ehCab) cabe(h + 8); else if (y + h > H - 20) { novaPagina(); linha(cab, true, AZUL, [255, 255, 255], true); }
         fonte(8.8, negrito ? 'bold' : 'normal', corTxt || TEXTO);
         if (fundo) { pdf.setFillColor(...fundo); pdf.rect(M, y, LW, h, 'F'); }
         pdf.setDrawColor(205, 212, 220); pdf.setLineWidth(0.2);
         let x = M; ls.forEach((l, i) => { pdf.rect(x, y, ws[i], h); pdf.text(l, x + ws[i] / 2, y + 4.5, { align: 'center' }); x += ws[i]; });
         y += h;
       };
-      linha(cab, true, AZUL, [255, 255, 255]);
+      linha(cab, true, AZUL, [255, 255, 255], true);
       linhas.forEach((l, i) => linha(l, ultimaNegrito && i === linhas.length - 1, ultimaNegrito && i === linhas.length - 1 ? AMARELO : (i % 2 ? CINZA : null)));
       y += 5;
     };

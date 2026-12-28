@@ -87,7 +87,8 @@
         fonte(9, negrito ? 'bold' : 'normal', negrito ? [255, 255, 255] : TEXTO);
         const ls = cel.map((c, i) => pdf.splitTextToSize(String(c == null ? '—' : c), ws[i] - 3));
         const h = Math.max(7, Math.max(...ls.map(l => l.length)) * 4.2 + 3);
-        cabe(h);
+        // cabeçalho não fica sozinho no pé da página e se repete quando a tabela continua na outra
+        if (negrito) cabe(h + 8); else if (y + h > H - 20) { novaPagina(); linha(cab, true, AZUL); }
         fonte(9, negrito ? 'bold' : 'normal', negrito ? [255, 255, 255] : TEXTO);
         let x = M;
         if (fundo) { pdf.setFillColor(...fundo); pdf.rect(M, y, LW, h, 'F'); }
