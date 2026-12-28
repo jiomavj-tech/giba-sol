@@ -269,6 +269,21 @@
       ['Aproveitamento da posição', tel.incl != null && tel.az != null ? num(est.aproveitamento, 0) + '% da melhor posição para este local' : 'calculado com o telhado voltado para o ' + (R.lat < 0 ? 'norte' : 'sul') + ' e ' + num(R.incl, 0) + '° de inclinação; confirmar na visita'],
       ['Sol do local', R.comNASA ? 'média de mais de 20 anos da NASA (' + num(dim.hspChao, 2) + ' kWh/m² por dia no chão; ' + num(dim.hspPlano, 2) + ' no plano do telhado)' : num(dim.hsp, 1) + ' horas de sol pleno por dia (média)']
     ]);
+    // fotos do local (até 4, depois da capa)
+    const fotosLocal = fotos.slice(fotos.length > 1 ? 1 : 0, 5);
+    if (fotosLocal.length) {
+      const cw = (LW - 6) / 2, ch = 52;
+      cabe(ch + 12); fonte(9.5, 'bold', AZUL); pdf.text('Fotos do local', M, y); y += 3;
+      for (let i = 0; i < fotosLocal.length; i += 2) {
+        cabe(ch + 10);
+        for (let k = 0; k < 2 && i + k < fotosLocal.length; k++) {
+          const x = M + k * (cw + 6), url = await G.D.blobParaDataURL(fotosLocal[i + k].blob);
+          pdf.setFillColor(...CINZA); pdf.rect(x, y, cw, ch, 'F'); await imagemCaixa(url, x, y, cw, ch);
+          if (fotosLocal[i + k].legenda) { fonte(8.5, 'normal', SUAVE); pdf.text(pdf.splitTextToSize(fotosLocal[i + k].legenda, cw), x, y + ch + 4); }
+        }
+        y += ch + 9;
+      }
+    }
     const desenho = window.Orcamento.desenharTelhado(v, 1000);
     if (desenho) {
       const sobra = H - 20 - y - 18, altD = sobra >= 62 ? Math.min(80, sobra) : 80;

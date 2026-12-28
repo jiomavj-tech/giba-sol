@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.3 — 28/12/2026
+- Proposta: o estudo do local mostra até 4 fotos da visita (além da foto da capa), com as legendas.
+
 ## 2.1.2 — 28/12/2026
 - Proposta feita antes da visita (só com o consumo): a carta e o estudo do local dizem que telhado, direção e sombra serão confirmados na visita técnica, em vez de falar em medidas que não foram feitas.
 
