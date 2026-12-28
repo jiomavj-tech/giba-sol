@@ -630,7 +630,9 @@
       '<div class="tc-cards">' + cards + '</div>' + img +
       '<p class="tc-nota">Valores estimados ' + (R.tarifa ? 'com a tarifa de ' + brl(R.tarifa, 2) + ' por kWh e ' : 'com ') + 'o sol médio do local. A proposta em PDF traz o estudo completo.</p>';
     box.hidden = false; G.armarVoltar && G.armarVoltar();
-    $('tcFechar').onclick = () => { box.hidden = true; };
+    const origem = document.activeElement;
+    $('tcFechar').onclick = () => { box.hidden = true; if (origem && origem.focus) origem.focus(); };
+    box.scrollTop = 0; setTimeout(() => $('tcFechar').focus(), 50);
   }
   if ($('edMostrar')) {
     $('edMostrar').onclick = mostrarCliente;
