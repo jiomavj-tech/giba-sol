@@ -237,6 +237,25 @@
     ];
   }
 
+  // ---------- dados para digitar no formulário de solicitação de acesso (PEP) ----------
+  function dadosFormulario(v, x, r) {
+    const R = x.R || {}, d = R.dim || {}, pl = R.pl || {}, nf2 = (n, c) => (n == null ? '—' : nf(n, c));
+    const lig = { mono: 'Monofásica', bi: 'Bifásica', tri: 'Trifásica' }[x.lig] || '';
+    const area = r.n && pl.comp ? r.n * pl.comp * pl.larg : null;
+    const pGer = r.pCA ? Math.min(r.kwp, r.pCA) : r.kwp;
+    return [
+      ['Titular', v.cliente || '—'], ['Unidade consumidora (UC)', v.uc || '—'], ['Endereço', v.endereco || '—'],
+      ['Coordenadas', v.lat != null ? v.lat.toFixed(6) + ', ' + v.lon.toFixed(6) : '—'],
+      ['Ligação', lig + ' 380/220 V' + (v.disjuntor > 0 ? ', disjuntor geral ' + v.disjuntor + ' A' : '')],
+      ['Fonte', 'Solar fotovoltaica, conectada por inversor'],
+      ['Potência instalada de geração', nf2(pGer, 2) + ' kW (módulos ' + nf2(r.kwp, 2) + ' kWp; inversores ' + nf2(r.pCA, 2) + ' kW)'],
+      ['Módulos', r.n + ' × ' + nf2(x.placaW, 0) + ' Wp' + (x.modulo ? ' · ' + x.modulo : '') + (area ? ' · área de cerca de ' + nf2(area, 1) + ' m²' : '')],
+      ['Inversores', r.micro ? x.micro.qtd + ' microinversores de ' + nf2(x.micro.w, 0) + ' W' + (x.inversor ? ' · ' + x.inversor : '') : '1 × ' + nf2(r.pCA, 2) + ' kW' + (x.inversor ? ' · ' + x.inversor : '') + ' · ' + (r.fases === 'tri' ? 'trifásico' : 'monofásico')],
+      ['Geração média prevista', R.fin ? nf2(R.fin.geracaoAno / 12, 0) + ' kWh por mês (' + nf2(R.fin.geracaoAno, 0) + ' kWh por ano)' : (d.geracaoMes ? nf2(d.geracaoMes, 0) + ' kWh por mês' : '—')],
+      ['Compensação', 'Na própria unidade (sem rateio)']
+    ];
+  }
+
   // ---------- dados da ficha ----------
   function entrada(v) {
     const R = window.Proposta.numeros(v), d = R.dim;
@@ -405,6 +424,7 @@
     }
     const lista = material(x, r);
     if (lista.length) { titulo('Lista de material'); tabela(lista.map(l => [l[0] + ' ' + l[1], l[2]])); par('Quantidades de cabo com 10% de sobra. A estrutura vai como kit pelo número de placas: confira com o fornecedor o tamanho dos trilhos para o desenho do telhado.', 8.5, SUAVE); }
+    titulo('Dados para o formulário da Celesc'); tabela(dadosFormulario(v, x, r));
     titulo('Pedido de ligação na Celesc'); tabela(celesc(r)); par('Conforme a Celesc I-432.0004 na versão de outubro de 2020 publicada no site da Celesc; confira se saiu revisão mais nova.', 8.5, SUAVE);
     titulo('Referências');
     par('ABNT NBR 16690:2019 (instalações elétricas de arranjos fotovoltaicos); ABNT NBR 5410:2004 (instalações elétricas de baixa tensão); Celesc I-432.0004 (conexão de micro e minigeração). Os valores são uma conferência de projeto feita a partir das folhas dos equipamentos: o responsável técnico confere antes de assinar a ART.', 8.5, SUAVE);
@@ -552,6 +572,14 @@
       try { await navigator.clipboard.writeText(txt); G.aviso('Lista de material copiada. Cole no WhatsApp do fornecedor.'); }
       catch (err) { await G.dialogo({ titulo: 'Lista de material', html: '<textarea rows="12" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
     };
+    $('edFormCelesc').onclick = async () => {
+      const v = atual(); if (!v) return;
+      const x = entrada(v), r = calcular(x);
+      if (!r.n) { G.aviso('Preencha o consumo ou as placas no orçamento primeiro.'); return; }
+      const txt = dadosFormulario(v, x, r).map(l => l[0] + ': ' + l[1]).join('\n');
+      try { await navigator.clipboard.writeText(txt); G.aviso('Dados copiados para preencher o pedido na Celesc.'); }
+      catch (err) { await G.dialogo({ titulo: 'Dados para o pedido na Celesc', html: '<textarea rows="12" readonly style="width:100%">' + G.esc(txt) + '</textarea>', botoes: [{ txt: 'Fechar', v: true }] }); }
+    };
     $('elCelesc').onclick = async (ev) => {
       ev.preventDefault(); const v = atual(); if (!v) return;
       let r = {}; try { r = calcular(entrada(v)); } catch (err) { r = {}; }
@@ -578,6 +606,6 @@
     window.Eletrico.preencher = preencher; window.Eletrico.mostrar = mostrar;
   }
 
-  window.Eletrico = { calcular, arranjar, material, celesc, faixaVoc, conferirMedida, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
+  window.Eletrico = { calcular, arranjar, material, celesc, dadosFormulario, faixaVoc, conferirMedida, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
   if (typeof document !== 'undefined') iniciarTela();
 })();
