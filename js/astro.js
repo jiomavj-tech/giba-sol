@@ -118,7 +118,7 @@
       const sobe = c.find(x => x.sobe), desce = c.find(x => !x.sobe);
       return { sobe: sobe ? sobe.t : null, desce: desce ? desce.t : null };
     };
-    const nascerPor = um(-0.833), civil = um(-6), nautico = um(-12), astro = um(-18), dourada = um(6);
+    const nascerPor = um(-0.833), civil = um(-6), nautico = um(-12), astro = um(-18), dourada = um(6), util = um(15);
     const tn = meioDia(t0, lat, lon), pn = posicao(tn, lat, lon);
     let duracao = 0;
     if (nascerPor.sobe && nascerPor.desce) duracao = nascerPor.desce - nascerPor.sobe;
@@ -128,7 +128,7 @@
       nascer: nascerPor.sobe, por: nascerPor.desce,
       azNascer: nascerPor.sobe ? posicao(nascerPor.sobe, lat, lon).az : null,
       azPor: nascerPor.desce ? posicao(nascerPor.desce, lat, lon).az : null,
-      civil, nautico, astro, dourada,
+      civil, nautico, astro, dourada, util,
       meioDia: tn, elMeioDia: pn.el, duracao
     };
   }

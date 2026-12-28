@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.25.2';
+  const VERSAO = '2.26.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -174,6 +174,7 @@
       ['Meio-dia solar', hora(d.meioDia) + ' · elevação ' + graus(d.elMeioDia)],
       ['Pôr do sol', d.por ? hora(d.por) + ' · azimute ' + graus(d.azPor) : '—'],
       ['Duração do dia', duracao(d.duracao)],
+      ['Sol útil para gerar (acima de 15°)', d.util && d.util.sobe && d.util.desce ? hora(d.util.sobe) + '–' + hora(d.util.desce) + ' · ' + duracao(d.util.desce - d.util.sobe) : 'o sol não passa de 15° neste dia'],
       ['Hora dourada (sol baixo, até 6°)', d.nascer && d.dourada.sobe ? hora(d.nascer) + '–' + hora(d.dourada.sobe) + ' e ' + hora(d.dourada.desce) + '–' + hora(d.por) : '—'],
       ['Crepúsculo civil', (d.civil.sobe ? hora(d.civil.sobe) : '—') + ' e ' + (d.civil.desce ? hora(d.civil.desce) : '—')],
       ['Crepúsculo náutico', (d.nautico.sobe ? hora(d.nautico.sobe) : '—') + ' e ' + (d.nautico.desce ? hora(d.nautico.desce) : '—')],
