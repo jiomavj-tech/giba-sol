@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.1.1 — 28/12/2026
+- Proposta na ficha: botões − 1 placa e + 1 placa para ver na hora como mudam o atendimento, a economia e o retorno; Voltar às sugeridas desfaz.
+
 ## 2.1.0 — 28/12/2026
 - Proposta: quadros lado a lado da conta de luz sem e com o sistema (por ano e por mês) e gráfico do retorno em 25 anos (barras laranja até o investimento voltar, verdes depois).
 

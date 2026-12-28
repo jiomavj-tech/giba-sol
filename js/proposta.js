@@ -51,6 +51,7 @@
     }
     if (r.fin && r.fin.retornoAnos != null) lin.push(['Retorno do investimento', 'cerca de ' + num(r.fin.retornoAnos, 1) + ' anos']);
     L.push('<table class="prop-tab">' + lin.map(([a, b]) => '<tr><td>' + G.esc(a) + '</td><td>' + G.esc(b) + '</td></tr>').join('') + '</table>');
+    L.push('<div class="botoes"><button type="button" class="btn sec" data-placas="-1">− 1 placa</button><button type="button" class="btn sec" data-placas="1">+ 1 placa</button>' + (v.placasOrc > 0 ? '<button type="button" class="btn sec" data-placas="0">Voltar às sugeridas</button>' : '') + '</div>');
     const falta = [];
     if (!(v.kit > 0)) falta.push('o valor dos equipamentos');
     if (!r.tarifa) falta.push('a tarifa da conta');
@@ -59,6 +60,15 @@
     if (!r.comNASA) L.push('<p class="nota">Sem o sol médio do local, a geração por mês usa as horas de sol pleno do item 4.</p>');
     box.innerHTML = L.join('');
   }
+
+  // −1 / +1 placa na proposta (muda "Placas no orçamento" do item 4)
+  $('edProp').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-placas]'); if (!b || !G.visitaReal) return;
+    const v = G.visita, d = +b.dataset.placas, atual = numeros(v).n || 0;
+    v.placasOrc = d === 0 ? null : Math.max(1, atual + d);
+    G.salvarVisita(); if ($('edPlacasOrc')) $('edPlacasOrc').value = v.placasOrc == null ? '' : v.placasOrc;
+    $('edPlacasOrc').dispatchEvent(new Event('change'));
+  });
 
   /* ---------- Gráfico consumo x geração (canvas para o PDF) ---------- */
   function grafico(f, W, H) {
