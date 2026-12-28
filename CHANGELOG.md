@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.24.0 — 28/12/2026
+- **Atalhos no ícone do app**: segurando o ícone do Giba Sol no celular aparecem "Salvar local", "Clientes" e "Câmera", que abrem direto nessas telas. Para aparecer, pode ser preciso tirar o app da tela inicial e instalar de novo pelo Chrome.
+- Endereço com uma tela que não existe abre a tela do Sol, em vez de uma tela vazia.
+
 ## 2.23.2 — 28/12/2026
 - Modo sol forte: a etiqueta "Salvo" da ficha ficou com fundo claro e texto preto. Conferido por programa: todos os textos das telas Sol, Sombras, Clientes e da ficha passam do contraste mínimo de leitura, com e sem o modo sol forte.
 

@@ -10,8 +10,59 @@
   "background_color": "#eef2f6",
   "theme_color": "#0e2a47",
   "icons": [
-    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icones/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-mascara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Salvar local do cliente",
+      "short_name": "Salvar local",
+      "description": "Guarda o GPS, o nome e o consumo do cliente",
+      "url": "./#salvar",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "short_name": "Clientes",
+      "description": "Lista de clientes e fichas",
+      "url": "./#visitas",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Câmera do sol",
+      "short_name": "Câmera",
+      "description": "Trajetória do sol na câmera",
+      "url": "./#camera",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -2,7 +2,7 @@
 (function () {
   const A = window.Astro, S = window.Sombra, D = window.Dados;
   const $ = (i) => document.getElementById(i);
-  const VERSAO = '2.23.2';
+  const VERSAO = '2.24.0';
   const FLORIPA = { lat: -27.5822, lon: -48.5402, nome: 'Florianópolis' };
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -597,7 +597,10 @@
   const ativa = D.ler('ativa', null);
   const iniciar = () => {
     atualizarFaixa();
-    mostrar((location.hash || '#sol').slice(1));
+    // atalhos do ícone do app (segurar o ícone no Android): #salvar abre o "Salvar local do cliente"
+    const pedido = (location.hash || '#sol').slice(1), TELAS = ['sol', 'camera', 'mapa', 'carta', 'visitas'];
+    if (pedido === 'salvar') { history.replaceState(null, '', '#sol'); mostrar('sol'); atualizar('inicio'); setTimeout(() => { const b = $('btnSalvarLocal'); if (b) b.click(); }, 300); return; }
+    mostrar(TELAS.includes(pedido) ? pedido : 'sol');
     atualizar('inicio');
   };
   if (ativa) D.Visitas.pegar(ativa).then(v => { if (v) { G.visita = v; G.visitaReal = true; } iniciar(); }).catch(iniciar);
