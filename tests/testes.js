@@ -2,7 +2,7 @@
    Conferem o cálculo do sol com o Sun Locator Pro em Florianópolis e as contas de sombra e orçamento. */
 const path = require('path');
 global.window = global; global.Dados = { ler: () => null };
-for (const f of ['js/astro.js', 'js/sombra.js', 'js/clima.js', 'js/orcamento.js']) require(path.join(__dirname, '..', f));
+for (const f of ['js/astro.js', 'js/sombra.js', 'js/clima.js', 'js/orcamento.js', 'js/eletrico.js']) require(path.join(__dirname, '..', f));
 const A = window.Astro, S = window.Sombra, O = window.Orcamento;
 let falhas = 0, total = 0;
 function perto(nome, valor, esperado, tol) {
@@ -122,5 +122,28 @@ perto('Aumento previsto entra no consumo a compensar', O.dimensionar({ consumo: 
   perto('Parcela Price 10 mil, 1,5% a.m., 60 meses', fin.parcelas[1].parcela, 253.93, 0.05);
   perto('Prazo antigo em número continua funcionando', O.financeiro({ consumoMes: new Array(12).fill(500), minimo: 100, geracaoMes: new Array(12).fill(400), tarifa: 1, investimento: 10000, cfg: { taxaFin: 1.5, mesesFin: 60 } }).parcela, 253.93, 0.05); }
 perto('Fio B em 2026 é 60%', O.pctFioB(2026), 60, 0);
+// Projeto elétrico: placa genérica de 610 W e inversor de 5 kW com 2 entradas (valores de exemplo, não de um modelo real)
+{
+  const E = window.Eletrico;
+  const folha = { voc: 49.5, vmp: 41.5, isc: 15.6, imp: 14.7, coefVoc: -0.25, coefP: -0.35, irev: 30, invVmax: 550, mpptMin: 80, mpptMax: 550, nMppt: 2, imax: 16, iscMax: 20, tmin: 0, tmax: 35, distCC: 15 };
+  let r = E.calcular({ n: 10, placaW: 610, inversorKw: 5, lig: 'mono', distQuadro: 12, e: folha });
+  perto('Voc da placa no frio (0 °C)', r.vocFrio, 52.59, 0.01);
+  perto('Máximo de placas por string', r.nMax, 10, 0);
+  perto('Mínimo de placas por string', r.nMin, 3, 0);
+  perto('10 placas: 1 string', r.arranjo.strings, 1, 0);
+  perto('Sem fusível com 1 string por entrada', r.fusivel ? 1 : 0, 0, 0);
+  perto('Corrente CA do inversor de 5 kW em 220 V', r.iCA, 22.73, 0.01);
+  perto('Disjuntor CA (1,25 × corrente)', r.disjuntor, 32, 0);
+  perto('Cabo CA aguenta o disjuntor', r.capCA >= r.disjuntor ? 1 : 0, 1, 0);
+  perto('Queda no cabo CA até 2%', r.quedaCA <= 2 ? 1 : 0, 1, 0);
+  perto('Queda no cabo CC até 1%', r.quedaCC <= 1 ? 1 : 0, 1, 0);
+  r = E.calcular({ n: 14, placaW: 610, inversorKw: 8, lig: 'bi', distQuadro: 12, e: folha });
+  perto('14 placas: 2 strings de 7', r.arranjo.entradas.map(x => x.placas).join() === '7,7' ? 1 : 0, 1, 0);
+  r = E.calcular({ n: 30, placaW: 610, inversorKw: 15, lig: 'tri', distQuadro: 20, e: Object.assign({}, folha, { nMppt: 2, iscMax: 40, imax: 32 }) });
+  perto('30 placas em 2 entradas: 3 strings de 10', r.arranjo.strings === 3 && r.arranjo.entradas.every(x => x.placas === 10) ? 1 : 0, 1, 0);
+  perto('Inversor trifásico de 15 kW em 380 V', r.iCA, 22.79, 0.01);
+  r = E.calcular({ n: 12, placaW: 610, inversorKw: 5, lig: 'mono', e: Object.assign({}, folha, { invVmax: 100 }) });
+  perto('Placa que não combina com o inversor avisa', r.avisos.length > 0 ? 1 : 0, 1, 0);
+}
 console.log('\n' + (total - falhas) + ' de ' + total + ' testes passaram.');
 process.exit(falhas ? 1 : 0);

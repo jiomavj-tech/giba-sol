@@ -275,6 +275,7 @@
         <label>Telefone do cliente<input id="edTelefone" inputmode="tel" autocomplete="off"></label>
         <label>Data da visita<input type="date" id="edData"></label>
         <label class="larga">Endereço<input id="edEndereco" autocomplete="off"></label>
+        <label class="larga">Unidade consumidora (UC, na conta de luz)<input id="edUC" inputmode="numeric" autocomplete="off" placeholder="Opcional, sai no diagrama unifilar"></label>
       </div>
       <div class="botoes">
         <button type="button" class="btn" id="edLocalAtual">Usar o local do app</button>
@@ -362,7 +363,50 @@
       <p class="nota" id="edPropInfo"></p>
     </div>
     <div class="bloco">
-      <h3>6. Observações</h3>
+      <h3>6. Projeto elétrico</h3>
+      <p class="nota">Placas por string, cabos e proteções, conferidos com as folhas da placa e do inversor (NBR 16690 e NBR 5410). Gera o diagrama unifilar para o pedido de ligação na Celesc.</p>
+      <details class="ele-grupo" id="elFolhaPlaca"><summary>Folha da placa</summary>
+        <div class="grade2">
+          <label>Voc (V)<input type="number" id="elVoc" inputmode="decimal" step="0.01" placeholder="Ex.: 49,5"></label>
+          <label>Vmp (V)<input type="number" id="elVmp" inputmode="decimal" step="0.01" placeholder="Ex.: 41,5"></label>
+          <label>Isc (A)<input type="number" id="elIsc" inputmode="decimal" step="0.01" placeholder="Ex.: 15,6"></label>
+          <label>Imp (A)<input type="number" id="elImp" inputmode="decimal" step="0.01" placeholder="Ex.: 14,7"></label>
+          <label>Coef. de Voc (%/°C)<input type="number" id="elCoefVoc" inputmode="decimal" step="0.01" placeholder="Ex.: −0,25"></label>
+          <label>Coef. de Pmax (%/°C)<input type="number" id="elCoefP" inputmode="decimal" step="0.01" placeholder="Ex.: −0,30"></label>
+          <label class="larga">Fusível máximo em série / corrente reversa (A)<input type="number" id="elIrev" inputmode="decimal" step="1" placeholder="Ex.: 30"></label>
+        </div>
+      </details>
+      <details class="ele-grupo" id="elFolhaInv"><summary>Folha do inversor</summary>
+        <div class="grade2">
+          <label>Potência CA (kW)<input type="number" id="elInvP" inputmode="decimal" step="0.1" placeholder="Sugerida"></label>
+          <label>Saída<select id="elInvFases"><option value="">Pela ligação</option><option value="mono">Monofásico 220 V</option><option value="tri">Trifásico 380 V</option></select></label>
+          <label>Tensão máxima CC (V)<input type="number" id="elInvVmax" inputmode="decimal" step="1" placeholder="Ex.: 600"></label>
+          <label>Entradas MPPT<input type="number" id="elNMppt" inputmode="numeric" step="1" placeholder="Ex.: 2"></label>
+          <label>MPPT mínimo (V)<input type="number" id="elMpptMin" inputmode="decimal" step="1" placeholder="Ex.: 80"></label>
+          <label>MPPT máximo (V)<input type="number" id="elMpptMax" inputmode="decimal" step="1" placeholder="Ex.: 550"></label>
+          <label>Corrente máx. por MPPT (A)<input type="number" id="elImax" inputmode="decimal" step="0.1" placeholder="Ex.: 16"></label>
+          <label>Curto máx. por MPPT (A)<input type="number" id="elIscMax" inputmode="decimal" step="0.1" placeholder="Ex.: 20"></label>
+          <label class="larga">Corrente máxima de saída CA (A)<input type="number" id="elInvIca" inputmode="decimal" step="0.1" placeholder="Se vazio, calcula pela potência"></label>
+        </div>
+      </details>
+      <details class="ele-grupo" id="elLocal"><summary>Local e cabos</summary>
+        <div class="grade2">
+          <label>Menor temperatura do lugar (°C)<input type="number" id="elTmin" inputmode="decimal" step="1" placeholder="0 (serra: −8)"></label>
+          <label>Maior temperatura do ar (°C)<input type="number" id="elTmax" inputmode="decimal" step="1" placeholder="35"></label>
+          <label>Placas até o inversor (m)<input type="number" id="elDistCC" inputmode="decimal" step="1" placeholder="Ex.: 15"></label>
+          <label>Inversor até o quadro (m)<input type="number" id="elDistCA" inputmode="decimal" step="1" placeholder="Igual ao item 4"></label>
+        </div>
+      </details>
+      <button type="button" class="link" id="elUltima">Usar as folhas da placa e do inversor da última ficha</button>
+      <div id="edEle" class="orc"></div>
+      <div class="botoes">
+        <button type="button" class="btn sec" id="edUnifilar">Diagrama unifilar para a Celesc (PDF)</button>
+        <button type="button" class="btn sec" id="edMemoria">Memória de cálculo elétrico (PDF)</button>
+      </div>
+      <p class="nota" id="edEleInfo"></p>
+    </div>
+    <div class="bloco">
+      <h3>7. Observações</h3>
       <textarea id="edObs" rows="5" placeholder="Estado do telhado, quadro, padrão de entrada, distância até o inversor, o que o cliente pediu…"></textarea>
     </div>
     <div class="bloco destaque">
@@ -446,5 +490,6 @@
 <script src="js/relatorio.js"></script>
 <script src="js/proposta.js"></script>
 <script src="js/entrega.js"></script>
+<script src="js/eletrico.js"></script>
 </body>
 </html>

@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## 2.9.0 — 28/12/2026
+- Novo item 6 na ficha: **Projeto elétrico**. Com as folhas da placa e do inversor, o app diz quantas placas vão em cada string (pela tensão no frio e no calor), como dividir nas entradas do inversor, se precisa de fusível de string, a chave e o DPS do lado CC, o cabo solar, o disjuntor e o cabo do lado CA, com a queda de tensão. Regras da NBR 16690 e da NBR 5410.
+- **Diagrama unifilar para a Celesc** em PDF, no formato simplificado do item 5.2.3 da norma da Celesc (I-432.0004): rede, medidor, disjuntor geral, quadro, disjuntor do sistema solar, DPS, inversor com as proteções, chave CC e placas, com as potências, a placa de advertência e o carimbo com cliente, UC e responsável técnico.
+- **Memória de cálculo elétrico** em PDF, com todas as contas para conferir antes da ART.
+- Campo novo de **unidade consumidora (UC)** na ficha, e **responsável técnico e registro** em Dados da proposta.
+- Botão para copiar as folhas da placa e do inversor da última ficha, para não digitar tudo de novo.
+
 ## 2.8.5 — 28/12/2026
 - Restaurar cópia: uma ficha ou foto estragada dentro do arquivo fica de fora e não impede as outras de entrar. A pergunta antes de restaurar conta só as fichas válidas.
 

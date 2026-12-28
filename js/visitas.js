@@ -158,7 +158,7 @@
   function fechar() { editando = null; $('visitasLista').hidden = false; $('visitaEditor').hidden = true; listar(); }
   $('edVoltar').onclick = fechar;
 
-  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo', edObsProp: 'obsProposta', edConsExtraMotivo: 'consumoExtraMotivo' };
+  const campos = { edSituacao: 'situacao', edCliente: 'cliente', edTelefone: 'telefone', edEndereco: 'endereco', edData: 'dataVisita', edObs: 'observacoes', edModulo: 'modulo', edInversor: 'inversorModelo', edObsProp: 'obsProposta', edConsExtraMotivo: 'consumoExtraMotivo', edUC: 'uc' };
   const camposTel = { edTipo: 'tipo', edIncl: 'incl', edAz: 'az', edArea: 'area', edAltura: 'altura' };
   const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor', edConsExtra: 'consumoExtra' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
@@ -182,6 +182,7 @@
     const n = (v.obstaculos || []).length;
     const r = G.ultimaEstimativa;
     $('edResumoSombra').textContent = (n ? n + ' obstáculo(s) marcado(s)' : 'Nenhum obstáculo marcado') + (v.terreno ? ', relevo calculado' : '') + '.' + (r && n ? ' Perda estimada por sombra: ' + G.num(r.perdaAnual, 1) + '% no ano.' : '');
+    if (window.Eletrico) window.Eletrico.preencher();
   }
   let tResumo = null; // o resumo da proposta acompanha o que é digitado (com um pequeno atraso)
   const resumoDepois = () => { clearTimeout(tResumo); tResumo = setTimeout(() => { if (editando) orcamento(); }, 600); };
@@ -317,6 +318,7 @@
       'Valores estimados na visita. A proposta final sai depois do projeto.',
       'Giba Soluções · (48) 98476-2698'
     ].filter(Boolean).map(x => x === '#' ? '' : x).join('\n').replace(/\n{3,}/g, '\n\n');
+    if (window.Eletrico) window.Eletrico.mostrar();
     return r;
   }
   // Sol médio do local (NASA POWER), guardado na ficha para funcionar sem internet

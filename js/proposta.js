@@ -691,7 +691,8 @@
       html: `<h4 class="dp-sec">Empresa</h4><div class="grade2">
         <label>Empresa<input id="dpEmpresa" value="${e(P.empresa)}"></label><label>Telefone<input id="dpTel" value="${e(P.telefone)}"></label>
         <label>CNPJ<input id="dpCnpj" value="${e(P.cnpj)}" placeholder="Opcional"></label><label>E-mail<input id="dpEmail" value="${e(P.email)}" placeholder="Opcional"></label>
-        <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label></div>
+        <label class="larga">Cidade<input id="dpCidade" value="${e(P.cidade)}"></label>
+        <label>Responsável técnico<input id="dpResp" value="${e(P.responsavel)}" placeholder="Nome de quem assina a ART"></label><label>Registro (CREA ou CFT)<input id="dpReg" value="${e(P.registro)}" placeholder="Opcional"></label></div>
         <label>Logo da empresa (sai na capa da proposta)<input type="file" id="dpLogo" accept="image/*"></label>
         <div id="dpLogoPrev" class="logo-prev">${P.logo ? '<img src="' + e(P.logo) + '" alt="Logo atual"><button type="button" class="btn sec" id="dpLogoTirar">Tirar a logo</button>' : ''}</div>
         <h4 class="dp-sec">Textos da proposta</h4>
@@ -723,7 +724,7 @@
     });
     if (!ok) return;
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
-    const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
+    const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade, responsavel: $('dpResp') ? t('dpResp') : (P.responsavel || ''), registro: $('dpReg') ? t('dpReg') : (P.registro || ''),
       apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), etapas: $('dpEtapas') ? t('dpEtapas') : P.etapas, conferencias: $('dpConf') ? t('dpConf') : P.conferencias, orientacoes: $('dpOrient') ? t('dpOrient') : P.orientacoes, prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
       validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: (t('dpMeses').match(/\d+/g) || []).join(', ') || null, fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     novo.logo = logoNova === undefined ? (P.logo || null) : logoNova;

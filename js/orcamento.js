@@ -245,7 +245,7 @@
   /* ---------- Proposta comercial: números de geração, conta de luz e retorno ---------- */
   // Valores padrão da proposta (o Jio muda em Clientes > Dados da proposta; fica em localStorage 'proposta')
   const PROPOSTA_PADRAO = {
-    empresa: 'Giba Soluções', telefone: '(48) 98476-2698', cnpj: '', email: '', cidade: 'Florianópolis/SC',
+    empresa: 'Giba Soluções', telefone: '(48) 98476-2698', cnpj: '', email: '', cidade: 'Florianópolis/SC', responsavel: '', registro: '',
     apresentacao: 'A Giba Soluções atende a Grande Florianópolis com instalação de energia solar, elétrica residencial e comercial, segurança eletrônica e refrigeração. Fazemos a visita técnica no local, medimos o telhado, a direção e as sombras, e instalamos o sistema com a mesma equipe que fez o estudo.',
     pagamento: 'À vista, no cartão de crédito ou por financiamento bancário, conforme combinado entre as partes. O valor total inclui equipamentos e mão de obra.',
     naoInclusos: 'Reforço de telhado ou de estrutura\nAdequação do padrão de entrada ou do quadro, se a distribuidora exigir\nObras de alvenaria ou sapatas de concreto\nTaxas da distribuidora e de órgãos públicos\nManutenção e limpeza periódica das placas',

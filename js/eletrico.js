@@ -1,0 +1,423 @@
+/* Giba Sol – projeto elétrico do sistema: placas por string, cabos, proteções
+   e o diagrama unifilar simplificado para o pedido de ligação na Celesc.
+   Regras usadas:
+   - ABNT NBR 16690:2019 (arranjos fotovoltaicos): fusível de string só quando a corrente reversa
+     das outras strings passa do que a placa aguenta; fusível entre 1,5 e 2,4 × Isc e no máximo
+     a corrente reversa da placa; queda de tensão no CC recomendada até 3%.
+   - ABNT NBR 5410:2004: cabo do lado CA pela tabela 36 (método B1, cobre, PVC 70 °C),
+     disjuntor entre a corrente do circuito e a capacidade do cabo, seção mínima 2,5 mm².
+   - Celesc I-432.0004 (item 5.2.3): diagrama unifilar simplificado com potências e proteções,
+     corrente do disjuntor só na entrada, sem seção de cabos. Placa de advertência (item 7.2).
+   O cálculo é uma conferência de projeto: o responsável técnico confere com as folhas dos
+   equipamentos antes de assinar a ART. */
+(function () {
+  'use strict';
+  const FUSIVEIS = [6, 8, 10, 12, 15, 16, 20, 25, 30, 32];
+  const DISJUNTORES = [10, 16, 20, 25, 32, 40, 50, 63, 70, 80, 100, 125];
+  // NBR 5410, tabela 36, método B1 (eletroduto em parede), cobre, PVC 70 °C: [mm², 2 carregados, 3 carregados]
+  const CABO_CA = [[2.5, 24, 21], [4, 32, 28], [6, 41, 36], [10, 57, 50], [16, 76, 68], [25, 101, 89], [35, 125, 110], [50, 151, 134]];
+  // Cabo solar: resistência a 20 °C em ohm por km (valores usuais de catálogo, classe 5 estanhado)
+  const CABO_CC = [[4, 5.09], [6, 3.39], [10, 1.95], [16, 1.24]];
+  const QUENTE = 1 + 0.00393 * (70 - 20); // resistência do cobre a 70 °C
+  const RHO_CA = 0.0172 * QUENTE;         // ohm·mm²/m do cobre a 70 °C
+  const DPS_CC = [600, 1000, 1100, 1500];
+  const PADRAO = { coefVoc: -0.30, coefP: -0.35, tmin: 0, tmax: 35 };
+  const CAMPOS_FOLHA = ['voc', 'vmp', 'isc', 'imp', 'coefVoc', 'coefP', 'irev', 'invP', 'invVmax', 'mpptMin', 'mpptMax', 'nMppt', 'imax', 'iscMax', 'invIca', 'invFases'];
+
+  const pos = (x) => (typeof x === 'number' && isFinite(x) && x > 0 ? x : null);
+  const numero = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
+  const proximo = (lista, x) => lista.find(v => v >= x - 1e-9) || null;
+
+  // Divide N placas em strings que cabem na faixa de tensão e nas entradas (MPPT) do inversor.
+  // Strings na mesma entrada têm o mesmo número de placas. Usa o menor número de strings possível
+  // (tensão mais alta, menos cabo) e espalha pelas entradas livres.
+  function arranjar(N, nMin, nMax, nMppt, porMppt, sMin) {
+    if (!(N > 0) || !(nMax >= 1) || nMin > nMax) return null;
+    for (let s = Math.max(1, Math.ceil(N / nMax), sMin || 1); s <= Math.min(N, nMppt * porMppt); s++) {
+      const base = Math.floor(N / s), resto = N % s;
+      if (base < nMin || base + (resto ? 1 : 0) > nMax) continue;
+      const grupos = [];
+      if (resto) grupos.push({ placas: base + 1, qtd: resto });
+      grupos.push({ placas: base, qtd: s - resto });
+      const precisa = grupos.reduce((a, g) => a + Math.ceil(g.qtd / porMppt), 0);
+      if (precisa > nMppt) continue;
+      const entradas = [];
+      for (const g of grupos) { let q = g.qtd; while (q > 0) { const k = Math.min(porMppt, q); entradas.push({ placas: g.placas, strings: k }); q -= k; } }
+      while (entradas.length < nMppt) {
+        const i = entradas.findIndex(x => x.strings > 1); if (i < 0) break;
+        entradas[i].strings--; entradas.push({ placas: entradas[i].placas, strings: 1 });
+      }
+      return { strings: s, entradas };
+    }
+    return null;
+  }
+
+  /* Cálculo.
+     x: { n: placas, placaW, micro: {qtd, w} | null, inversorKw, lig: 'mono'|'bi'|'tri', distQuadro, e: dados da folha e do local } */
+  function calcular(x) {
+    const e = x.e || {}, r = { avisos: [], faltam: [], notas: [] };
+    r.n = x.n || 0; r.kwp = r.n * (x.placaW || 0) / 1000; r.micro = !!x.micro;
+    const tmin = numero(e.tmin) != null ? e.tmin : PADRAO.tmin, tmax = numero(e.tmax) != null ? e.tmax : PADRAO.tmax;
+    r.tmin = tmin; r.tmax = tmax; r.tCelMax = tmax + 35; // placa sobre telhado chega a ~35 °C acima do ar
+    // ---------- lado CA ----------
+    const pCA = pos(e.invP) || (x.micro ? x.micro.qtd * x.micro.w / 1000 : pos(x.inversorKw));
+    r.pCA = pCA;
+    let fases = e.invFases || (x.lig === 'tri' && pCA > 10 ? 'tri' : 'mono');
+    if (fases === 'tri' && x.lig !== 'tri') { r.avisos.push('Inversor trifásico pede ligação trifásica; a ficha está como ' + (x.lig === 'bi' ? 'bifásica' : 'monofásica') + '.'); }
+    r.fases = fases; r.vCA = fases === 'tri' ? 380 : 220;
+    if (pCA) {
+      r.iCA = pos(e.invIca) || (fases === 'tri' ? pCA * 1000 / (Math.sqrt(3) * 380) : pCA * 1000 / 220);
+      r.iCAestimada = !pos(e.invIca);
+      r.disjuntor = proximo(DISJUNTORES, r.iCA * 1.25);
+      const col = fases === 'tri' ? 2 : 1, L = pos(e.distCA) || pos(x.distQuadro);
+      r.distCA = L;
+      for (const c of CABO_CA) {
+        if (c[col] < r.disjuntor) continue;
+        const queda = L ? (fases === 'tri' ? Math.sqrt(3) : 2) * L * RHO_CA * r.iCA / c[0] / r.vCA * 100 : null;
+        r.caboCA = c[0]; r.capCA = c[col]; r.quedaCA = queda;
+        if (queda == null || queda <= 2) break;
+      }
+      if (!L) r.faltam.push('distância do inversor até o quadro');
+      else if (r.quedaCA > 2) r.avisos.push('Queda no cabo CA acima de 2%: com a rede alta, o inversor pode desligar por sobretensão.');
+      r.dpsCA = fases === 'tri' ? 'DPS classe II, 275 V, 20 kA, um por fase e neutro' : 'DPS classe II, 275 V, 20 kA, na fase e no neutro';
+    } else r.faltam.push('potência do inversor');
+    r.aterramento = 'Estrutura e molduras ligadas ao terra com cabo de cobre de no mínimo 6 mm² (16 mm² se a casa tiver para-raios)';
+    if (x.micro) {
+      r.notas.push('Microinversores: cada um recebe até ' + (x.micro.porMicro || 4) + ' placas. Confira na folha quantos podem ficar no mesmo circuito.');
+      return r;
+    }
+    // ---------- lado CC (inversor central) ----------
+    const voc = pos(e.voc), vmp = pos(e.vmp), isc = pos(e.isc), imp = pos(e.imp);
+    const vmax = pos(e.invVmax), mMin = pos(e.mpptMin), mMax = pos(e.mpptMax);
+    const nMppt = Math.max(1, Math.round(pos(e.nMppt) || 1)), imax = pos(e.imax), iscMax = pos(e.iscMax);
+    const coefVoc = numero(e.coefVoc) != null ? -Math.abs(e.coefVoc) : PADRAO.coefVoc;
+    const coefP = numero(e.coefP) != null ? -Math.abs(e.coefP) : PADRAO.coefP;
+    if (numero(e.coefVoc) == null && pos(e.voc)) r.notas.push('Coeficiente da tensão (Voc) não preenchido: usei -0,30 %/°C.');
+    if (!voc) r.faltam.push('Voc da placa'); if (!vmp) r.faltam.push('Vmp da placa'); if (!isc) r.faltam.push('Isc da placa');
+    if (!vmax) r.faltam.push('tensão máxima CC do inversor'); if (!mMin || !mMax) r.faltam.push('faixa do MPPT do inversor');
+    if (!voc || !vmp || !vmax || !mMin || !mMax) return r;
+    r.vocFrio = voc * (1 + coefVoc / 100 * (tmin - 25));
+    r.vmpFrio = vmp * (1 + coefP / 100 * (tmin - 25));
+    r.vmpQuente = vmp * (1 + coefP / 100 * (r.tCelMax - 25));
+    r.nMax = Math.floor(vmax / r.vocFrio);
+    r.nMin = Math.ceil(mMin / r.vmpQuente);
+    r.nMaxMppt = Math.floor(mMax / r.vmpFrio);
+    if (r.nMin > r.nMax) { r.avisos.push('Esta placa não combina com este inversor: a faixa de tensão não fecha.'); return r; }
+    // strings em paralelo por entrada: limitado pela corrente
+    let porMppt = 1;
+    if (isc && (iscMax || imax)) porMppt = Math.max(1, Math.floor((iscMax ? iscMax / isc : imax / (imp || isc)) + 1e-9));
+    else r.notas.push('Sem a corrente máxima por entrada do inversor: considerei 1 string por entrada.');
+    r.porMppt = porMppt; r.nMppt = nMppt;
+    r.arranjo = r.n ? arranjar(r.n, r.nMin, Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt)), nMppt, porMppt) || arranjar(r.n, r.nMin, r.nMax, nMppt, porMppt) : null;
+    if (r.n && !r.arranjo) { r.avisos.push('Não consegui dividir ' + r.n + ' placas neste inversor: mude o número de placas ou o inversor.'); return r; }
+    if (!r.arranjo) return r;
+    // outra forma: uma string em cada entrada (bom quando as placas ficam em águas diferentes do telhado)
+    if (r.arranjo.entradas.length < nMppt) {
+      const alt = arranjar(r.n, r.nMin, Math.min(r.nMax, Math.max(r.nMin, r.nMaxMppt)), nMppt, porMppt, nMppt);
+      if (alt && alt.entradas.length === nMppt) r.alternativa = alt;
+    }
+    let maiorParalelo = 1, maiorString = 0;
+    for (const en of r.arranjo.entradas) {
+      en.voc = en.placas * r.vocFrio; en.vmp = en.placas * vmp;
+      en.vmpQuente = en.placas * r.vmpQuente;
+      if (isc) en.isc = en.strings * isc;
+      if (imp) en.imp = en.strings * imp;
+      maiorParalelo = Math.max(maiorParalelo, en.strings); maiorString = Math.max(maiorString, en.placas);
+      if (en.placas * r.vmpFrio > mMax) en.aviso = 'acima do MPPT no frio (perde um pouco de energia, sem risco)';
+      if (imax && imp && en.strings * imp > imax) en.aviso = 'corrente acima da entrada: o inversor limita (perde energia no pico)';
+    }
+    r.vocMaxString = maiorString * r.vocFrio;
+    r.folgaV = (1 - r.vocMaxString / vmax) * 100;
+    // fusível de string (NBR 16690)
+    if (isc) {
+      const reversa = (maiorParalelo - 1) * 1.25 * isc, irev = pos(e.irev);
+      r.correnteReversa = reversa;
+      if (maiorParalelo >= 3 || (irev && reversa > irev)) {
+        const lo = 1.5 * isc, hi = Math.min(2.4 * isc, irev || Infinity);
+        r.fusivel = proximo(FUSIVEIS, lo);
+        if (!r.fusivel || r.fusivel > hi) r.avisos.push('Fusível de string fora da faixa: confira a corrente reversa máxima na folha da placa.');
+        r.fusivelTxt = 'Fusível gPV ' + (r.fusivel || '?') + ' A, ' + (r.vocMaxString > 1000 ? 1500 : r.vocMaxString > 600 ? 1000 : 600) + ' Vcc, no positivo e no negativo de cada string';
+      } else if (maiorParalelo === 2 && !irev) r.notas.push('Com 2 strings na mesma entrada, confira a corrente reversa da placa para dispensar o fusível.');
+      else r.fusivelTxt = 'Sem fusível de string (no máximo ' + maiorParalelo + (maiorParalelo === 1 ? ' string' : ' strings') + ' por entrada)';
+    }
+    // cabo CC por queda de tensão (meta 1%, norma recomenda até 3%)
+    const Lcc = pos(e.distCC);
+    if (Lcc && imp) {
+      const menorV = Math.min(...r.arranjo.entradas.map(en => en.placas)) * vmp;
+      for (const c of CABO_CC) {
+        const q = 2 * Lcc * (c[1] / 1000) * QUENTE * imp / menorV * 100;
+        r.caboCC = c[0]; r.quedaCC = q;
+        if (q <= 1) break;
+      }
+      if (r.quedaCC > 3) r.avisos.push('Queda no cabo CC acima de 3% (limite recomendado pela NBR 16690).');
+    } else if (!Lcc) r.faltam.push('distância das placas até o inversor');
+    const uDps = Math.max(r.vocMaxString, 1.2 * maiorString * voc);
+    r.dpsCC = 'DPS CC classe II, ' + (proximo(DPS_CC, uDps) || 1500) + ' Vcc ou mais (acima de ' + Math.round(r.vocMaxString) + ' V, a tensão da string no frio)';
+    r.chaveCC = 'Chave seccionadora CC de ' + (proximo([600, 1000, 1200, 1500], uDps) || 1500) + ' Vcc, ' + Math.max(16, proximo([16, 25, 32, 40, 63], (isc || 13) * maiorParalelo * 1.25) || 63) + ' A (se o inversor não tiver chave)';
+    if (r.folgaV < 3) r.avisos.push('A string fica muito perto do limite de tensão do inversor no frio.');
+    return r;
+  }
+
+  // ---------- dados da ficha ----------
+  function entrada(v) {
+    const R = window.Proposta.numeros(v), d = R.dim;
+    return { n: R.n || 0, placaW: R.pl.w, micro: d.micro || null, inversorKw: d.inversorKw, lig: v.ligacao || 'bi', distQuadro: v.distQuadro, e: v.eletrico || {}, R };
+  }
+
+
+  // ---------- PDFs ----------
+  const AZUL = [14, 42, 71], AMARELO = [255, 194, 26], TEXTO = [33, 37, 41], SUAVE = [100, 112, 125], CINZA = [238, 241, 245];
+  async function novoPDF(v, titulo, assunto, landscape) {
+    const { jsPDF } = await window.Relatorio.carregarJsPDF();
+    const cfg = window.Orcamento.dadosProposta();
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: landscape ? 'landscape' : 'portrait' });
+    pdf.setProperties({ title: titulo + ' – ' + (v.cliente || 'cliente'), subject: assunto, author: cfg.empresa, creator: 'Giba Sol' });
+    try { pdf.setLanguage('pt-BR'); } catch (e) { /* versão antiga */ }
+    return { pdf, cfg };
+  }
+  const fonteDe = (pdf) => (tam, peso, cor) => { pdf.setFont('helvetica', peso || 'normal'); pdf.setFontSize(tam); pdf.setTextColor(...(cor || TEXTO)); };
+  const nf = (x, c) => (window.G ? window.G.num(x, c) : String(Math.round(x * 10 ** (c || 0)) / 10 ** (c || 0)));
+
+  function terra(pdf, x, y) { pdf.line(x, y, x, y + 3); pdf.line(x - 3, y + 3, x + 3, y + 3); pdf.line(x - 2, y + 4.2, x + 2, y + 4.2); pdf.line(x - 1, y + 5.4, x + 1, y + 5.4); }
+  function disjuntor(pdf, x, y) { // contato aberto com o "x" do disjuntor (IEC 60617)
+    pdf.line(x, y, x, y + 3); pdf.line(x, y + 3, x + 3.2, y + 9); pdf.line(x, y + 10, x, y + 13);
+    pdf.line(x - 1.2, y + 1.8, x + 1.2, y + 4.2); pdf.line(x + 1.2, y + 1.8, x - 1.2, y + 4.2);
+    return y + 13;
+  }
+  function seccionadora(pdf, x, y) { pdf.line(x, y, x, y + 3); pdf.line(x, y + 3, x + 3.2, y + 9); pdf.line(x - 1.5, y + 3, x + 1.5, y + 3); pdf.line(x, y + 10, x, y + 13); return y + 13; }
+  function dps(pdf, x, y, f) { // derivação até o DPS e o terra
+    pdf.line(x, y, x + 12, y); pdf.rect(x + 9.5, y + 2, 5, 7); pdf.line(x + 12, y, x + 12, y + 2);
+    pdf.line(x + 12, y + 3.5, x + 12, y + 7.5); pdf.line(x + 10.8, y + 6.3, x + 12, y + 7.5); pdf.line(x + 13.2, y + 6.3, x + 12, y + 7.5);
+    pdf.line(x + 12, y + 9, x + 12, y + 10); terra(pdf, x + 12, y + 10); f(7.5, 'normal'); pdf.text('DPS', x + 16, y + 6.5);
+  }
+
+  async function unifilar(v, x, r) {
+    const { pdf, cfg } = await novoPDF(v, 'Diagrama unifilar', 'Diagrama unifilar simplificado de microgeração fotovoltaica (Celesc I-432.0004, item 5.2.3)');
+    const f = fonteDe(pdf), W = 210, M = 14;
+    pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 10, 'F');
+    f(8.5, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 6.6);
+    f(8.5, 'normal', [255, 255, 255]); pdf.text('Diagrama unifilar · Microgeração fotovoltaica', W - M, 6.6, { align: 'right' });
+    f(14, 'bold', AZUL); pdf.text('Diagrama unifilar simplificado', M, 20);
+    f(9, 'normal', SUAVE); pdf.text('Microgeração distribuída por fonte solar fotovoltaica conectada à rede de baixa tensão da Celesc', M, 25.5);
+    pdf.setDrawColor(...TEXTO); pdf.setLineWidth(0.35);
+    const X = 62; let y = 34;
+    // rede
+    pdf.setFillColor(...CINZA); pdf.rect(X - 26, y, 52, 10, 'FD'); f(9, 'bold'); pdf.text('REDE CELESC – BT 380/220 V', X, y + 6.3, { align: 'center' });
+    y += 10; pdf.line(X, y, X, y + 6); y += 6;
+    f(7.5, 'normal', SUAVE); pdf.text('Ponto de conexão (ponto de entrega)', X + 4, y - 1.5);
+    pdf.setDrawColor(...TEXTO); pdf.circle(X, y + 6, 6); f(8, 'bold'); pdf.text('kWh', X, y + 7.2, { align: 'center' });
+    f(8, 'normal'); pdf.text('Medidor bidirecional (da Celesc)', X + 9, y + 7);
+    y += 12; pdf.line(X, y, X, y + 4); y += 4;
+    const lig = { mono: 'monopolar', bi: 'bipolar', tri: 'tripolar' }[x.lig] || '';
+    y = disjuntor(pdf, X, y); f(8, 'normal');
+    pdf.text('Disjuntor geral ' + lig + ' ' + (v.disjuntor > 0 ? nf(v.disjuntor, 0) + ' A' : '____ A'), X + 6, y - 6);
+    pdf.text('(entrada de energia, ligação ' + ({ mono: 'monofásica', bi: 'bifásica', tri: 'trifásica' }[x.lig] || '') + ')', X + 6, y - 2.5);
+    pdf.line(X, y, X, y + 4); y += 4;
+    dps(pdf, X, y, f); pdf.line(X, y, X, y + 19); y += 19;
+    // quadro
+    const xCarga = X - 20, xFV = X + 48;
+    pdf.setLineWidth(1.1); pdf.line(xCarga, y, xFV, y); pdf.setLineWidth(0.35);
+    f(8, 'bold'); pdf.text('QUADRO DE DISTRIBUIÇÃO', (xCarga + xFV) / 2, y + 5, { align: 'center' });
+    // cargas
+    pdf.line(xCarga, y, xCarga, y + 6); disjuntor(pdf, xCarga, y + 6); pdf.line(xCarga, y + 19, xCarga, y + 24);
+    pdf.rect(xCarga - 14, y + 24, 28, 9); f(8, 'normal'); pdf.text('Cargas da casa', xCarga, y + 29.6, { align: 'center' });
+    // ramal da geração
+    let yf = y; pdf.line(xFV, yf, xFV, yf + 6); yf = disjuntor(pdf, xFV, yf + 6);
+    f(8, 'normal'); pdf.text('Disjuntor do sistema solar' + (r.disjuntor ? ' ' + (r.fases === 'tri' ? 'tripolar' : 'bipolar') + ' ' + r.disjuntor + ' A' : ''), xFV + 6, yf - 6);
+    pdf.line(xFV, yf, xFV, yf + 4); yf += 4; dps(pdf, xFV, yf, f); pdf.line(xFV, yf, xFV, yf + 14); yf += 14;
+    // inversor
+    const bx = xFV - 34, bw = 86, bh = 29;
+    pdf.setFillColor(...CINZA); pdf.rect(bx, yf, bw, bh, 'FD');
+    f(9, 'bold', AZUL); pdf.text(r.micro ? 'MICROINVERSORES' : 'INVERSOR FOTOVOLTAICO', bx + 4, yf + 6);
+    const pinst = r.micro ? x.micro.qtd + ' × ' + nf(x.micro.w, 0) + ' W = ' + nf(r.pCA, 2) + ' kW' : nf(r.pCA || 0, 2) + ' kW';
+    const linhas = [
+      (v.inversorModelo ? v.inversorModelo + ' · ' : '') + pinst,
+      'Saída ' + (r.fases === 'tri' ? 'trifásica 380 V' : 'monofásica 220 V') + ', 60 Hz, sem transformador',
+      'Com registro no INMETRO (NBR 16149 e 16150)',
+      'Proteções internas: 27, 59, 81U, 81O, 25 e 78 (anti-ilhamento)'
+    ];
+    f(7.6, 'normal'); linhas.forEach((t, i) => pdf.text(pdf.splitTextToSize(t, bw - 8)[0], bx + 4, yf + 10.5 + i * 4.3));
+    yf += bh;
+    if (!r.micro) {
+      pdf.line(xFV, yf, xFV, yf + 4); yf += 4;
+      yf = seccionadora(pdf, xFV, yf); f(8, 'normal'); pdf.text('Chave seccionadora CC', xFV + 6, yf - 6);
+      pdf.line(xFV, yf, xFV, yf + 3); yf += 3; dps(pdf, xFV, yf, f); f(7.5, 'normal'); pdf.text('CC', xFV + 23, yf + 6.5);
+      if (r.fusivel) { pdf.rect(xFV - 1.5, yf + 12, 3, 6); pdf.line(xFV, yf + 12, xFV, yf + 18); f(8, 'normal'); pdf.text('Fusíveis de string ' + r.fusivel + ' A', xFV - 4, yf + 16, { align: 'right' }); pdf.line(xFV, yf, xFV, yf + 12); pdf.line(xFV, yf + 18, xFV, yf + 22); yf += 22; }
+      else { pdf.line(xFV, yf, xFV, yf + 16); yf += 16; }
+    } else { pdf.line(xFV, yf, xFV, yf + 8); yf += 8; }
+    // arranjo
+    const ah = 27; pdf.setFillColor(255, 255, 255); pdf.rect(bx, yf, bw, ah);
+    f(9, 'bold', AZUL); pdf.text('ARRANJO FOTOVOLTAICO', bx + 4, yf + 6);
+    f(7.6, 'normal');
+    pdf.text(r.n + ' módulos de ' + nf(x.placaW, 0) + ' Wp = ' + nf(r.kwp, 2) + ' kWp' + (v.modulo ? ' (' + v.modulo + ')' : ''), bx + 4, yf + 11.5, { maxWidth: bw - 8 });
+    const arr = r.arranjo ? r.arranjo.entradas.map((en, i) => 'MPPT ' + (i + 1) + ': ' + en.strings + ' × ' + en.placas + ' módulos').join(' · ') : (r.micro ? 'Até ' + (x.micro.porMicro || 4) + ' módulos por microinversor' : '');
+    if (arr) pdf.text(pdf.splitTextToSize(arr, bw - 8), bx + 4, yf + 16.5);
+    for (let i = 0; i < Math.min(8, r.n); i++) { pdf.setFillColor(...AZUL); pdf.rect(bx + 4 + i * 9.6, yf + 19.5, 8.4, 5, 'F'); }
+    pdf.setDrawColor(...TEXTO); f(7, 'normal', SUAVE); pdf.text('Estrutura aterrada', bx + bw - 4, yf + 6, { align: 'right' });
+    yf += ah;
+    // potências e notas, na coluna da direita (ao lado da rede e do medidor)
+    const cx = 120, cw = W - M - cx; let yn = 34;
+    const pot = [['Módulos', nf(r.kwp, 2) + ' kWp'], ['Inversores', r.pCA ? nf(r.pCA, 2) + ' kW' : '—'], ['Geração (a menor)', r.pCA ? nf(Math.min(r.kwp, r.pCA), 2) + ' kW' : '—'], ['Outra geração', 'não há (confirmar)']];
+    f(8.5, 'bold', AZUL); pdf.text('Potências na unidade (item 5.2.3.1)', cx, yn + 3); yn += 5;
+    pot.forEach((p, i) => { pdf.setFillColor(...(i % 2 ? [255, 255, 255] : CINZA)); pdf.rect(cx, yn, cw, 5.6, 'F'); f(7.8, 'normal'); pdf.text(p[0], cx + 1.5, yn + 3.9); f(7.8, 'bold'); pdf.text(p[1], cx + cw - 1.5, yn + 3.9, { align: 'right' }); yn += 5.6; });
+    yn += 5; f(7.2, 'normal', SUAVE);
+    const notas = ['Placa de advertência junto ao padrão de entrada: "CUIDADO – RISCO DE CHOQUE ELÉTRICO – GERAÇÃO PRÓPRIA", em PVC de 1 mm, sem adesivo (Celesc I-432.0004, item 7.2).',
+      'Inversor só em paralelo com a rede e sem transformador: memorial descritivo dispensado (item 5.2.4.1). Abaixo de 10 kW, com registro no INMETRO, dispensa certificados (item 5.2.5.1).',
+      'Sem seção de condutores (item 5.2.3.4). Sem escala.'];
+    for (const t of notas) { const ls = pdf.splitTextToSize('• ' + t, cw); pdf.text(ls, cx, yn); yn += ls.length * 3.2 + 1.5; }
+    // carimbo
+    const yc = 297 - 36; pdf.setDrawColor(...AZUL); pdf.setLineWidth(0.5); pdf.rect(M, yc, W - 2 * M, 28);
+    pdf.line(M, yc + 9.5, W - M, yc + 9.5); pdf.line(M, yc + 19, W - M, yc + 19); pdf.line(W / 2 + 10, yc, W / 2 + 10, yc + 28);
+    const campo = (rot, val, cx, cy) => { f(6.5, 'normal', SUAVE); pdf.text(rot, cx, cy + 3); f(8.5, 'bold'); pdf.text(pdf.splitTextToSize(val || '—', W / 2 - 18)[0], cx, cy + 7.5); };
+    campo('Cliente', v.cliente, M + 2, yc); campo('Unidade consumidora (UC)', v.uc || '____________', W / 2 + 12, yc);
+    campo('Endereço', v.endereco, M + 2, yc + 9.5); campo('Data', window.G.data(Date.now()) + ' · sem escala', W / 2 + 12, yc + 9.5);
+    campo('Responsável técnico', (cfg.responsavel || '____________') + (cfg.registro ? ' · ' + cfg.registro : ''), M + 2, yc + 19); campo('Empresa', cfg.empresa + ' · ' + cfg.telefone, W / 2 + 12, yc + 19);
+    return pdf;
+  }
+
+  async function memoria(v, x, r) {
+    const { pdf, cfg } = await novoPDF(v, 'Memória de cálculo elétrico', 'Strings, cabos e proteções do sistema fotovoltaico');
+    const f = fonteDe(pdf), W = 210, H = 297, M = 16, LW = W - 2 * M, e = x.e || {};
+    let y = 0, secao = 0;
+    const cab = () => { pdf.setFillColor(...AZUL); pdf.rect(0, 0, W, 10, 'F'); f(8.5, 'bold', [255, 255, 255]); pdf.text(cfg.empresa.toUpperCase(), M, 6.6); f(8.5, 'normal', [255, 255, 255]); pdf.text('Memória de cálculo elétrico · ' + (v.cliente || ''), W - M, 6.6, { align: 'right' }); y = 20; };
+    const cabe = (h) => { if (y + h > H - 20) { pdf.addPage(); cab(); } };
+    const titulo = (t) => { cabe(26); secao++; pdf.setFillColor(...AZUL); pdf.rect(M, y, LW, 8.5, 'F'); pdf.setFillColor(...AMARELO); pdf.rect(M, y, 2.5, 8.5, 'F'); f(11, 'bold', [255, 255, 255]); pdf.text(secao + '. ' + t, M + 6, y + 5.9); y += 13; };
+    const tabela = (linhas) => { linhas.forEach((l, i) => { const ls = pdf.splitTextToSize(String(l[1]), LW * 0.58); const h = Math.max(6.4, ls.length * 4.2 + 2.2); cabe(h); pdf.setFillColor(...(i % 2 ? [255, 255, 255] : CINZA)); pdf.rect(M, y, LW, h, 'F'); f(9, 'normal', SUAVE); pdf.text(l[0], M + 2, y + 4.4); f(9, 'bold'); pdf.text(ls, M + LW * 0.4, y + 4.4); y += h; }); y += 4; };
+    const par = (t, tam, cor) => { f(tam || 9, 'normal', cor); const ls = pdf.splitTextToSize(t, LW); for (const l of ls) { cabe(5); f(tam || 9, 'normal', cor); pdf.text(l, M, y); y += (tam || 9) * 0.45; } y += 2; };
+    cab();
+    f(15, 'bold', AZUL); pdf.text('Memória de cálculo elétrico', M, y + 2); y += 9;
+    par((v.cliente || 'Cliente') + (v.endereco ? ' · ' + v.endereco : '') + ' · ' + window.G.data(Date.now()), 9.5, SUAVE);
+    titulo('Sistema');
+    tabela([['Módulos', r.n + ' × ' + nf(x.placaW, 0) + ' Wp = ' + nf(r.kwp, 2) + ' kWp' + (v.modulo ? ' (' + v.modulo + ')' : '')],
+      ['Inversor', (r.micro ? x.micro.qtd + ' microinversores de ' + nf(x.micro.w, 0) + ' W' : (v.inversorModelo || 'Inversor central')) + (r.pCA ? ' · ' + nf(r.pCA, 2) + ' kW' : '')],
+      ['Ligação da unidade', ({ mono: 'Monofásica', bi: 'Bifásica', tri: 'Trifásica' }[x.lig] || '') + ' 380/220 V' + (v.disjuntor > 0 ? ', disjuntor geral ' + nf(v.disjuntor, 0) + ' A' : '')],
+      ['Temperaturas usadas', 'Ar de ' + nf(r.tmin, 0) + ' a ' + nf(r.tmax, 0) + ' °C; placa até ' + nf(r.tCelMax, 0) + ' °C']]);
+    if (!r.micro && r.vocFrio) {
+      titulo('Placas por string');
+      tabela([['Folha da placa', 'Voc ' + nf(e.voc, 2) + ' V · Vmp ' + nf(e.vmp, 2) + ' V · Isc ' + nf(e.isc || 0, 2) + ' A · Imp ' + nf(e.imp || 0, 2) + ' A'],
+        ['Folha do inversor', 'Máx. ' + nf(e.invVmax, 0) + ' Vcc · MPPT ' + nf(e.mpptMin, 0) + ' a ' + nf(e.mpptMax, 0) + ' V · ' + (r.nMppt || 1) + ' entrada(s)' + (e.imax ? ' · ' + nf(e.imax, 1) + ' A por entrada' : '')],
+        ['Voc da placa no frio', nf(r.vocFrio, 2) + ' V = Voc × (1 + coef. × (' + nf(r.tmin, 0) + ' - 25))'],
+        ['Vmp da placa no calor', nf(r.vmpQuente, 2) + ' V (placa a ' + nf(r.tCelMax, 0) + ' °C)'],
+        ['Máximo por string', r.nMax + ' placas (tensão máxima do inversor ÷ Voc no frio)'],
+        ['Mínimo por string', r.nMin + ' placas (MPPT mínimo ÷ Vmp no calor)'],
+        ['Folga no frio', nf(r.folgaV || 0, 1) + '% abaixo da tensão máxima']]);
+      if (r.arranjo) tabela(r.arranjo.entradas.map((en, i) => ['Entrada ' + (i + 1), en.strings + ' × ' + en.placas + ' placas · Voc ' + nf(en.voc, 0) + ' V no frio · Vmp ' + nf(en.vmp, 0) + ' V' + (en.isc ? ' · Isc ' + nf(en.isc, 1) + ' A' : '') + (en.aviso ? ' · ' + en.aviso : '')]));
+      titulo('Lado CC');
+      const l = [];
+      if (r.fusivelTxt) l.push(['Fusível de string', r.fusivelTxt + (r.correnteReversa > 0 ? ' (corrente reversa possível ' + nf(r.correnteReversa, 1) + ' A)' : '')]);
+      if (r.chaveCC) l.push(['Chave seccionadora', r.chaveCC]);
+      if (r.dpsCC) l.push(['DPS CC', r.dpsCC]);
+      if (r.caboCC) l.push(['Cabo solar', nf(r.caboCC, 0) + ' mm², ' + nf(e.distCC, 0) + ' m, queda de ' + nf(r.quedaCC, 2) + '% (meta 1%; NBR 16690 recomenda até 3%)']);
+      tabela(l);
+    }
+    if (r.pCA) {
+      titulo('Lado CA');
+      tabela([['Corrente de saída', nf(r.iCA, 1) + ' A' + (r.iCAestimada ? ' (potência ÷ tensão)' : ' (folha do inversor)')],
+        ['Disjuntor', r.disjuntor ? (r.fases === 'tri' ? 'Tripolar ' : 'Bipolar ') + r.disjuntor + ' A, curva C (1,25 × corrente de saída)' : 'Acima de 125 A: projeto especial'],
+        ['Cabo', r.caboCA ? nf(r.caboCA, 1) + ' mm² cobre, isolação 750 V; capacidade ' + r.capCA + ' A (NBR 5410, tabela 36, método B1)' : '—'],
+        ['Queda de tensão', r.quedaCA != null ? nf(r.quedaCA, 2) + '% em ' + nf(r.distCA, 0) + ' m (meta até 2% para o inversor não desligar por sobretensão)' : 'Falta a distância até o quadro'],
+        ['DPS CA', r.dpsCA], ['Aterramento', r.aterramento]]);
+    }
+    if (r.avisos.length || r.faltam.length || r.notas.length) {
+      titulo('Pontos de atenção');
+      for (const a of r.avisos) par('• ' + a, 9, [176, 0, 32]);
+      if (r.faltam.length) par('• Faltou preencher: ' + r.faltam.join(', ') + '.');
+      for (const t of r.notas) par('• ' + t);
+    }
+    titulo('Referências');
+    par('ABNT NBR 16690:2019 (instalações elétricas de arranjos fotovoltaicos); ABNT NBR 5410:2004 (instalações elétricas de baixa tensão); Celesc I-432.0004 (conexão de micro e minigeração). Os valores são uma conferência de projeto feita a partir das folhas dos equipamentos: o responsável técnico confere antes de assinar a ART.', 8.5, SUAVE);
+    const n = pdf.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setDrawColor(...AMARELO); pdf.setLineWidth(0.8); pdf.line(M, H - 14, W - M, H - 14); f(8, 'normal', SUAVE); pdf.text(cfg.empresa + ' · ' + cfg.telefone + (cfg.responsavel ? ' · Resp. técnico: ' + cfg.responsavel + (cfg.registro ? ' (' + cfg.registro + ')' : '') : ''), M, H - 9); pdf.text(i + ' / ' + n, W - M, H - 9, { align: 'right' }); }
+    return pdf;
+  }
+
+  // ---------- tela da ficha ----------
+  const IDS = { elVoc: 'voc', elVmp: 'vmp', elIsc: 'isc', elImp: 'imp', elCoefVoc: 'coefVoc', elCoefP: 'coefP', elIrev: 'irev', elInvP: 'invP', elInvVmax: 'invVmax', elNMppt: 'nMppt', elMpptMin: 'mpptMin', elMpptMax: 'mpptMax', elImax: 'imax', elIscMax: 'iscMax', elInvIca: 'invIca', elTmin: 'tmin', elTmax: 'tmax', elDistCC: 'distCC', elDistCA: 'distCA' };
+  function iniciarTela() {
+    const G = window.G, $ = (id) => document.getElementById(id);
+    if (!G || !$('edEle')) return;
+    const atual = () => (G.visitaReal && window.Visitas && window.Visitas.fichaAberta() ? G.visita : null);
+    const n = (x, c) => G.num(x, c);
+    const guardarFolhas = (e) => { const u = {}; for (const k of CAMPOS_FOLHA) if (e[k] != null && e[k] !== '') u[k] = e[k]; if (Object.keys(u).length) G.D.gravar('eletricoUltimo', u); };
+    for (const [id, k] of Object.entries(IDS)) $(id).addEventListener('change', () => {
+      const v = atual(); if (!v) return;
+      v.eletrico = v.eletrico || {};
+      v.eletrico[k] = G.lerNum($(id).value);
+      if (k === 'coefVoc' || k === 'coefP') { if (v.eletrico[k] > 0) { v.eletrico[k] = -v.eletrico[k]; $(id).value = v.eletrico[k]; } }
+      guardarFolhas(v.eletrico); G.salvarVisita(); mostrar();
+    });
+    $('elInvFases').addEventListener('change', () => { const v = atual(); if (!v) return; v.eletrico = v.eletrico || {}; v.eletrico.invFases = $('elInvFases').value || null; guardarFolhas(v.eletrico); G.salvarVisita(); mostrar(); });
+    $('elUltima').onclick = (ev) => {
+      ev.preventDefault(); const v = atual(); if (!v) return;
+      const u = G.D.ler('eletricoUltimo', null);
+      if (!u) { G.aviso('Ainda não há folha de placa ou inversor preenchida em outra ficha.'); return; }
+      v.eletrico = Object.assign({}, v.eletrico || {}, u); G.salvarVisita(); preencher(); G.aviso('Folhas da placa e do inversor copiadas.');
+    };
+    function preencher() {
+      const v = atual(); if (!v) return; const e = v.eletrico || {};
+      for (const [id, k] of Object.entries(IDS)) if (document.activeElement !== $(id)) $(id).value = e[k] == null ? '' : e[k];
+      $('elInvFases').value = e.invFases || '';
+      const tem = (ks) => ks.some(k => e[k] != null);
+      $('elFolhaPlaca').open = !tem(['voc', 'vmp', 'isc']); $('elFolhaInv').open = !tem(['invVmax', 'mpptMin']) && !$('elFolhaPlaca').open;
+      $('elUltima').hidden = !G.D.ler('eletricoUltimo', null) || tem(['voc', 'invVmax']);
+      $('edEleInfo').textContent = '';
+      mostrar();
+    }
+    function mostrar() {
+      const v = atual(); if (!v || !window.Proposta) return;
+      let x, r;
+      try { x = entrada(v); r = calcular(x); } catch (err) { $('edEle').innerHTML = '<p class="nota">Preencha o orçamento rápido para ver o projeto elétrico.</p>'; return; }
+      const micro = r.micro, L = [];
+      $('elFolhaPlaca').hidden = micro; $('elFolhaInv').querySelectorAll('#elInvVmax,#elNMppt,#elMpptMin,#elMpptMax,#elImax,#elIscMax').forEach(i => { i.closest('label').hidden = micro; });
+      $('elDistCC').closest('label').hidden = micro;
+      if (!r.n) { $('edEle').innerHTML = '<p class="nota">Preencha o consumo ou as placas no orçamento para montar o projeto elétrico.</p>'; return; }
+      if (!micro && r.arranjo) {
+        L.push('<p class="grande">' + (r.arranjo.strings === 1 ? '1 string' : r.arranjo.strings + ' strings') + ' com ' + r.n + ' placas</p>');
+        L.push('<table class="tab-ele"><tr><th>Entrada</th><th>Placas</th><th>Strings</th><th>Voc no frio</th><th>Vmp</th></tr>' + r.arranjo.entradas.map((en, i) => '<tr><td>' + (i + 1) + '</td><td>' + en.placas + '</td><td>' + en.strings + '</td><td>' + n(en.voc, 0) + ' V</td><td>' + n(en.vmp, 0) + ' V</td></tr>' + (en.aviso ? '<tr><td colspan="5" class="nota">Entrada ' + (i + 1) + ': ' + G.esc(en.aviso) + '</td></tr>' : '')).join('') + '</table>');
+        L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b> (' + n(r.vocFrio, 1) + ' V por placa a ' + n(r.tmin, 0) + ' °C; ' + n(r.vmpQuente, 1) + ' V no calor). Folga até o limite do inversor: ' + n(r.folgaV, 0) + '%.</p>');
+        if (r.alternativa) L.push('<p class="nota">Se as placas ficarem em duas águas do telhado: ' + r.alternativa.entradas.map((en, i) => 'entrada ' + (i + 1) + ' com ' + en.strings + ' × ' + en.placas + ' placas').join(', ') + '.</p>');
+      } else if (!micro && r.nMax) L.push('<p>Cada string pode ter de <b>' + r.nMin + ' a ' + r.nMax + ' placas</b>.</p>');
+      const itens = [];
+      if (!micro) {
+        if (r.fusivelTxt) itens.push(['Fusível', r.fusivelTxt]);
+        if (r.chaveCC) itens.push(['Chave CC', r.chaveCC]);
+        if (r.dpsCC) itens.push(['DPS CC', r.dpsCC]);
+        if (r.caboCC) itens.push(['Cabo CC', 'Cabo solar ' + n(r.caboCC, 0) + ' mm² (queda de ' + n(r.quedaCC, 1) + '% em ' + n(x.e.distCC, 0) + ' m)']);
+      }
+      if (r.pCA) {
+        itens.push(['Saída CA', n(r.pCA, 1) + ' kW, ' + (r.fases === 'tri' ? 'trifásico 380 V' : 'monofásico 220 V') + ', ' + n(r.iCA, 1) + ' A' + (r.iCAestimada ? ' (pela potência)' : '')]);
+        itens.push(['Disjuntor', r.disjuntor ? (r.fases === 'tri' ? 'Tripolar ' : 'Bipolar ') + r.disjuntor + ' A, curva C' : 'acima de 125 A: projeto especial']);
+        if (r.caboCA) itens.push(['Cabo CA', n(r.caboCA, 1) + ' mm² (aguenta ' + r.capCA + ' A no eletroduto' + (r.quedaCA != null ? ', queda de ' + n(r.quedaCA, 1) + '% em ' + n(r.distCA, 0) + ' m' : '') + ')']);
+        itens.push(['DPS CA', r.dpsCA]);
+      }
+      itens.push(['Aterramento', r.aterramento]);
+      L.push('<ul class="lista-ele">' + itens.map(i => '<li><b>' + G.esc(i[0]) + ':</b> ' + G.esc(i[1]) + '</li>').join('') + '</ul>');
+      for (const a of r.avisos) L.push('<p class="aviso">' + G.esc(a) + '</p>');
+      if (r.faltam.length) L.push('<p class="nota">Para completar, preencha: ' + G.esc(r.faltam.join(', ')) + '.</p>');
+      for (const t of r.notas) L.push('<p class="nota">' + G.esc(t) + '</p>');
+      $('edEle').innerHTML = L.join('');
+    }
+    $('edUnifilar').onclick = () => gerarPDF('unifilar');
+    $('edMemoria').onclick = () => gerarPDF('memoria');
+    async function gerarPDF(tipo) {
+      const v = atual(); if (!v) return;
+      const b = $(tipo === 'unifilar' ? 'edUnifilar' : 'edMemoria'), txt = b.textContent;
+      b.disabled = true; b.textContent = 'Gerando…'; $('edEleInfo').textContent = '';
+      try {
+        await G.salvarVisita(true);
+        const x = entrada(v), r = calcular(x);
+        if (!r.n) throw new Error('falta o número de placas (consumo ou placas no orçamento)');
+        const pdf = tipo === 'unifilar' ? await unifilar(v, x, r) : await memoria(v, x, r);
+        const base = (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const nome = (tipo === 'unifilar' ? 'Diagrama-unifilar-' : 'Memoria-de-calculo-eletrico-') + base + '.pdf';
+        const res = await window.Visitas.compartilharOuBaixar(pdf.output('blob'), nome, tipo === 'unifilar' ? 'Diagrama unifilar' : 'Memória de cálculo elétrico');
+        $('edEleInfo').textContent = res === 'compartilhado' ? 'PDF enviado.' : res === 'baixado' ? 'PDF salvo em Downloads: ' + nome : '';
+      } catch (err) { console.error(err); $('edEleInfo').textContent = 'Não consegui gerar o PDF: ' + err.message; }
+      b.disabled = false; b.textContent = txt;
+    }
+    window.Eletrico.preencher = preencher; window.Eletrico.mostrar = mostrar;
+  }
+
+  window.Eletrico = { calcular, arranjar, entrada, CAMPOS_FOLHA, PADRAO, CABO_CA, CABO_CC, DISJUNTORES, preencher: () => {}, mostrar: () => {} };
+  if (typeof document !== 'undefined') iniciarTela();
+})();
