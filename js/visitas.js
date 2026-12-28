@@ -323,8 +323,14 @@
   const camposNum = { edKwp: 'kwp', edConsumo: 'consumo', edHsp: 'hsp', edDistQuadro: 'distQuadro', edPlacasOrc: 'placasOrc', edPvgisAno: 'pvgisAno', edTarifa: 'tarifa', edKit: 'kit', edOutros: 'outros', edMaoObra: 'maoObraManual', edDisjuntor: 'disjuntor', edConsExtra: 'consumoExtra' };
   const camposPlaca = { edPlacaW: 'w', edPlacaComp: 'comp', edPlacaLarg: 'larg' };
   // botão de agenda só quando há data e o cliente ainda está para visitar
-  function agendaVisivel() { const v = editando; $('edAgendaBox').hidden = !(v && v.dataVisita && (v.situacao || 'orcar') === 'visitar'); }
-  ['edData', 'edSituacao'].forEach(id => { $(id).addEventListener('change', () => setTimeout(agendaVisivel, 0)); $(id).addEventListener('input', () => setTimeout(agendaVisivel, 0)); });
+  function agendaVisivel() {
+    const v = editando; $('edAgendaBox').hidden = !(v && v.dataVisita && (v.situacao || 'orcar') === 'visitar');
+    // Ligar e WhatsApp na ficha, quando há telefone
+    const t = v ? telLimpo(v) : '';
+    $('edLigar').hidden = $('edWhats').hidden = !t;
+    if (t) { $('edLigar').href = 'tel:' + telLigar(v); $('edWhats').href = 'https://wa.me/' + telWA(v); }
+  }
+  ['edData', 'edSituacao', 'edTelefone'].forEach(id => { $(id).addEventListener('change', () => setTimeout(agendaVisivel, 0)); $(id).addEventListener('input', () => setTimeout(agendaVisivel, 0)); });
   $('edAgendaVisita').onclick = async () => {
     const v = editando; if (!v || !v.dataVisita) return;
     const nome = 'visita-' + (v.cliente || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';

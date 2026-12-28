@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.36.1 — 28/12/2026
+- Na ficha, junto de "Rota até o cliente", aparecem também Ligar e WhatsApp quando o cliente tem telefone.
+
 ## 2.36.0 — 28/12/2026
 - **Salvar nos contatos**: na ficha, o botão "Salvar nos contatos" gera o contato do cliente (nome, telefone com +55, endereço e a UC na observação) para guardar na agenda de contatos do celular. Assim ele já aparece com nome no WhatsApp.
 
