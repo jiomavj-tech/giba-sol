@@ -185,7 +185,19 @@
     const a2 = v.agua2 || {};
     for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) if (document.activeElement !== $(i)) $(i).value = a2[k] == null ? '' : a2[k];
     if (fichaAgua2 !== v.id) { fichaAgua2 = v.id; $('edAgua2Box').open = !!(a2.placas > 0); }
+    $('edRoteiro').querySelectorAll('input[data-r]').forEach(i => { i.checked = !!(v.roteiro && v.roteiro[i.dataset.r]); }); contarRoteiro();
     if (window.Eletrico) window.Eletrico.preencher();
+  }
+  // Roteiro da visita: marca o que já conferiu no local (sai no relatório)
+  $('edRoteiro').innerHTML = window.Orcamento.ROTEIRO.map(([k, t]) => `<label class="check"><input type="checkbox" data-r="${k}"> ${G.esc(t)}</label>`).join('');
+  $('edRoteiro').addEventListener('change', (ev) => {
+    const k = ev.target && ev.target.dataset && ev.target.dataset.r; if (!k || !editando) return;
+    editando.roteiro = Object.assign({}, editando.roteiro || {}, { [k]: ev.target.checked });
+    G.salvarVisita(); contarRoteiro();
+  });
+  function contarRoteiro() {
+    const v = editando; if (!v) return; const feito = window.Orcamento.ROTEIRO.filter(([k]) => v.roteiro && v.roteiro[k]).length;
+    $('edRoteiroConta').textContent = '(' + feito + ' de ' + window.Orcamento.ROTEIRO.length + ')';
   }
   let fichaAgua2 = null;
   for (const [i, k] of [['edA2Incl', 'incl'], ['edA2Az', 'az'], ['edA2Placas', 'placas']]) $(i).addEventListener('change', () => {

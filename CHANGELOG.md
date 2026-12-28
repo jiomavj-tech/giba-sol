@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.10.1 — 28/12/2026
+- **Roteiro da visita** no item 7: 11 pontos para marcar no local (padrão de entrada, aterramento, quadro, local do inversor, Wi-Fi, estado do telhado, acesso, caminho dos cabos, sombras, fotos e conta de luz), com a contagem do que falta. Os itens conferidos saem no relatório da visita.
+
 ## 2.10.0 — 28/12/2026
 - **Telhado de duas águas**: no item 1, "Segunda água do telhado" recebe a inclinação, a direção e quantas placas vão nela (por exemplo, 6 para o leste e 6 para o oeste). A geração, o número de placas, a proposta e o relatório somam as duas águas, cada uma com o seu sol e a sua sombra.
 - No projeto elétrico, cada água vai numa entrada (MPPT) própria do inversor, e o app avisa quando o inversor tem uma entrada só.

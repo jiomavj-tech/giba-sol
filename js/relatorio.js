@@ -252,6 +252,11 @@
     if (obs.length && r.perdaAnual < 5) rec.push('A sombra estimada é pequena. A posição das placas pode seguir o telhado medido.');
     if (rec.length) paragrafo(rec.join(' '));
     if (!(v.observacoes && v.observacoes.trim()) && !rec.length) paragrafo('Sem observações.');
+    if (v.roteiro && Object.values(v.roteiro).some(Boolean)) {
+      const R0 = window.Orcamento.ROTEIRO;
+      paragrafo('Itens conferidos no local durante a visita:');
+      tabelaId(R0.filter(([k]) => v.roteiro[k]).map(([, t], i) => [String(i + 1), t.replace(/\s*\([^)]*\)$/, '')]), 14);
+    }
 
     /* ---------- 7. Ciência ---------- */
     titulo('Ciência', 62);

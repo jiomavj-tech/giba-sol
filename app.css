@@ -251,3 +251,4 @@ button.link { background: none; border: 0; padding: 4px 0; color: var(--ceu); te
 .lista-ele{margin:6px 0;padding-left:18px}.lista-ele li{margin:3px 0}
 .modelo-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
 .modelo-linha select{flex:1 1 180px;min-width:0}
+.roteiro{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}

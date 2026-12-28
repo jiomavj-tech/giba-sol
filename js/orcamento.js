@@ -376,5 +376,19 @@
     return r;
   }
 
-  window.Orcamento = { pctFioB, PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
+  // Roteiro da visita técnica (o que conferir no local)
+  const ROTEIRO = [
+    ['padrao', 'Padrão de entrada e disjuntor geral (anotar a corrente)'],
+    ['terra', 'Aterramento existente (haste no padrão)'],
+    ['quadro', 'Quadro com espaço para o disjuntor e o DPS do sistema'],
+    ['localInv', 'Local do inversor: parede na sombra, ventilada, perto do quadro'],
+    ['wifi', 'Wi-Fi chega no local do inversor (aplicativo de acompanhamento)'],
+    ['estado', 'Estado do telhado e da madeira (telhas quebradas, infiltração)'],
+    ['acesso', 'Acesso ao telhado (escada, altura, necessidade de andaime)'],
+    ['cabos', 'Caminho dos cabos do telhado até o inversor e o quadro (medido)'],
+    ['sombras', 'Sombras marcadas (árvores, prédios, caixa d\'água, antenas)'],
+    ['fotos', 'Fotos do padrão, do quadro, do telhado e do local do inversor'],
+    ['conta', 'Conta de luz: consumo dos 12 meses e número da UC']
+  ];
+  window.Orcamento = { ROTEIRO, pctFioB, PROPOSTA_PADRAO, dadosProposta, financeiro, placaOk, graficoGeracao, maoDeObra, precos, PRECOS_PADRAO, arrumar, dimensionar, desenharTelhado, PADRAO, DISPONIBILIDADE, area, paraMetros };
 })();
