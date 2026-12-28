@@ -87,16 +87,21 @@
   async function importar(obj) {
     if (!obj || obj.app !== 'giba-sol') throw new Error('Este arquivo não é uma cópia do Giba Sol.');
     let nv = 0, nf = 0;
-    for (const v of obj.visitas || []) { await tx('visitas', 'readwrite', s => s.put(v)); nv++; }
-    for (const f of obj.fotos || []) {
+    // ficha estragada na cópia (sem id ou que não é ficha) fica de fora; as outras entram
+    for (const v of Array.isArray(obj.visitas) ? obj.visitas : []) {
+      if (!v || typeof v !== 'object' || (typeof v.id !== 'string' && typeof v.id !== 'number') || v.id === '') continue;
+      try { await tx('visitas', 'readwrite', s => s.put(v)); nv++; } catch (e) { /* segue com as outras */ }
+    }
+    for (const f of Array.isArray(obj.fotos) ? obj.fotos : []) {
+      if (!f || (typeof f.id !== 'string' && typeof f.id !== 'number') || typeof f.dados !== 'string') continue;
       try { const blob = await dataURLParaBlob(f.dados); await tx('fotos', 'readwrite', s => s.put({ id: f.id, visitaId: f.visitaId, legenda: f.legenda, criadaEm: f.criadaEm, blob })); nf++; }
       catch (e) { /* foto estragada na cópia: segue com as outras */ }
     }
     const locais = ler('locais', []);
-    for (const l of obj.locais || []) if (!locais.some(x => x.nome === l.nome && x.lat === l.lat && x.lon === l.lon)) locais.push(l);
+    for (const l of Array.isArray(obj.locais) ? obj.locais : []) if (l && !locais.some(x => x.nome === l.nome && x.lat === l.lat && x.lon === l.lon)) locais.push(l);
     gravar('locais', locais);
-    if (obj.precos) gravar('precos', obj.precos);
-    if (obj.proposta) gravar('proposta', obj.proposta);
+    if (obj.precos && typeof obj.precos === 'object') gravar('precos', obj.precos);
+    if (obj.proposta && typeof obj.proposta === 'object') gravar('proposta', obj.proposta);
     if (obj.propostaSeq) { const a = ler('propostaSeq', null); if (!a || a.ano < obj.propostaSeq.ano || (a.ano === obj.propostaSeq.ano && a.n < obj.propostaSeq.n)) gravar('propostaSeq', obj.propostaSeq); }
     return { nv, nf };
   }

@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.8.5 — 28/12/2026
+- Restaurar cópia: uma ficha ou foto estragada dentro do arquivo fica de fora e não impede as outras de entrar. A pergunta antes de restaurar conta só as fichas válidas.
+
 ## 2.8.4 — 28/12/2026
 - Segurança: nomes de clientes e de obstáculos no mapa e o texto extra da lista de clientes passam a ser mostrados sempre como texto simples. Assim uma cópia de segurança de outra origem não consegue colocar código na tela.
 
