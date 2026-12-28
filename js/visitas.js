@@ -637,7 +637,15 @@
   $('edFotos').addEventListener('click', async (ev) => {
     const id = ev.target.dataset.tirar; if (!id) return;
     if (!(await G.confirmar('Apagar foto', 'Apagar esta foto?', 'Apagar'))) return;
+    const guardada = await D.Fotos.pegar(id).catch(() => null), pos = (editando.fotoIds || []).indexOf(id), dono = editando;
     await D.Fotos.apagar(id); editando.fotoIds = (editando.fotoIds || []).filter(x => x !== id); G.salvarVisita(); fotos();
+    if (guardada) G.aviso('Foto apagada.', 8000, { rotulo: 'Desfazer', fn: async () => {
+      await D.Fotos.repor(guardada);
+      const volta = (v) => { v.fotoIds = Array.isArray(v.fotoIds) ? v.fotoIds : []; if (!v.fotoIds.includes(id)) v.fotoIds.splice(pos < 0 ? v.fotoIds.length : Math.min(pos, v.fotoIds.length), 0, id); };
+      if (editando === dono) { volta(dono); G.salvarVisita(); fotos(); }
+      else { const atual = await D.Visitas.pegar(dono.id); if (atual) { volta(atual); await D.Visitas.salvar(atual); } if (editando && editando.id === dono.id) { volta(editando); fotos(); } }
+      G.aviso('Foto de volta.');
+    } });
   });
   $('edFotoArq').onchange = async (ev) => {
     const arqs = [...ev.target.files]; ev.target.value = '';

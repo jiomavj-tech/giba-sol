@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.27.1 — 28/12/2026
+- Apagar foto também tem Desfazer: a foto volta no mesmo lugar, com a legenda.
+
 ## 2.27.0 — 28/12/2026
 - **Desfazer ao apagar ficha**: depois de apagar a ficha de um cliente, aparece o botão Desfazer por alguns segundos. Ele traz a ficha de volta com todas as fotos.
 
