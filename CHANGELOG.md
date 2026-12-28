@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.25.2 — 28/12/2026
+- Passo a passo (Como usar): a etapa da instalação lembra que a data da instalação fica guardada.
+
 ## 2.25.1 — 28/12/2026
 - Planilha dos clientes ganhou a coluna "Instalado em".
 

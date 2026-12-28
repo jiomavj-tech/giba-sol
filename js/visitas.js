@@ -228,7 +228,7 @@
     ['Proposta', 'Gere a proposta em PDF, mostre os números na tela para o cliente e copie a mensagem para mandar no WhatsApp. Para dar opções, use "Duplicar ficha" e "Comparar as opções".'],
     ['Fechou', '"Cliente aceitou: assinar na tela" e depois gere a proposta de novo, que sai assinada. Marque como fechado.'],
     ['Projeto', 'Item 6: folhas da placa e do inversor (salve como modelo), diagrama unifilar, memória de cálculo, lista de material e o que mandar para a Celesc.'],
-    ['Instalação', 'Antes de ligar, anote a tensão de cada string, o isolamento, a polaridade e o aterramento. Gere o termo de entrega com a assinatura do cliente e marque como instalado.'],
+    ['Instalação', 'Antes de ligar, anote a tensão de cada string, o isolamento, a polaridade e o aterramento. Gere o termo de entrega com a assinatura do cliente e marque como instalado: a data da instalação fica guardada.'],
     ['Depois', 'Item 8: geração de cada mês, data da última limpeza e serviços feitos, com relatório em PDF. O filtro "Oferecer limpeza" mostra quem precisa.'],
     ['Cópia de segurança', 'Os clientes ficam só neste celular. Faça a cópia de vez em quando e guarde no Drive ou mande para você mesmo.']
   ];
