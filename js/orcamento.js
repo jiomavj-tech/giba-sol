@@ -129,6 +129,12 @@
       const tam = [2, 3, 3.6, 4, 5, 6, 7.5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75];
       r.inversorKw = tam.find(k => kwpInv / k <= 1.35) || null;
       if (r.inversorKw) r.sobrecarga = (kwpInv / r.inversorKw - 1) * 100;
+      // microinversor: quantos, pelo número de placas por micro
+      if (v.tipoInversor === 'micro') {
+        const cfg = dadosProposta(), nPl = Math.round(kwpInv * 1000 / pl.w);
+        r.micro = { qtd: Math.ceil(nPl / (cfg.microPlacas || 4)), w: cfg.microW || 2250, porMicro: cfg.microPlacas || 4 };
+        r.micro.sobrecarga = (kwpInv * 1000 / (r.micro.qtd * r.micro.w) - 1) * 100;
+      }
     }
     return r;
   }
@@ -244,6 +250,7 @@
     fatorCO2: 0.03,       // kg de CO2 por kWh evitado (média recente do sistema elétrico brasileiro, MCTI)
     reajuste: 0,          // % ao ano de aumento da tarifa usado no retorno (0 = conta simples)
     degradacao: 0.5,      // % ao ano de perda de potência das placas
+    microPlacas: 4, microW: 2250, // microinversor padrão: placas por micro e potência
     fioB: null,           // R$ por kWh compensado cobrado pelo uso da rede (Lei 14.300); vazio = não entra na conta
     taxaFin: null, mesesFin: null, // financiamento (% ao mês e meses); vazio = não mostra simulação
     tarifa: null          // R$/kWh com impostos, último usado

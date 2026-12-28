@@ -1,5 +1,8 @@
 # Histórico de mudanças
 
+## 2.2.1 — 28/12/2026
+- Ficha: campo Tipo de inversor (central ou microinversores). Com micro, o app diz quantos (pelas placas em cada micro, padrão 4 de 2.250 W, que você muda em Dados da proposta) e a proposta lista os micros e explica que a sombra numa placa não derruba as outras.
+
 ## 2.2.0 — 28/12/2026
 - Proposta: seção Premissas do cálculo com tudo o que a conta supõe (consumo, tarifa, sol, rendimento, sombra, perda das placas, reajuste e Fio B), para o cliente e você conferirem. Ideia de deixar as premissas à vista tirada do projeto aberto solar-pv-proposal-skill (MIT), sem código copiado.
 - Fio B: o valor digitado vale para este ano e o retorno considera a subida da Lei 14.300 (60% em 2026, 75% em 2027, 90% em 2028 e 100% a partir de 2029).

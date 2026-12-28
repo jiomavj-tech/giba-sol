@@ -166,7 +166,7 @@
     if (window.Orcamento) { const P = window.Orcamento.dadosProposta(); $('edTarifa').placeholder = P.tarifa ? 'Última: ' + String(P.tarifa).replace('.', ',') : 'Ex.: 0,85'; }
     for (const [i, k] of Object.entries(camposPlaca)) if (document.activeElement !== $(i)) $(i).value = (v.placa || {})[k] != null ? v.placa[k] : window.Orcamento.PADRAO[k === 'w' ? 'placaW' : k];
     if (document.activeElement !== $('edHsp') && v.hsp == null) $('edHsp').value = window.Orcamento.PADRAO.hsp;
-    $('edLigacao').value = v.ligacao || 'bi';
+    $('edLigacao').value = v.ligacao || 'bi'; $('edTipoInv').value = v.tipoInversor || 'central';
     if (v.lat != null) $('edRota').href = rotaURL(v);
     orcamento();
     $('edCoord').textContent = v.lat != null ? 'Coordenadas da visita: ' + G.num(v.lat, 5) + ', ' + G.num(v.lon, 5) : 'Sem coordenadas ainda.';
@@ -209,6 +209,7 @@
   };
   for (const [i, k] of Object.entries(camposPlaca)) $(i).addEventListener('change', () => { if (!editando) return; editando.placa = editando.placa || {}; editando.placa[k] = G.lerNum($(i).value); G.salvarVisita(); orcamento(); G.mudou('telhado'); });
   $('edLigacao').onchange = () => { editando.ligacao = $('edLigacao').value; G.salvarVisita(); orcamento(); };
+  $('edTipoInv').onchange = () => { editando.tipoInversor = $('edTipoInv').value; G.salvarVisita(); orcamento(); };
 
   /* ---------- Orçamento rápido ---------- */
   let ultimoResumo = '', resumoCliente = '';
@@ -229,7 +230,8 @@
     else L.push('<p>Preencha o consumo médio no item 1 para calcular quantas placas.</p>');
     if (r.cabem != null) L.push(`<p><b>Cabem cerca de ${r.cabem} placas</b> (${n(r.kwpMaximo, 2)} kWp)${r.posicao ? ', ' + r.posicao : ''}${r.areaReal ? ', em ' + n(r.areaReal, 0) + ' m² de telhado' : ''}.</p>`);
     if (r.cabeTudo === false) L.push('<p class="aviso">O telhado desenhado não comporta todas as placas necessárias.</p>');
-    if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
+    if (r.micro) L.push(`<p>Microinversores: <b>${r.micro.qtd} de ${n(r.micro.w, 0)} W</b> (${r.micro.porMicro} placas em cada; placas ${r.micro.sobrecarga >= 0 ? n(r.micro.sobrecarga, 0) + '% acima' : n(-r.micro.sobrecarga, 0) + '% abaixo'} da potência deles). Confira a potência máxima de placa na folha do micro.</p>`);
+    else if (r.inversorKw) L.push(`<p>Inversor sugerido: cerca de <b>${n(r.inversorKw, Number.isInteger(r.inversorKw) ? 0 : 1)} kW</b> (placas ${r.sobrecarga >= 0 ? n(r.sobrecarga, 0) + '% acima' : n(-r.sobrecarga, 0) + '% abaixo'} da potência dele). Confira tensão e número de entradas na folha do inversor.</p>`);
     const nOrc = v.placasOrc || r.placasNecessarias || null;
     let mo = null;
     if (nOrc) {

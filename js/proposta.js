@@ -315,7 +315,7 @@
       ['Potência instalada', num(R.kwp, 2) + ' kWp', true],
       ['Quantidade de placas', String(R.n)],
       ['Potência de cada placa', num(R.pl.w, 0) + ' W']].concat(v.modulo ? [['Modelo da placa', v.modulo]] : []).concat([
-      ['Inversor', v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
+      ['Inversor', dim.micro ? dim.micro.qtd + ' microinversores' + (v.inversorModelo ? ' (' + v.inversorModelo + ')' : ' de ' + num(dim.micro.w, 0) + ' W') + ', ' + dim.micro.porMicro + ' placas em cada' : v.inversorModelo || (dim.inversorKw ? 'cerca de ' + num(dim.inversorKw, Number.isInteger(dim.inversorKw) ? 0 : 1) + ' kW (definido no projeto)' : 'definido no projeto')],
       ['Estrutura de fixação', tel.tipo ? 'para telhado ' + tel.tipo.toLowerCase() : 'conforme o telhado'],
       ['Consumo compensável por ano', num(f.compensavelAno, 0) + ' kWh'],
       ['Geração prevista por ano', num(f.geracaoAno, 0) + ' kWh', true],
@@ -333,7 +333,7 @@
     subtitulo('Equipamentos', 40);
     lista([
       'Placas solares de ' + num(R.pl.w, 0) + ' W' + (v.modulo ? ' (' + v.modulo + ')' : '') + ', com certificação do Inmetro.',
-      (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor') + ', com acompanhamento da geração pelo celular.',
+      (dim.micro ? dim.micro.qtd + ' microinversores' + (v.inversorModelo ? ' ' + v.inversorModelo : '') + ', um para cada ' + dim.micro.porMicro + ' placas: se uma placa tiver sombra, as outras continuam gerando normalmente' : (v.inversorModelo ? maiuscula(v.inversorModelo) : 'Inversor')) + ', com acompanhamento da geração pelo celular.',
       'Estrutura de fixação em alumínio e aço inox própria para o tipo de telhado, cabos solares, proteções elétricas (string box ou disjuntores) e aterramento.',
       'Projeto, pedido de ligação na distribuidora e instalação pela equipe da ' + cfg.empresa + '.'
     ]);
@@ -472,6 +472,8 @@
           <label>Perda das placas (% ao ano)<input type="number" step="0.1" id="dpDeg" value="${P.degradacao}"></label>
           <label>Financiamento: juros (% ao mês)<input type="number" step="0.01" id="dpTaxa" value="${P.taxaFin == null ? '' : P.taxaFin}" placeholder="Vazio = sem simulação"></label>
           <label>Financiamento: meses<input type="number" id="dpMeses" value="${P.mesesFin == null ? '' : P.mesesFin}"></label>
+          <label>Microinversor: placas em cada<input type="number" id="dpMicroP" value="${P.microPlacas}"></label>
+          <label>Microinversor: potência (W)<input type="number" id="dpMicroW" value="${P.microW}"></label>
           <label>Uso da rede / Fio B deste ano (R$ por kWh compensado)<input type="number" step="0.01" id="dpFioB" value="${P.fioB == null ? '' : P.fioB}" placeholder="Vazio = não entra"></label>
           <label>CO₂ evitado (kg por kWh)<input type="number" step="0.001" id="dpCO2" value="${P.fatorCO2}"></label>
         </div>
@@ -483,7 +485,7 @@
     const t = (id) => ($(id) ? $(id).value.trim() : ''), nn = (id, pad) => { const x = G.lerNum($(id) ? $(id).value : null); return x == null ? pad : x; };
     const novo = { empresa: t('dpEmpresa') || P.empresa, telefone: t('dpTel') || P.telefone, cnpj: t('dpCnpj'), email: t('dpEmail'), cidade: t('dpCidade') || P.cidade,
       apresentacao: t('dpApres') || P.apresentacao, pagamento: t('dpPag') || P.pagamento, naoInclusos: t('dpNao'), prazo: t('dpPrazo') || P.prazo, garantias: t('dpGar'),
-      validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03) };
+      validadeDias: nn('dpVal', 15), tarifa: nn('dpTarifa', null), reajuste: nn('dpReaj', 0), degradacao: nn('dpDeg', 0.5), taxaFin: nn('dpTaxa', null), mesesFin: nn('dpMeses', null), fioB: nn('dpFioB', null), fatorCO2: nn('dpCO2', 0.03), microPlacas: nn('dpMicroP', 4), microW: nn('dpMicroW', 2250) };
     G.D.gravar('proposta', novo); G.aviso('Dados da proposta salvos.'); resumoFicha();
   }
   $('btnDadosProposta').onclick = editarDados;
